@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net"
 	"os"
+	"sync"
 
 	"github.com/benyamin-git/kumiho/internal/fxa"
 	"github.com/benyamin-git/kumiho/internal/netcfg"
@@ -16,7 +17,12 @@ import (
 
 // Provider implements platform.Provider with the Windows mechanisms.
 // Interface configuration lives in netcfg.go, link monitoring in netmon.go.
-type Provider struct{}
+type Provider struct {
+	// bypassMu guards the cached physical-interface indexes used by the
+	// bypass dialer (bypass.go).
+	bypassMu sync.Mutex
+	bypass   map[uint16]bypassInterface
+}
 
 // New returns the Windows provider.
 func New() *Provider { return &Provider{} }
@@ -49,8 +55,8 @@ func (p *Provider) OpenDevice(_ context.Context, spec platform.DeviceSpec) (plat
 // NetConfig returns the real route/DNS network configuration.
 func (p *Provider) NetConfig() platform.NetConfig { return &netConfig{} }
 
-// BypassDialer returns a plain dialer: Windows has no SO_MARK equivalent.
-func (p *Provider) BypassDialer() *net.Dialer { return &net.Dialer{} }
+// BypassDialer and the physical-interface pinning live in bypass.go: while the
+// tunnel owns the default route, a plain dial would re-enter the Wintun.
 
 // Paths returns the machine-wide paths with environment overrides applied.
 func (p *Provider) Paths() settings.Paths { return windowsPaths() }

@@ -621,6 +621,8 @@ func physicalDefault(routes []windows.MibIpForwardRow2, adapters []adapterInfo, 
 // adapterInfo is the slice of one adapter netcfg cares about.
 type adapterInfo struct {
 	luid      uint64
+	ifIndex4  uint32
+	ifIndex6  uint32
 	ifType    uint32
 	operUp    bool
 	metric4   uint32
@@ -650,11 +652,13 @@ func collectAdapters() ([]adapterInfo, error) {
 	var out []adapterInfo
 	for aa := (*windows.IpAdapterAddresses)(unsafe.Pointer(&buf[0])); aa != nil; aa = aa.Next {
 		info := adapterInfo{
-			luid:    aa.Luid,
-			ifType:  aa.IfType,
-			operUp:  aa.OperStatus == windows.IfOperStatusUp,
-			metric4: aa.Ipv4Metric,
-			metric6: aa.Ipv6Metric,
+			luid:     aa.Luid,
+			ifIndex4: aa.IfIndex,
+			ifIndex6: aa.Ipv6IfIndex,
+			ifType:   aa.IfType,
+			operUp:   aa.OperStatus == windows.IfOperStatusUp,
+			metric4:  aa.Ipv4Metric,
+			metric6:  aa.Ipv6Metric,
 		}
 		for ua := aa.FirstUnicastAddress; ua != nil; ua = ua.Next {
 			ip := ua.Address.IP()
