@@ -51,6 +51,24 @@ func TestResolveEdgeUsesBootstrapAndCaches(t *testing.T) {
 	}
 }
 
+// resolveOutside is the control-plane path while reconnecting: cache and
+// bootstrap only, never the system resolver.
+func TestResolveOutsideUsesOnlyCacheAndBootstrap(t *testing.T) {
+	ctrl, _ := newTestController(t, loginOKHandler(t))
+	if got := ctrl.resolveOutside("does-not-exist.invalid"); got != "" {
+		t.Fatalf("resolveOutside without providers = %q, want no answer", got)
+	}
+
+	ctrl.bootstrap = []bootstrapResolver{fakeBootstrap{ip: "203.0.113.7"}}
+	if got := ctrl.resolveOutside("vpn.mozilla.org"); got != "203.0.113.7" {
+		t.Fatalf("resolveOutside = %q, want the bootstrap address", got)
+	}
+	ctrl.bootstrap = nil
+	if got := ctrl.resolveOutside("vpn.mozilla.org"); got != "203.0.113.7" {
+		t.Fatalf("cached resolveOutside = %q, want the bootstrap address", got)
+	}
+}
+
 func TestResolveEdgeFallsBackToSystemAndCaches(t *testing.T) {
 	ctrl, _ := newTestController(t, loginOKHandler(t))
 	ctrl.bootstrap = []bootstrapResolver{fakeBootstrap{ip: ""}} // providers answer nothing

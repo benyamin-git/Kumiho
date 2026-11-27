@@ -91,6 +91,27 @@ func newBootstrapResolvers(
 	return out
 }
 
+// resolveOutside resolves a hostname without the system resolver: the IP
+// cache first (session peers and previous answers), then the bootstrap
+// providers raced outside the tunnel. It returns "" when neither answers, so
+// the caller can fall back to its normal resolver. Control-plane dials use it
+// while reconnecting, when the tunnel resolver is gone (PLAN.md §3.5 role 1).
+func (c *Controller) resolveOutside(host string) string {
+	if ip := c.cachedEdgeIP(host); ip != "" {
+		return ip
+	}
+	if len(c.bootstrap) == 0 {
+		return ""
+	}
+	ip := raceBootstrap(c.bootstrap, host)
+	if ip == "" {
+		return ""
+	}
+	c.cacheEdgeIP(host, ip, edgeCacheTTL)
+	c.log.Logf(logging.Debug, "edge", "resolved %s via bootstrap DNS: %s", host, ip)
+	return ip
+}
+
 // resolveEdge resolves an edge hostname so redials keep working while the
 // tunnel is down (PLAN.md §3.5 role 1). Order: IP cache (session peers and
 // previous answers), bootstrap providers raced outside the tunnel, then the
@@ -101,16 +122,10 @@ func (c *Controller) resolveEdge(ctx context.Context, host string) string {
 	if host == "" || net.ParseIP(host) != nil {
 		return host
 	}
-	if ip := c.cachedEdgeIP(host); ip != "" {
+	if ip := c.resolveOutside(host); ip != "" {
 		return ip
 	}
-
 	if len(c.bootstrap) > 0 {
-		if ip := raceBootstrap(c.bootstrap, host); ip != "" {
-			c.cacheEdgeIP(host, ip, edgeCacheTTL)
-			c.log.Logf(logging.Debug, "edge", "resolved %s via bootstrap DNS: %s", host, ip)
-			return ip
-		}
 		c.log.Logf(logging.Warn, "edge", "bootstrap DNS could not resolve %s; falling back to the system resolver", host)
 	}
 

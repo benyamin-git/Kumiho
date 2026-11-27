@@ -564,7 +564,9 @@ func (c *Controller) ReapplyNetcfg(ctx context.Context) error {
 // client. While a live tunnel exists, it dials the target through the local
 // SOCKS5 listener (remote name resolution, marked bypass dialer as the
 // loopback hop), so every control-plane request travels through the tunnel.
-// While disconnected or reconnecting it uses the marked dialer directly.
+// While disconnected or reconnecting it uses the marked dialer directly,
+// resolving through the bootstrap path first: the system resolver may be gone
+// with the tunnel, and TLS SNI still comes from the URL host.
 // base is the marked platform dialer in production and a fake in tests.
 func (c *Controller) controlPlaneDial(base func(context.Context, string, string) (net.Conn, error)) func(context.Context, string, string) (net.Conn, error) {
 	return func(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -584,7 +586,13 @@ func (c *Controller) controlPlaneDial(base func(context.Context, string, string)
 			}
 			conn, err = proxy.DialContext(ctx, network, addr)
 		} else {
-			conn, err = base(ctx, network, addr)
+			dialAddr := addr
+			if host, port, splitErr := net.SplitHostPort(addr); splitErr == nil && net.ParseIP(host) == nil {
+				if ip := c.resolveOutside(host); ip != "" {
+					dialAddr = net.JoinHostPort(ip, port)
+				}
+			}
+			conn, err = base(ctx, network, dialAddr)
 		}
 		if err != nil {
 			return nil, err

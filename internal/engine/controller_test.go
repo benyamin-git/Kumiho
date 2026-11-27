@@ -966,6 +966,24 @@ func TestControlPlaneDialReadsModePerDial(t *testing.T) {
 	}
 }
 
+// While disconnected, the direct control-plane hop must resolve through the
+// bootstrap path: the system resolver dies with the tunnel during a redial.
+func TestControlPlaneDialResolvesDirectThroughBootstrap(t *testing.T) {
+	ctrl, _ := newTestController(t, loginOKHandler(t))
+	ctrl.bootstrap = []bootstrapResolver{fakeBootstrap{ip: "203.0.113.7"}}
+	var got string
+	dial := ctrl.controlPlaneDial(func(_ context.Context, network, addr string) (net.Conn, error) {
+		got = addr
+		return &recordingConn{}, nil
+	})
+	if _, err := dial(context.Background(), "tcp", "oauth.accounts.firefox.com:443"); err != nil {
+		t.Fatal(err)
+	}
+	if got != "203.0.113.7:443" {
+		t.Fatalf("direct dial address = %q, want the bootstrap address", got)
+	}
+}
+
 func TestUseBypassDialerWrapsEveryControlPlaneClient(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
