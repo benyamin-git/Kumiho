@@ -77,6 +77,13 @@ class KumihoVpnService : VpnService() {
      */
     private val connectInFlight = AtomicBoolean(false)
 
+    /**
+     * True when the user asked to stop while a connect is still dispatching.
+     * The engine then fails that connect with "cancelled by a disconnect";
+     * that is the expected outcome of the cancel, not an error to surface.
+     */
+    private val cancelRequested = AtomicBoolean(false)
+
     /** The minute ticker for a live session's uptime and traffic. */
     private var tickerJob: Job? = null
 
@@ -315,6 +322,7 @@ class KumihoVpnService : VpnService() {
 
     private fun handleConnect(request: ConnectRequest) {
         scope.launch {
+            cancelRequested.set(false)
             if (!awaitReady()) {
                 failAndStop()
                 return@launch
@@ -363,6 +371,12 @@ class KumihoVpnService : VpnService() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                if (cancelRequested.get()) {
+                    // The user cancelled while this connect was dispatching.
+                    // The disconnect path owns teardown and refresh; the
+                    // engine's cancellation error is expected, not a failure.
+                    return@launch
+                }
                 mutableState.update { it.copy(error = messageOf(error)) }
                 notifications.postError(messageOf(error))
                 detachForeground()
@@ -375,6 +389,7 @@ class KumihoVpnService : VpnService() {
 
     private fun handleDisconnect() {
         scope.launch {
+            cancelRequested.set(true)
             if (awaitReady()) {
                 try {
                     engine.disconnect()

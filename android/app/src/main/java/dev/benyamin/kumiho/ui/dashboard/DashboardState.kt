@@ -66,7 +66,7 @@ enum class DashboardPhase(val active: Boolean) {
 
 /** What a tap on the power control means in the current phase. */
 enum class PowerAction {
-    /** Nothing: the phase is loading or already connecting. */
+    /** Nothing: the phase is loading and no command can be issued yet. */
     NONE,
     CONNECT,
     DISCONNECT,
@@ -304,12 +304,13 @@ data class DashboardState(
             DashboardPhase.PROXY_ONLY,
             DashboardPhase.RECONNECTING,
             DashboardPhase.WAITING,
+            DashboardPhase.CONNECTING,
             -> PowerAction.DISCONNECT
             DashboardPhase.OFF, DashboardPhase.ERROR -> PowerAction.CONNECT
             DashboardPhase.PERMISSION_NEEDED -> PowerAction.REQUEST_PERMISSION
             DashboardPhase.NOT_SIGNED_IN -> PowerAction.SIGN_IN_REQUIRED
             DashboardPhase.SERVICE_UNAVAILABLE -> PowerAction.UNAVAILABLE
-            DashboardPhase.LOADING, DashboardPhase.CONNECTING -> PowerAction.NONE
+            DashboardPhase.LOADING -> PowerAction.NONE
         }
 
     /** Disabled while loading, unavailable, signed out or already submitting. */
@@ -433,6 +434,7 @@ object DashboardTags {
     const val POWER = "dashboard_power"
     const val STATE_WORD = "dashboard_state_word"
     const val CONNECT_OPTIONS = "dashboard_connect_options"
+    const val CANCEL_CONNECT = "dashboard_cancel_connect"
 
     const val NOTICE = "dashboard_notice"
     const val NOTICE_ACTION = "dashboard_notice_action"

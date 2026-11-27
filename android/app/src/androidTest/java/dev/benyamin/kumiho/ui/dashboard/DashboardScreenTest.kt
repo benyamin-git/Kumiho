@@ -152,6 +152,15 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.NOTICE_DISMISS).assertExists()
     }
 
+    @Test
+    fun theConnectingPhaseOffersAnExplicitCancel() {
+        show(DashboardState.fromService(snapshot(state = STATE_CONNECTING)))
+
+        rule.onNodeWithTag(DashboardTags.CANCEL_CONNECT).assertExists()
+        rule.onNodeWithTag(DashboardTags.CANCEL_CONNECT).performClick()
+        assertEquals(listOf("power"), calls)
+    }
+
     // ---- permission ------------------------------------------------------
 
     @Test

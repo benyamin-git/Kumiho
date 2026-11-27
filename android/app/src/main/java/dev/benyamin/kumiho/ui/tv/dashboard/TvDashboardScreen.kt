@@ -259,7 +259,13 @@ private fun PowerHero(
     )
     if (state.powerBusy) {
         Text(
-            text = stringResource(R.string.dashboard_options_waiting),
+            text = stringResource(
+                if (state.phase == DashboardPhase.CONNECTING) {
+                    R.string.dashboard_connecting_cancel_hint
+                } else {
+                    R.string.dashboard_options_waiting
+                },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )

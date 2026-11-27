@@ -189,6 +189,8 @@
     <string name="dashboard_proxy_only_chip">No VPN tunnel</string>
     <string name="dashboard_uptime">Up for %1$s</string>
     <string name="dashboard_connect_options">Connect options</string>
+    <string name="dashboard_cancel_connect">Cancel</string>
+    <string name="dashboard_connecting_cancel_hint">Press the power button to cancel.</string>
     <string name="dashboard_loading">Connecting to the local engine…</string>
     <string name="dashboard_engine_unavailable_title">Kumiho cannot start</string>
     <string name="dashboard_engine_unavailable">The local engine is unavailable. Close Kumiho and open it again.</string>

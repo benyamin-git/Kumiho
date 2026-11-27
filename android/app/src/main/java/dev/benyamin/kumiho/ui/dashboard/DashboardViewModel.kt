@@ -176,12 +176,13 @@ class DashboardViewModel(
     // ---- power -----------------------------------------------------------
 
     /**
-     * The single power action. A second tap while a command is in flight, or
-     * while the service says CONNECTING, does nothing: no duplicate intent.
+     * The single power action. A second tap while a command is in flight does
+     * nothing: no duplicate intent. While the engine is still connecting, the
+     * same control cancels the attempt instead of being a dead spinner.
      */
     fun onPower() {
         val current = mutableState.value
-        if (current.inFlight || current.phase == DashboardPhase.CONNECTING) return
+        if (current.inFlight) return
         when (current.phase) {
             DashboardPhase.CONNECTED,
             DashboardPhase.PROXY_ONLY,
@@ -194,11 +195,12 @@ class DashboardViewModel(
                     disconnectNow()
                 }
             }
+            DashboardPhase.CONNECTING -> disconnectNow()
             DashboardPhase.OFF, DashboardPhase.ERROR -> connectNow()
             DashboardPhase.NOT_SIGNED_IN -> showNotice(DashboardNotice.signInRequired())
             DashboardPhase.SERVICE_UNAVAILABLE -> showNotice(DashboardNotice.serviceUnavailable())
             DashboardPhase.PERMISSION_NEEDED -> requestVpnPermission()
-            DashboardPhase.LOADING, DashboardPhase.CONNECTING -> Unit
+            DashboardPhase.LOADING -> Unit
         }
     }
 

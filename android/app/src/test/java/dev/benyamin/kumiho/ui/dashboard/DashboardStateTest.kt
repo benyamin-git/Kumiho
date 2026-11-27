@@ -187,7 +187,7 @@ class DashboardStateTest {
             DashboardPhase.OFF to PowerAction.CONNECT,
             DashboardPhase.CONNECTED to PowerAction.DISCONNECT,
             DashboardPhase.PROXY_ONLY to PowerAction.DISCONNECT,
-            DashboardPhase.CONNECTING to PowerAction.NONE,
+            DashboardPhase.CONNECTING to PowerAction.DISCONNECT,
             DashboardPhase.RECONNECTING to PowerAction.DISCONNECT,
             DashboardPhase.WAITING to PowerAction.DISCONNECT,
             DashboardPhase.NOT_SIGNED_IN to PowerAction.SIGN_IN_REQUIRED,

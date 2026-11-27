@@ -121,6 +121,25 @@ class DashboardViewModelTest {
         }
 
     @Test
+    fun `a tap while connecting cancels the attempt`() =
+        runTest(mainRule.testDispatcher) {
+            val viewModel = viewModel()
+            runCurrent()
+            viewModel.onPower()
+            runCurrent()
+            gateway.serviceState.value = snapshot(state = STATE_CONNECTING)
+            runCurrent()
+            assertEquals(DashboardPhase.CONNECTING, viewModel.state.value.phase)
+
+            viewModel.onPower()
+            runCurrent()
+
+            assertEquals("cancelling sends a disconnect", 1, gateway.disconnectCalls)
+            assertEquals("cancelling is not a second connect", 1, gateway.requests.size)
+            assertTrue("the cancel is itself in flight", viewModel.state.value.inFlight)
+        }
+
+    @Test
     fun `a lost intent cannot wedge the power control forever`() =
         runTest(mainRule.testDispatcher) {
             val viewModel = viewModel(timeoutMillis = 1_000L)

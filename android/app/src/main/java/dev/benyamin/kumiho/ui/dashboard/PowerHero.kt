@@ -112,6 +112,20 @@ fun PowerHero(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (state.phase == DashboardPhase.CONNECTING) {
+                TextButton(
+                    onClick = onPower,
+                    enabled = state.powerEnabled,
+                    modifier = Modifier
+                        .heightIn(min = Dimens.TouchTarget)
+                        .testTag(DashboardTags.CANCEL_CONNECT),
+                ) {
+                    Text(
+                        text = stringResource(R.string.dashboard_cancel_connect),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
             TextButton(
                 onClick = onOpenOptions,
                 modifier = Modifier

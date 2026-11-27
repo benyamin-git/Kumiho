@@ -167,6 +167,8 @@
     <string name="dashboard_proxy_only_chip">بدون تونل VPN</string>
     <string name="dashboard_uptime">متصل به مدت %1$s</string>
     <string name="dashboard_connect_options">گزینه‌های اتصال</string>
+    <string name="dashboard_cancel_connect">لغو</string>
+    <string name="dashboard_connecting_cancel_hint">برای لغو، دکمهٔ روشن/خاموش را فشار دهید.</string>
     <string name="dashboard_loading">در حال اتصال به موتور محلی…</string>
     <string name="dashboard_engine_unavailable_title">Kumiho نمی‌تواند شروع شود</string>
     <string name="dashboard_engine_unavailable">موتور محلی در دسترس نیست. Kumiho را ببندید و دوباره باز کنید.</string>
