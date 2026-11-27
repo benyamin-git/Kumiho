@@ -8,6 +8,38 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-27
+
+Reconnect recovery on Windows, Linux and Android, plus a cancellable Android
+connect.
+
+### Added
+
+- **Android and Android TV can cancel a connect in progress.** The phone
+  dashboard shows an explicit **Cancel** action while connecting, and the TV
+  power button cancels with an on-screen hint. A user cancel no longer
+  surfaces the engine's expected cancellation as a connection error.
+
+### Fixed
+
+- **Control-plane requests do not depend on the tunnel resolver during a
+  reconnect.** Firefox Accounts, Guardian, Remote Settings and relay requests
+  resolve through the edge IP cache and the bootstrap DoH providers first,
+  falling back to the system resolver only when those have no answer. This
+  fixes reconnect failures where the system resolver answered `server
+  misbehaving` after the tunnel went down. TLS SNI still comes from the URL
+  host.
+- **A wedged edge is recycled instead of leaving streams hanging.** Ten
+  consecutive destination timeouts on user traffic with no success in between
+  close the upstream session so the watchdog redials. DNS provider timeouts
+  do not count, and a successful stream or a new session resets the run.
+- **Windows engine sockets stay on the physical network.** Public
+  destinations dialed by the engine are pinned to the physical default
+  interface with `IP_UNICAST_IF`/`IPV6_UNICAST_IF`, so a control-plane or edge
+  dial made while the tunnel owns the default routes cannot re-enter the dead
+  Wintun. Loopback, LAN, Tailscale and other private destinations keep the
+  route the OS chose.
+
 ## [1.2.0] - 2026-11-17
 
 Reliability and hardening across the daemon, desktop clients, installers and
