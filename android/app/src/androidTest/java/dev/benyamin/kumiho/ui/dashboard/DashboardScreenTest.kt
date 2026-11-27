@@ -394,6 +394,7 @@ class DashboardScreenTest {
         const val STATE_IDLE = "IDLE"
         const val STATE_CONNECTED = "CONNECTED"
         const val STATE_PROXY_ONLY = "PROXY_ONLY"
+        const val STATE_CONNECTING = "CONNECTING"
 
         const val GIB = 1024L * 1024L * 1024L
         const val MIB = 1024.0 * 1024.0
