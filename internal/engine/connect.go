@@ -410,9 +410,9 @@ func (r *tunnelResources) devName() string {
 
 // startTunnel builds the data path: full mode adds TUN + netstack + netcfg +
 // the DNS resolver; both modes start the local SOCKS5 listener and, when
-// http_proxy is on, the local HTTP proxy. All stream dialers go through
-// c.openStream so a watchdog redial swaps sessions under the running data
-// path (PLAN.md §4.2).
+// http_proxy is on, the local HTTP proxy. User-traffic dialers go through
+// c.dataPlaneDial (health accounting) and DNS provider dials through
+// c.openStream; a watchdog redial swaps sessions under both (PLAN.md §4.2).
 func (c *Controller) startTunnel(ctx context.Context, proxyOnly bool) (*tunnelResources, error) {
 	cfg := c.store.EffectiveConfig()
 	res := &tunnelResources{proxyOnly: proxyOnly, log: c.log}
@@ -455,7 +455,7 @@ func (c *Controller) startTunnel(ctx context.Context, proxyOnly bool) (*tunnelRe
 			tunOpts = append(tunOpts, tun.WithDNS(dnsSrv, dnsAddr))
 		}
 
-		engine, err := tun.Start(dev, cfg.MTU, c.openStream, func(format string, args ...any) {
+		engine, err := tun.Start(dev, cfg.MTU, c.dataPlaneDial, func(format string, args ...any) {
 			c.log.Logf(logging.Debug, "tun", format, args...)
 		}, tunOpts...)
 		if err != nil {
@@ -493,7 +493,7 @@ func (c *Controller) startTunnel(ctx context.Context, proxyOnly bool) (*tunnelRe
 	socksSrv := &socks.Server{
 		Bind:           cfg.SocksBind,
 		Port:           port,
-		Dial:           c.openStream,
+		Dial:           c.dataPlaneDial,
 		Resolve:        resolver.Resolve,
 		OnAuthRejected: c.noteAuthRejected,
 		Logf:           c.log.Logf,
@@ -507,7 +507,7 @@ func (c *Controller) startTunnel(ctx context.Context, proxyOnly bool) (*tunnelRe
 		httpSrv := &httpproxy.Server{
 			Bind: cfg.SocksBind,
 			Port: cfg.HTTPProxyPort,
-			Dial: c.openStream,
+			Dial: c.dataPlaneDial,
 			Logf: c.log.Logf,
 		}
 		if err := httpSrv.Start(); err != nil {

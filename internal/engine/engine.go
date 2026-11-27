@@ -255,6 +255,12 @@ type Controller struct {
 	cand         serverlist.Candidate
 	authRejected bool
 
+	// Data-plane health (PLAN.md §4.2): consecutive destination timeouts for
+	// streamFailSession. A success resets the run; ten trip it and the
+	// watchdog redials. DNS provider timeouts are deliberately not counted.
+	streamFailures    int
+	streamFailSession upstreamSession
+
 	// Watchdog knobs, captured at construction so the connection-lifetime
 	// goroutines never read the package-level defaults (tests rewrite those
 	// between runs; -race rightly flags that otherwise).
