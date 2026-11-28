@@ -8,6 +8,32 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-28
+
+A visual redesign of the Windows GUI, with matching Android phone and Android
+TV layouts. The engine, IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **The Windows GUI now uses a clearer six-screen hierarchy.** The dashboard
+  has a raised control deck and live traffic/session tiles; Locations moves
+  the selection and Fastest summary into a side column; Settings is a
+  two-column accordion with live service and region summaries and **Now**
+  markers; Logs adds a health strip and four minimum-level filters; Diagnostics
+  separates failed and warning checks from passed and skipped checks; and the
+  **Blocked region** guide leads with the **Option 1** hero before the network
+  check and fallback routes.
+- **Android phones and Android TV share the same card hierarchy.** The phone
+  dashboard gains the raised power deck and four live tiles; Locations adds a
+  count/sort line and a wide-screen sidecar; Settings collapses into six groups
+  with live summaries; Logs gains the health strip and Problems shortcut; and
+  Diagnostics groups checks by attention. TV keeps its ten-foot focus and
+  layout rules.
+- **The Blocked region guide is consistent across platforms.** The prepared
+  pass, Connect, Prepare again and Dashboard actions now appear together at the
+  top, with the relay fallback marked optional and the browser caveat attached
+  to the affected host.
+
 ## [1.3.0] - 2026-11-27
 
 Reconnect recovery on Windows, Linux and Android, plus a cancellable Android
@@ -1187,6 +1213,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
   and autoconnect on boot.
 
 [Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.2.0...HEAD
+[1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
+[1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
 [1.2.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.2.0
 [1.1.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.1.1
 [1.1.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.1.0
