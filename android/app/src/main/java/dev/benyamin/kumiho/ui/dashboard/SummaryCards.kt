@@ -1,6 +1,5 @@
 package dev.benyamin.kumiho.ui.dashboard
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,61 +15,101 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.CardLevel
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 
 /**
- * The three dashboard cards. A card exists only when its data does: Exit IP
- * and Session are hidden while disconnected, empty or stale. The Location
- * card is the one honest exception: with no persisted selection it says
- * "Recommended", which is the engine's real default, not a placeholder.
- *
- * The grid is one column on a phone (values never split mid-number) and two
- * equal-height columns from the shell's rail breakpoint up. The shell already
- * caps content at a readable measure, so four narrow columns would only wrap.
+ * The four live dashboard tiles: Download, Upload, Session and Exit IP. A
+ * tile exists only when the engine reports its data; there is never a fake
+ * zero. Values never split mid-number, so the phone grid is two equal columns
+ * and a wider screen fits four.
  */
 @Composable
 fun SummaryCards(
     state: DashboardState,
-    onOpenOptions: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cards = buildList<@Composable (Modifier) -> Unit> {
-        if (state.showLocationCard) {
-            add { slot -> LocationCard(state, onOpenOptions, slot) }
-        }
-        if (state.showExitCard) {
-            add { slot -> ExitCard(state, slot) }
-        }
-        if (state.showSessionCard) {
-            add { slot -> SessionCard(state, slot) }
-        }
+    val status = state.status
+    val language = LocalAppLanguage.current
+    val rates = status?.rates
+    val totals = status?.totals
+    val showTraffic = state.showTrafficCards
+    val uptime = if (state.phase.active) {
+        DashboardFormat.uptimeLabel(
+            since = status?.since ?: 0L,
+            nowSeconds = System.currentTimeMillis() / 1000,
+            language = language,
+        )
+    } else {
+        null
     }
-    if (cards.isEmpty()) return
+    val totalsLabel = DashboardFormat.totalsLabel(totals, language)
+    val tiles = mutableListOf<Tile>()
+    if (showTraffic) {
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_download_title),
+            value = rateValue(rates?.down ?: 0.0),
+            note = totals?.let {
+                stringResource(
+                    R.string.dashboard_tile_total,
+                    DashboardFormat.humanBytes(it.down, language),
+                )
+            },
+            tag = DashboardTags.CARD_DOWNLOAD,
+        )
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_upload_title),
+            value = rateValue(rates?.up ?: 0.0),
+            note = totals?.let {
+                stringResource(
+                    R.string.dashboard_tile_total,
+                    DashboardFormat.humanBytes(it.up, language),
+                )
+            },
+            tag = DashboardTags.CARD_UPLOAD,
+        )
+    }
+    if (uptime != null || totalsLabel != null) {
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_session_title),
+            value = uptime ?: totalsLabel.orEmpty(),
+            note = if (uptime != null) totalsLabel else null,
+            tag = DashboardTags.CARD_SESSION,
+        )
+    }
+    if (state.showExitCard) {
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_exit_title),
+            value = status?.exitIp.orEmpty(),
+            note = status?.exitCountry?.takeIf { it.isNotBlank() },
+            tag = DashboardTags.CARD_EXIT,
+        )
+    }
+    if (tiles.isEmpty()) return
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= MEDIUM_BREAKPOINT) minOf(2, cards.size) else 1
+        val columns = if (maxWidth >= WIDE_BREAKPOINT) minOf(4, tiles.size) else minOf(2, tiles.size)
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
-            cards.chunked(columns).forEach { rowCards ->
+            tiles.chunked(columns).forEach { rowTiles ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
                 ) {
-                    rowCards.forEach { card ->
+                    rowTiles.forEach { tile ->
                         Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            card(Modifier.fillMaxWidth())
+                            TileCard(tile, Modifier.fillMaxWidth().fillMaxHeight())
                         }
                     }
-                    repeat(columns - rowCards.size) {
+                    repeat(columns - rowTiles.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
@@ -79,129 +118,52 @@ fun SummaryCards(
     }
 }
 
+private data class Tile(
+    val title: String,
+    val value: String,
+    val note: String?,
+    val tag: String,
+)
+
 @Composable
-private fun LocationCard(
-    state: DashboardState,
-    onOpenOptions: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val status = state.status
-    val country = if (state.locationIsRecommended) {
-        null
-    } else {
-        state.countryName(status?.location) ?: status?.location
-    }
-    val city = state.cityNameForServer(status?.server)
-        ?.takeUnless { it.equals(country, ignoreCase = true) }
-    val name = when {
-        state.locationIsRecommended -> stringResource(R.string.dashboard_location_recommended)
-        country != null && city != null ->
-            stringResource(R.string.dashboard_location_country_city, country, city)
-        else -> country ?: DashboardFormat.DASH
-    }
-    val server = DashboardFormat.hostOf(status?.server)
+private fun TileCard(tile: Tile, modifier: Modifier = Modifier) {
     KumihoCard(
-        modifier = modifier
-            .testTag(DashboardTags.CARD_LOCATION)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onOpenOptions),
+        modifier = modifier.testTag(tile.tag),
+        level = CardLevel.Low,
     ) {
-        CardTitle(stringResource(R.string.dashboard_location_title))
         Text(
-            text = name,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (server != null) {
-            Text(
-                text = server,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (state.locationIsRecommended) {
-            Text(
-                text = stringResource(R.string.dashboard_location_default_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Dimens.Space1),
-            )
-        }
-        Text(
-            text = stringResource(R.string.dashboard_location_change),
+            text = tile.title,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = Dimens.Space2),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-private fun ExitCard(state: DashboardState, modifier: Modifier = Modifier) {
-    val status = state.status
-    KumihoCard(modifier = modifier.testTag(DashboardTags.CARD_EXIT)) {
-        CardTitle(stringResource(R.string.dashboard_exit_title))
         Text(
-            text = status?.exitIp ?: DashboardFormat.DASH,
+            text = tile.value,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = Dimens.Space1),
         )
-        val country = status?.exitCountry
-        if (!country.isNullOrBlank()) {
+        if (tile.note != null) {
             Text(
-                text = country,
+                text = tile.note,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
 @Composable
-private fun SessionCard(state: DashboardState, modifier: Modifier = Modifier) {
-    val status = state.status
-    val totals = DashboardFormat.totalsLabel(status?.totals, LocalAppLanguage.current)
-    val rates = DashboardFormat.ratesLabel(status?.rates, LocalAppLanguage.current)
-    val uptime = DashboardFormat.uptimeLabel(
-        since = status?.since ?: 0L,
-        nowSeconds = System.currentTimeMillis() / 1000,
-        language = LocalAppLanguage.current,
-    )
-    KumihoCard(modifier = modifier.testTag(DashboardTags.CARD_SESSION)) {
-        CardTitle(stringResource(R.string.dashboard_session_title))
-        if (totals != null) {
-            Text(
-                text = totals,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        if (rates != null) {
-            Text(
-                text = rates,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (uptime != null) {
-            Text(
-                text = stringResource(R.string.dashboard_session_uptime, uptime),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
+private fun rateValue(bytesPerSecond: Double): String = stringResource(
+    R.string.dashboard_rate_value,
+    DashboardFormat.humanBytes(
+        bytesPerSecond.toLong(),
+        LocalAppLanguage.current,
+    ),
+)
 
-@Composable
-private fun CardTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = Dimens.Space1),
-    )
-}
-
-/** The shell's rail breakpoint; below it the cards stack in one column. */
-private val MEDIUM_BREAKPOINT = 600.dp
+/** The shell's rail breakpoint; below it the tiles stay two per row. */
+private val WIDE_BREAKPOINT = 600.dp

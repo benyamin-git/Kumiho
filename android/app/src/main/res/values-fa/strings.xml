@@ -177,6 +177,10 @@
     <string name="dashboard_location_country_city">%1$s · %2$s</string>
     <string name="dashboard_location_default_hint">نزدیک‌ترین سرور برای شما انتخاب شد</string>
     <string name="dashboard_location_change">تغییر</string>
+    <string name="dashboard_download_title">دانلود</string>
+    <string name="dashboard_upload_title">آپلود</string>
+    <string name="dashboard_rate_value">%1$s/ث</string>
+    <string name="dashboard_tile_total">مجموع %1$s</string>
     <string name="dashboard_exit_title">IP خروجی</string>
     <string name="dashboard_session_title">اتصال</string>
     <string name="dashboard_session_uptime">متصل به مدت %1$s</string>
@@ -266,6 +270,16 @@
     <string name="locations_full_list">موقعیت‌ها</string>
     <string name="locations_show_locked">نمایش موقعیت‌های قفل‌شده</string>
     <string name="locations_hide_locked">پنهان کردن موقعیت‌های قفل‌شده</string>
+    <plurals name="locations_country_count">
+        <item quantity="one">%1$d کشور</item>
+        <item quantity="other">%1$d کشور</item>
+    </plurals>
+    <plurals name="locations_server_count">
+        <item quantity="one">%1$d سرور</item>
+        <item quantity="other">%1$d سرور</item>
+    </plurals>
+    <string name="locations_sort_country">بر اساس کشور</string>
+    <string name="locations_sort_speed">بر اساس سرعت</string>
     <string name="locations_locked">قفل‌شده</string>
     <string name="settings_loading">در حال بارگذاری تنظیمات…</string>
     <string name="settings_engine_unavailable_title">Kumiho نمی‌تواند شروع شود</string>
@@ -290,6 +304,13 @@
     <string name="settings_group_region">منطقه</string>
     <string name="settings_group_android_vpn">VPN اندروید</string>
     <string name="settings_group_advanced">پیشرفته</string>
+    <string name="settings_group_summary_app">نسخه %1$s</string>
+    <string name="settings_group_summary_update">به‌روزرسانی %1$s موجود است</string>
+    <string name="settings_group_summary_connection">قفل اجباری %1$s · اتصال خودکار %2$s</string>
+    <string name="settings_group_summary_region">رله %1$s · قفل‌شده %2$s</string>
+    <string name="settings_group_summary_android">همیشه‌فعال %1$s · قفل اجباری %2$s</string>
+    <string name="settings_summary_configured">پیکربندی‌شده</string>
+    <string name="settings_summary_not_configured">پیکربندی‌نشده</string>
     <string name="settings_label_allow_locked">اجازه به موقعیت‌های قفل‌شده</string>
     <string name="settings_hint_allow_locked">سرورهایی را نشان می‌دهد که برای حساب شما قفل‌شده علامت‌گذاری شده‌اند.</string>
     <string name="settings_label_relay_url">رله صفحه کنترل</string>
@@ -507,10 +528,24 @@
     <string name="diagnostics_report_host">%1$s · %2$s</string>
     <string name="diagnostics_summary">%1$d ناموفق · %2$d هشدار · %3$d ردشده</string>
     <string name="diagnostics_group_checks">بررسی‌ها</string>
+    <string name="diagnostics_health_title">بررسی سلامت</string>
+    <string name="diagnostics_last_run">آخرین اجرا %1$s</string>
+    <plurals name="diagnostics_check_count">
+        <item quantity="one">%1$s بررسی</item>
+        <item quantity="other">%1$s بررسی</item>
+    </plurals>
+    <string name="diagnostics_count_failed">ناموفق</string>
+    <string name="diagnostics_count_warnings">هشدارها</string>
+    <string name="diagnostics_count_passed">موفق</string>
+    <string name="diagnostics_count_skipped">ردشده</string>
+    <string name="diagnostics_group_attention">نیازمند توجه</string>
+    <string name="diagnostics_group_not_checked">اکنون بررسی نشده</string>
+    <string name="diagnostics_group_passed">موفق</string>
+    <string name="diagnostics_summary_counts">%1$s بررسی · %2$s ناموفق · %3$s هشدار · %4$s موفق · %5$s ردشده</string>
     <string name="diagnostics_remediation">اصلاح: %1$s</string>
     <string name="diagnostics_rerun">بررسی دوباره</string>
     <string name="diagnostics_rerunning">در حال اجرا…</string>
-    <string name="diagnostics_copy_all">رونوشت همه</string>
+    <string name="diagnostics_copy_all">کپی جزئیات</string>
     <string name="diagnostics_copied">گزارش در حافظه موقت کپی شد.</string>
     <string name="diagnostics_reset">بازنشانی وضعیت محلی…</string>
     <string name="diagnostics_resetting">در حال بازنشانی…</string>
@@ -581,6 +616,23 @@
     <string name="logs_clearing">در حال پاک کردن…</string>
     <string name="logs_share">اشتراک‌گذاری</string>
     <string name="logs_share_title">اشتراک‌گذاری پرونده گزارش</string>
+    <string name="logs_health_live">گزارش زنده</string>
+    <string name="logs_health_following">دنبال می‌شود</string>
+    <string name="logs_health_paused">متوقف</string>
+    <string name="logs_health_latest">آخرین %1$s</string>
+    <string name="logs_problems_only">فقط مشکلات</string>
+    <plurals name="logs_health_errors">
+        <item quantity="one">خطا</item>
+        <item quantity="other">خطا</item>
+    </plurals>
+    <plurals name="logs_health_warnings">
+        <item quantity="one">هشدار</item>
+        <item quantity="other">هشدار</item>
+    </plurals>
+    <plurals name="logs_health_entries">
+        <item quantity="one">ورودی</item>
+        <item quantity="other">ورودی</item>
+    </plurals>
     <string name="logs_export_failed">پرونده گزارش به اشتراک گذاشته نشد.</string>
     <string name="logs_copy">رونوشت</string>
     <string name="logs_copied">سطر در حافظه موقت کپی شد.</string>
@@ -680,6 +732,15 @@
     <string name="guide_disconnect_first">ابتدا اتصال را قطع کنید، سپس آماده‌سازی کنید.</string>
     <string name="guide_connect">اتصال</string>
     <string name="guide_option_one">گزینه ۱: اکنون آماده‌سازی را امتحان کنید (توصیه‌شده)</string>
+    <string name="guide_hero_eyebrow">گزینه ۱ · پیشنهادی</string>
+    <string name="guide_hero_sign_in_title">برای ادامه وارد شوید</string>
+    <string name="guide_hero_ready_title">گذر شما آماده است</string>
+    <string name="guide_hero_expired_title">گذر منقضی شد</string>
+    <string name="guide_hero_no_pass_title">گذر را آماده کنید</string>
+    <string name="guide_prepare_again">آماده‌سازی دوباره</string>
+    <string name="guide_dashboard">داشبورد</string>
+    <string name="guide_network_title">بررسی شبکه</string>
+    <string name="guide_pass_note">گذر به این حساب وابسته است و پس از ده دقیقه منقضی می‌شود.</string>
     <string name="guide_option_one_step1">با حساب Firefox که اشتراک VPN دارد وارد Kumiho شوید. ورود با رمز عبور روی شبکه‌های مسدود کار می‌کند.</string>
     <string name="guide_option_one_step2">«آماده‌سازی» را انتخاب کنید. Kumiho میزبان‌های خواهر در دسترس Mozilla و مسیر جایگزین Guardian را امتحان می‌کند.</string>
     <string name="guide_option_one_step3">اگر گذر آماده شد، «اتصال» را انتخاب کنید.</string>

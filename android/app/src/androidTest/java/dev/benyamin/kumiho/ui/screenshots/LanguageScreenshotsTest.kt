@@ -57,6 +57,7 @@ import dev.benyamin.kumiho.ui.locations.LocationsScreen
 import dev.benyamin.kumiho.ui.locations.LocationsState
 import dev.benyamin.kumiho.ui.logs.LogFilterLevel
 import dev.benyamin.kumiho.ui.logs.LogsActions
+import dev.benyamin.kumiho.ui.logs.LogsHealth
 import dev.benyamin.kumiho.ui.logs.LogsScreen
 import dev.benyamin.kumiho.ui.logs.LogsUiState
 import dev.benyamin.kumiho.ui.settings.BatteryOptimization
@@ -155,7 +156,15 @@ class LanguageScreenshotsTest {
                         state = ShellNavState(tab = Destination.More, moreRoute = MoreRoute.Logs),
                         content = {
                             LogsScreen(
-                                state = LogsUiState(loading = false, entries = LOG_ENTRIES),
+                                state = LogsUiState(
+                                    loading = false,
+                                    entries = LOG_ENTRIES,
+                                    health = LogsHealth(
+                                        errors = LOG_ENTRIES.count { it.level == LogLevel.ERROR },
+                                        warnings = LOG_ENTRIES.count { it.level == LogLevel.WARN },
+                                        entries = LOG_ENTRIES.size,
+                                    ),
+                                ),
                                 actions = logsActions(),
                             )
                         },

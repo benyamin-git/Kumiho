@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.locations
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -73,6 +74,16 @@ class LocationsScreenTest {
         val edgeTop = rule.onNodeWithTag(edge).fetchSemanticsNode().boundsInRoot.top
         assertTrue("the Recommended server must be the first row", autoTop < edgeTop)
         rule.onNodeWithTag(auto).assertTextContains(text(R.string.locations_recommended))
+    }
+
+    @Test
+    fun theCountLineDescribesTheLoadedTreeWithTheCurrentSort() {
+        show(state())
+
+        rule.onNodeWithTag(LocationsTags.COUNTS).assertIsDisplayed()
+        rule.onNodeWithText("countries", substring = true).assertExists()
+        rule.onNodeWithText("servers", substring = true).assertExists()
+        rule.onNodeWithText("By country").assertExists()
     }
 
     @Test

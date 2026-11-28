@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.diagnostics
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -68,7 +69,11 @@ class DiagnosticsScreenTest {
         rule.onNodeWithTag(DiagnosticsTags.SCREEN).assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.HEADER).assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.SERVICE_CARD).assertIsDisplayed()
-        rule.onNodeWithText("1 failed · 0 warnings · 0 skipped").assertIsDisplayed()
+        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_FAILED).assertTextEquals("1")
+        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_WARNED).assertTextEquals("0")
+        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_PASSED).assertTextEquals("1")
+        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_SKIPPED).assertTextEquals("0")
+        rule.onNodeWithText("Needs attention").assertExists()
 
         scrollTo(DiagnosticsTags.SPLIT_CARD)
         rule.onNodeWithTag(DiagnosticsTags.SPLIT_CARD).assertIsDisplayed()

@@ -179,13 +179,13 @@ Then run:
     cd android
     ./gradlew --offline -PkumihoEmulator=true :app:connectedDebugAndroidTest
 
-Current expected result: **157 phone tests**, plus the 21 TV-only testcases
-which skip by assumption on the phone AVD; the Gradle task is green. The suite
-includes the AAR probe, setup, dashboard, the card Locations list and its
-connect targets, flags, search and Ping-all/speed-order paths, settings, split
-tunneling, account, logs, diagnostics, notification/tile reducers and the
-screenshot capture tests. A connected run uninstalls the app and its external
-files when it finishes.
+The phone job runs the full connected suite; the TV-only testcases skip by
+assumption on the phone AVD. The suite includes the AAR probe, setup, the
+dashboard deck and four tiles, the Locations sidecar/count/speed paths,
+Settings groups and summaries, split tunneling, account, the Logs health
+strip, Diagnostics grouping, the stateless Blocked region guide, notification
+and tile reducers, and the screenshot capture tests. A connected run
+uninstalls the app and its external files when it finishes.
 
 ### API 26 and API 36 coverage
 
@@ -221,9 +221,9 @@ Then run:
 
     make android-tv-emulator-test
 
-This builds the x86_64 AAR and runs only the TV package (**21 testcases**). The
-screenshot test writes Home, setup, the card Locations list and Settings
-captures in Light, Dark and OLED to
+This builds the x86_64 AAR and runs only the TV package. The screenshot test
+writes Home, setup, the card Locations list and Settings captures in Light,
+Dark and OLED to
 `/sdcard/Android/data/dev.benyamin.kumiho.debug/files/tv-screenshots`; pull
 them with `adb pull` and review the real flags, overscan, focus and contrast.
 
@@ -540,9 +540,10 @@ remain open.
 
 ### Locations
 
-- [ ] Open Locations on a phone. Expect a pinned **Fastest** row above one flat
-      server-only list, no country or city headers/carets and no
-      expand/collapse action. Recommended is first in the full list; each row
+- [ ] Open Locations on a phone. Expect the selection summary and **Fastest**
+      card above one flat server-only list (in a side column from 720 dp), no
+      country or city headers/carets and no expand/collapse action.
+      Recommended is first in the full list; each row
       is a rounded card with a hairline outline, and selecting one adds the
       primary tint, a matching outline and the check. Rows show a real flag,
       `Country · City`, then `hostname:port · protocols`, with latency or a
@@ -558,7 +559,7 @@ remain open.
 - [ ] Ping all while a search is active. Every visible server is probed even if
       filtered out; labels stream in without moving rows; the full list
       switches to speed order only when the engine emits `ping_done`
-      (Recommended first, failures last). Fastest keeps its pinned position.
+      (Recommended first, failures last). Fastest stays in the summary.
       Refresh restores country order and reloads fresh cached labels.
 - [ ] Confirm Fastest is disabled with **Run Ping all to enable Fastest** until
       a fresh result exists, then selecting it persists the actual server.
@@ -683,12 +684,14 @@ details are recorded.
       expiry; **Refresh** works; a failed refresh keeps the last fields.
 - [ ] Sign out confirms, clears the session, stays on Account and lets you
       sign back in.
-- [ ] Logs show the snapshot + live lines, the level filter, search, Follow
-      and Clear; the 2000-line cap note is truthful.
+- [ ] Logs show the Live log health strip and retained counts, the snapshot +
+      live lines, the level filter, search, Follow and Clear; the 2000-line
+      cap note is truthful.
 - [ ] **Share** writes a log file and opens the share sheet; the file contains
       no tokens or passwords; nothing is uploaded automatically.
-- [ ] Diagnostics runs the Android facts + doctor, shows OK/Warn/Fail/Skip and
-      **Copy all**, and **Re-run** reflects a settings change.
+- [ ] Diagnostics runs the Android facts + doctor, shows the Health check
+      counts and Fail/Warn/Skip/Passed groups, and **Re-run** reflects a
+      settings change.
 - [ ] **Reset local state** clears the cache/log ring/failure counters but
       leaves you signed in.
 - [ ] The battery and notification shortcuts open the right pages; battery

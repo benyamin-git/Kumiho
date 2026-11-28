@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.ui.theme.Dimens
 
+/** The house card levels: one surface step up or down from the page card. */
+enum class CardLevel { Base, Raised, Low }
+
 /**
  * A house card: a surface-container step, 12dp radius, separated by a hairline
  * outline instead of a shadow.
@@ -24,12 +27,18 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 fun KumihoCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(Dimens.Space4),
+    level: CardLevel = CardLevel.Base,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val color = when (level) {
+        CardLevel.Base -> MaterialTheme.colorScheme.surfaceContainer
+        CardLevel.Raised -> MaterialTheme.colorScheme.surfaceContainerHigh
+        CardLevel.Low -> MaterialTheme.colorScheme.surfaceContainerLow
+    }
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = color,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)

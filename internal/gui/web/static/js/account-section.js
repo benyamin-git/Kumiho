@@ -40,7 +40,7 @@
  */
 
 import { accountMethodWord, accountName } from "./store.js";
-import { t, noticeText, errorSummary } from "./i18n.js";
+import { t, noticeText, errorSummary, formatNumber } from "./i18n.js";
 
 // The sign-out guard's settle (the dashboard/locations/settings T2.2
 // pattern): a logout whose completion evidence repeats byte-for-byte stops
@@ -168,6 +168,23 @@ function build(host) {
   signout.hidden = true;
   const actions = el("div", "acct__actions");
   actions.append(add, signout);
+
+  // The compact strip that keeps the active identity visible while the
+  // management surface stays behind one disclosure.
+  const strip = el("section", "card card--raised acct__strip");
+  const stripLabel = el("p", "eyebrow acct__strip-label", t("account.strip.label"));
+  const stripName = el("p", "acct__strip-name");
+  const stripDetail = el("p", "acct__strip-detail");
+  const stripMark = el("span", "chip acct__strip-mark", t("account.reauth_needed"));
+  stripMark.hidden = true;
+  const stripMain = el("div", "acct__strip-main");
+  stripMain.append(stripLabel, stripName, stripDetail, stripMark);
+  strip.append(stripMain, actions);
+
+  const manage = el("details", "acct__manage");
+  const manageSummary = el("summary", "acct__manage-summary");
+  const manageBody = el("div", "acct__manage-body");
+  manage.append(manageSummary, manageBody);
 
   // The account rows.
   const accounts = el("section", "acct__accounts");
@@ -337,11 +354,10 @@ function build(host) {
   details.dir = "ltr";
   details.hidden = true;
 
+  manageBody.append(accounts, waiting, addform);
   root.append(
-    actions,
-    accounts,
-    waiting,
-    addform,
+    strip,
+    manage,
     dialog,
     addDialog,
     renameDialog,
@@ -355,6 +371,11 @@ function build(host) {
     root: root,
     add: add,
     signout: signout,
+    stripName: stripName,
+    stripDetail: stripDetail,
+    stripMark: stripMark,
+    manage: manage,
+    manageSummary: manageSummary,
     list: list,
     empty: empty,
     waiting: waiting,
@@ -718,6 +739,27 @@ export default {
       ui.list.replaceChildren(fragment);
     }
 
+    function renderStrip(snapshot) {
+      const rows = (snapshot.accounts && snapshot.accounts.accounts) || [];
+      const active = rows.find(function (row) { return row.active; }) || null;
+      const account = snapshot.account || null;
+      const current = active || account;
+      if (!signedIn(current) && rows.length === 0) {
+        ui.stripName.textContent = t("account.status.not_signed_in");
+        ui.stripDetail.textContent = t("account.strip.detail");
+        ui.stripMark.hidden = true;
+        return;
+      }
+      const name = accountName(current);
+      const email = String((current && current.email) || "");
+      const method = accountMethodWord((current && (current.method || current.last_method)) || "");
+      ui.stripName.textContent = name || t("account.status.not_signed_in");
+      ui.stripDetail.textContent = [email && email !== name ? email : "", method]
+        .filter(Boolean)
+        .join(" · ");
+      ui.stripMark.hidden = !(current && current.reauth_required);
+    }
+
     function renderAccounts(snapshot) {
       const mark = rowsSignature(snapshot);
       if (mark !== view.rowsMark) {
@@ -725,6 +767,15 @@ export default {
         rebuildRows(snapshot);
       }
       const count = accountCount(snapshot);
+      const waiting = !!(snapshot.login && snapshot.login.step === "browser");
+      const flow = view.adding || waiting;
+      const manageLabel = t("account.strip.manage", { count: formatNumber(count) });
+      if (ui.manageSummary.textContent !== manageLabel) {
+        ui.manageSummary.textContent = manageLabel;
+      }
+      const showManage = signedIn(snapshot.account) || flow;
+      if (ui.manage.hidden !== !showManage) ui.manage.hidden = !showManage;
+      if (flow) ui.manage.open = true;
       const atLimit = count >= MAX_ACCOUNTS;
       const addDisabled = atLimit || !snapshot.accounts || view.busy || view.adding || view.starting;
       if (ui.add.disabled !== addDisabled) ui.add.disabled = addDisabled;
@@ -1394,6 +1445,7 @@ export default {
     function render() {
       const snapshot = ctx.store.get();
       settleGuards(snapshot);
+      renderStrip(snapshot);
       renderAccounts(snapshot);
       renderWaiting(snapshot);
       renderAddForm(snapshot);

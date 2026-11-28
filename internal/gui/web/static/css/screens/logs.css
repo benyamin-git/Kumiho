@@ -16,6 +16,7 @@
      long lists scroll inside their own region). */
   block-size: 100%;
   min-block-size: 0;
+  max-inline-size: var(--content-wide);
 }
 
 /* The hidden attribute must beat every author display rule inside the screen
@@ -24,39 +25,125 @@
   display: none;
 }
 
-/* ---------------------------------------------------------------- actions */
+/* ------------------------------------------------------------- health strip */
 
-.logs__actions {
-  display: flex;
+.logs__health {
+  display: grid;
+  grid-template-columns: minmax(160px, auto) minmax(0, 1fr) auto auto;
   align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-container-3);
+}
+
+.logs__health-main {
+  min-inline-size: 0;
+}
+
+.logs__health-title {
+  color: var(--on-surface);
+  font-weight: 600;
+}
+
+.logs__health-follow {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.logs__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+}
+
+.logs__stat {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.logs__stat[data-tone="loss"] {
+  color: var(--loss);
+}
+
+.logs__stat[data-tone="warn"] {
+  color: var(--warning);
+}
+
+.logs__problems {
+  min-inline-size: 130px;
+}
+
+.logs__problems[aria-pressed="true"] {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+/* --------------------------------------------------------------- toolbar */
+
+.logs__bar {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "field . controls"
+    "filters filters filters";
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The inventory's 220-wide input under the house always-visible label. */
+.logs__field {
+  grid-area: field;
+  inline-size: 220px;
+}
+
+.logs__filters {
+  display: flex;
+  grid-area: filters;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.logs__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-button);
+  background: var(--surface-container-1);
+  color: var(--on-surface);
+  font-size: var(--text-sm);
+}
+
+.logs__chip:hover:not([aria-pressed="true"]) {
+  background: var(--surface-container-3);
+}
+
+.logs__chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.logs__controls {
+  display: flex;
+  grid-area: controls;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
-/* The inventory's 110-unit tonal buttons. */
-.logs__level,
 .logs__follow,
 .logs__refresh {
   min-inline-size: 110px;
 }
 
-/* ------------------------------------------------------------- search row */
-
-.logs__search-row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
-}
-
-/* The inventory's 220-wide input under the house always-visible label. */
-.logs__field {
-  inline-size: 220px;
-}
-
-.logs__spacer {
-  flex: 1;
-}
-
-/* The inventory's right-aligned action widths. */
 .logs__clear,
 .logs__export {
   min-inline-size: 80px;
@@ -173,4 +260,38 @@
 
 .logs__details[hidden] {
   display: none;
+}
+
+@media (max-width: 1023px) {
+  .logs__health {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .logs__health-main,
+  .logs__stats {
+    grid-column: 1 / -1;
+  }
+
+  .logs__problems,
+  .logs__export {
+    justify-self: start;
+  }
+
+  .logs__bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "field"
+      "filters"
+      "controls";
+    align-items: stretch;
+  }
+
+  .logs__field {
+    inline-size: 100%;
+  }
+
+  .logs__controls {
+    justify-content: flex-start;
+  }
 }

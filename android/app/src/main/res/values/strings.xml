@@ -201,6 +201,10 @@
     <string name="dashboard_location_country_city">%1$s · %2$s</string>
     <string name="dashboard_location_default_hint">Closest server chosen for you</string>
     <string name="dashboard_location_change">Change</string>
+    <string name="dashboard_download_title">Download</string>
+    <string name="dashboard_upload_title">Upload</string>
+    <string name="dashboard_rate_value">%1$s/s</string>
+    <string name="dashboard_tile_total">Total %1$s</string>
     <string name="dashboard_exit_title">Exit IP</string>
     <string name="dashboard_session_title">Session</string>
     <string name="dashboard_session_uptime">Up for %1$s</string>
@@ -302,6 +306,16 @@
     <string name="locations_full_list">Locations</string>
     <string name="locations_show_locked">Show locked locations</string>
     <string name="locations_hide_locked">Hide locked locations</string>
+    <plurals name="locations_country_count">
+        <item quantity="one">%1$d country</item>
+        <item quantity="other">%1$d countries</item>
+    </plurals>
+    <plurals name="locations_server_count">
+        <item quantity="one">%1$d server</item>
+        <item quantity="other">%1$d servers</item>
+    </plurals>
+    <string name="locations_sort_country">By country</string>
+    <string name="locations_sort_speed">By speed</string>
     <string name="locations_locked">Locked</string>
 
     <!-- Settings (T13). -->
@@ -329,6 +343,13 @@
     <string name="settings_group_region">Region</string>
     <string name="settings_group_android_vpn">Android VPN</string>
     <string name="settings_group_advanced">Advanced</string>
+    <string name="settings_group_summary_app">Version %1$s</string>
+    <string name="settings_group_summary_update">Update %1$s available</string>
+    <string name="settings_group_summary_connection">Kill switch %1$s · Autoconnect %2$s</string>
+    <string name="settings_group_summary_region">Relay %1$s · Locked %2$s</string>
+    <string name="settings_group_summary_android">Always-on %1$s · Lockdown %2$s</string>
+    <string name="settings_summary_configured">configured</string>
+    <string name="settings_summary_not_configured">not configured</string>
     <string name="settings_label_allow_locked">Allow locked locations</string>
     <string name="settings_hint_allow_locked">Show servers marked locked for your account.</string>
     <string name="settings_label_relay_url">Control-plane relay</string>
@@ -562,10 +583,24 @@
     <string name="diagnostics_report_host">%1$s · %2$s</string>
     <string name="diagnostics_summary" tools:ignore="PluralsCandidate">%1$d failed · %2$d warnings · %3$d skipped</string>
     <string name="diagnostics_group_checks">Checks</string>
+    <string name="diagnostics_health_title">Health check</string>
+    <string name="diagnostics_last_run">Last run %1$s</string>
+    <plurals name="diagnostics_check_count">
+        <item quantity="one">%1$s check</item>
+        <item quantity="other">%1$s checks</item>
+    </plurals>
+    <string name="diagnostics_count_failed">Failed</string>
+    <string name="diagnostics_count_warnings">Warnings</string>
+    <string name="diagnostics_count_passed">Passed</string>
+    <string name="diagnostics_count_skipped">Skipped</string>
+    <string name="diagnostics_group_attention">Needs attention</string>
+    <string name="diagnostics_group_not_checked">Not checked now</string>
+    <string name="diagnostics_group_passed">Passed</string>
+    <string name="diagnostics_summary_counts">%1$s checks · %2$s failed · %3$s warnings · %4$s passed · %5$s skipped</string>
     <string name="diagnostics_remediation">Fix: %1$s</string>
     <string name="diagnostics_rerun">Re-run</string>
     <string name="diagnostics_rerunning">Running…</string>
-    <string name="diagnostics_copy_all">Copy all</string>
+    <string name="diagnostics_copy_all">Copy details</string>
     <string name="diagnostics_copied">The report was copied to the clipboard.</string>
     <string name="diagnostics_reset">Reset local state…</string>
     <string name="diagnostics_resetting">Resetting…</string>
@@ -641,6 +676,23 @@
     <string name="logs_clearing">Clearing…</string>
     <string name="logs_share">Share</string>
     <string name="logs_share_title">Share log file</string>
+    <string name="logs_health_live">Live log</string>
+    <string name="logs_health_following">Following</string>
+    <string name="logs_health_paused">Paused</string>
+    <string name="logs_health_latest">Latest %1$s</string>
+    <string name="logs_problems_only">Problems only</string>
+    <plurals name="logs_health_errors">
+        <item quantity="one">error</item>
+        <item quantity="other">errors</item>
+    </plurals>
+    <plurals name="logs_health_warnings">
+        <item quantity="one">warning</item>
+        <item quantity="other">warnings</item>
+    </plurals>
+    <plurals name="logs_health_entries">
+        <item quantity="one">entry</item>
+        <item quantity="other">entries</item>
+    </plurals>
     <string name="logs_export_failed">The log file could not be shared.</string>
     <string name="logs_copy">Copy</string>
     <string name="logs_copied">The line was copied to the clipboard.</string>
@@ -749,6 +801,15 @@
     <string name="guide_disconnect_first">Disconnect first, then prepare.</string>
     <string name="guide_connect">Connect</string>
     <string name="guide_option_one">Option 1: Try Prepare now (recommended)</string>
+    <string name="guide_hero_eyebrow">Option 1 · Recommended</string>
+    <string name="guide_hero_sign_in_title">Sign in to continue</string>
+    <string name="guide_hero_ready_title">Your pass is ready</string>
+    <string name="guide_hero_expired_title">The pass expired</string>
+    <string name="guide_hero_no_pass_title">Prepare a pass</string>
+    <string name="guide_prepare_again">Prepare again</string>
+    <string name="guide_dashboard">Dashboard</string>
+    <string name="guide_network_title">Network check</string>
+    <string name="guide_pass_note">The pass is bound to this account and expires after ten minutes.</string>
     <string name="guide_option_one_step1">Sign in to Kumiho with the Firefox account that has the VPN. Password sign-in works on blocked networks.</string>
     <string name="guide_option_one_step2">Choose Prepare. Kumiho tries Mozilla\'s reachable sibling hosts and Guardian\'s alternate path.</string>
     <string name="guide_option_one_step3">If the pass is ready, choose Connect.</string>

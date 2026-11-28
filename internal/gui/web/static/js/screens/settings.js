@@ -95,13 +95,13 @@ const AUTOSTART_KEY = "kumiho.gui.autostart";
 // label, control kind, enum order, cue and tooltip (the walk row model's
 // hints, sentence-cased; the inventory lists all 19 rows).
 const SERVICE_ROWS = [
-  { key: "kill_switch", label: "Kill switch", kind: "toggle",
+  { key: "kill_switch", label: "Kill switch", kind: "toggle", immediate: true,
     hint: "Block all tunnel traffic while the tunnel is down; applies immediately" },
   { key: "autoconnect", label: "Autoconnect", kind: "toggle",
     hint: "Connect automatically when the daemon starts" },
-  { key: "log_level", label: "Log level", kind: "cycle", options: ["debug", "info", "warn", "error"],
+  { key: "log_level", label: "Log level", kind: "cycle", immediate: true, options: ["debug", "info", "warn", "error"],
     hint: "Minimum level recorded into the log ring; applies immediately" },
-  { key: "redact_targets", label: "Redact targets", kind: "toggle",
+  { key: "redact_targets", label: "Redact targets", kind: "toggle", immediate: true,
     hint: "Mask hostnames and IPs in log messages; applies immediately" },
   { key: "exit_check", label: "Exit check", kind: "toggle",
     hint: "Probe the public exit IP after connecting; next connect" },
@@ -129,7 +129,7 @@ const SERVICE_ROWS = [
     hint: "Loopback HTTP/CONNECT proxy through the tunnel; next connect" },
   { key: "http_proxy_port", label: "HTTP proxy port", kind: "number",
     hint: "Loopback HTTP proxy listener; next connect" },
-  { key: "solve_challenges", label: "Solve challenges", kind: "toggle",
+  { key: "solve_challenges", label: "Solve challenges", kind: "toggle", immediate: true,
     hint: "Solve FxA and edge challenges automatically; applies immediately" },
   { key: "keepalive_profile", label: "Keepalive profile", kind: "cycle",
     options: ["standard", "slow"],
@@ -202,10 +202,17 @@ function sectionIcon(name) {
   return svg;
 }
 
-function heading(text, icon) {
-  const h = el("h2", "set__heading");
-  h.append(sectionIcon(icon), el("span", "set__heading-text", text));
-  return h;
+/** One accordion group: a native <details> whose summary is the heading. */
+function sectionBlock(text, icon, open) {
+  const section = document.createElement("details");
+  section.className = "set__section";
+  section.open = !!open;
+  const summary = el("summary", "set__heading");
+  const now = el("span", "set__heading-now");
+  summary.append(sectionIcon(icon), el("span", "set__heading-text", text), now);
+  const body = el("div", "set__body");
+  section.append(summary, body);
+  return { section: section, summary: summary, body: body, now: now };
 }
 
 /** "#rgb"/"#rrggbb"/"rgb(…)" to [r, g, b], or null. */
@@ -402,6 +409,12 @@ function settingLabel(key) {
   return key;
 }
 
+/** The localized label for one [value, key] option table. */
+function choiceLabel(options, value) {
+  const found = options.find(function (option) { return option[0] === value; });
+  return found ? t(found[1]) : value;
+}
+
 /** The display word for one setting value (toggle or cycle). */
 function optionText(spec, value) {
   if (value === "on") return t("common.on");
@@ -493,15 +506,20 @@ function build(host, handlers) {
   const pane = el("div", "set__rows");
   pane.hidden = true;
 
-  const accountGroup = el("div", "set__section set__account");
-  accountGroup.append(heading(t("settings.group.account"), "account"));
-  const accountHost = el("div", "set__account-body set__body");
+  const accountGroup = el("div", "set__account");
+  const accountHost = el("div", "set__account-body");
   accountGroup.append(accountHost);
 
-  const appSection = el("div", "set__section");
-  appSection.append(heading(t("settings.group.app"), "app"));
-  const appBody = el("div", "set__body");
-  appSection.append(appBody);
+  const appGroup = sectionBlock(t("settings.group.app"), "app", true);
+  const appSection = appGroup.section;
+  const appBody = appGroup.body;
+  // At wide widths the app body is two columns (language/theme/autostart on
+  // the leading side, accent/version on the trailing side); narrow stays one.
+  const appGrid = el("div", "set__app-grid");
+  const appLeading = el("div", "set__app-col");
+  const appTrailing = el("div", "set__app-col");
+  appGrid.append(appLeading, appTrailing);
+  appBody.append(appGrid);
 
   // Language row: the same three-option control as onboarding, first in the
   // Kumiho app group.
@@ -512,19 +530,19 @@ function build(host, handlers) {
   const languageControl = el("div", "set__language");
   languageControl.append(language.group, languageNote);
   const languageRow = appRow(t("onboarding.language.label"), t("settings.language.hint"), languageControl);
-  appBody.append(languageRow.row);
+  appLeading.append(languageRow.row);
 
   // Theme row.
   const theme = choiceGroup(t("settings.theme.label"),
     THEME_OPTIONS.map(function (option) { return [option[0], t(option[1])]; }), handlers.onTheme);
   const themeRow = appRow(t("settings.theme.label"), t("settings.theme.hint"), theme.group);
-  appBody.append(themeRow.row);
+  appLeading.append(themeRow.row);
 
   // Accent row.
   const accent = choiceGroup(t("settings.accent.label"),
     ACCENT_OPTIONS.map(function (option) { return [option[0], t(option[1])]; }), handlers.onAccent);
   const accentRow = appRow(t("settings.accent.label"), t("settings.accent.hint"), accent.group);
-  appBody.append(accentRow.row);
+  appTrailing.append(accentRow.row);
 
   // Start at login row.
   const autostart = el("button", "button button--tonal set__toggle", t("common.on"));
@@ -535,7 +553,7 @@ function build(host, handlers) {
     t("settings.autostart.hint"),
     autostart
   );
-  appBody.append(autostartRow.row);
+  appLeading.append(autostartRow.row);
 
   // Version and the manual update check (D9).
   const version = el("span", "set__version");
@@ -555,13 +573,12 @@ function build(host, handlers) {
     t("settings.version.hint"),
     updateArea
   );
-  appBody.append(versionRow.row);
+  appTrailing.append(versionRow.row);
 
   // The Background service rows in the inventory's canonical order.
-  const serviceSection = el("div", "set__section");
-  serviceSection.append(heading(t("settings.group.service"), "service"));
-  const serviceBody = el("div", "set__body");
-  serviceSection.append(serviceBody);
+  const serviceGroup = sectionBlock(t("settings.group.service"), "service", false);
+  const serviceSection = serviceGroup.section;
+  const serviceBody = serviceGroup.body;
   const serviceRows = [];
   for (const spec of SERVICE_ROWS) {
     const labelText = t(settingKey(spec.key, "label"));
@@ -577,6 +594,9 @@ function build(host, handlers) {
       button.addEventListener("click", () => handlers.onActivate(entry));
       entry.button = button;
       area.append(button);
+      if (spec.immediate) {
+        area.append(el("span", "set__chip-now", t("common.now")));
+      }
     } else {
       const input = document.createElement("input");
       input.className = "input set__edit";
@@ -720,11 +740,10 @@ function build(host, handlers) {
   guideArea.append(guideButton);
   guideRow.append(guideLabel, guideArea);
 
-  const regionSection = el("div", "set__section");
-  regionSection.append(heading(t("settings.group.region"), "region"));
-  const regionBody = el("div", "set__body");
+  const regionGroup = sectionBlock(t("settings.group.region"), "region", false);
+  const regionSection = regionGroup.section;
+  const regionBody = regionGroup.body;
   regionBody.append(guideRow, regionRow, relayRow, tokenRow, testRow);
-  regionSection.append(regionBody);
 
   pane.append(accountGroup, appSection, serviceSection, regionSection);
 
@@ -747,6 +766,9 @@ function build(host, handlers) {
     accentButtons: accent.buttons,
     languageButtons: language.buttons,
     languageNote: languageNote,
+    appNow: appGroup.now,
+    serviceNow: serviceGroup.now,
+    regionNow: regionGroup.now,
     autostart: autostart,
     version: version,
     updateCheck: updateCheck,
@@ -932,6 +954,11 @@ export default {
       const systemName = t(systemCode === "fa" ? "onboarding.language.persian" : "onboarding.language.english");
       ui.languageNote.textContent = t("onboarding.language.system_note", { language: systemName });
       ui.languageNote.hidden = preference !== "system";
+      ui.appNow.textContent = t("summary.app", {
+        theme: choiceLabel(THEME_OPTIONS, theme),
+        accent: choiceLabel(ACCENT_OPTIONS, accent),
+        language: choiceLabel(LANGUAGE_OPTIONS, preference),
+      });
 
       const up = snapshot.update || {};
       ui.version.textContent = up.current || "";
@@ -966,6 +993,13 @@ export default {
         entry.mark.hidden = !marked;
         entry.reset.hidden = !marked;
       }
+      function onOff(value) {
+        return t(value === "on" ? "common.on" : "common.off");
+      }
+      ui.serviceNow.textContent = t("summary.service", {
+        kill_switch: onOff(settingValue(settings, "kill_switch")),
+        autoconnect: onOff(settingValue(settings, "autoconnect")),
+      });
     }
 
     /** Push the Region block values, marks and probe result. */
@@ -986,6 +1020,11 @@ export default {
       }
       ui.region.relayMark.hidden = !overridden.has("relay_url");
       ui.region.relayReset.hidden = !overridden.has("relay_url");
+      const relay = !!(url || settings.relay_token_set);
+      ui.regionNow.textContent = t("summary.region", {
+        relay: t(relay ? "summary.relay.configured" : "summary.relay.not_configured"),
+        locked: allowWord,
+      });
 
       // The token input is write-only: never populated from state, and the
       // snapshot only carries the boolean.

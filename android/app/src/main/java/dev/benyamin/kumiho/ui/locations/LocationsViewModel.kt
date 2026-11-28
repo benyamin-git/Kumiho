@@ -228,6 +228,16 @@ data class LocationsState(
     /** The pinned Fastest shortcut; null disables it with the hint. */
     val fastest: FastestLocation? get() = sections.fastest
 
+    /** The loaded tree's real countries and servers; Recommended is neither. */
+    private val loadedRows: List<LocationRow>
+        get() = LocationTree.rows(countries = countries, allowLocked = allowLocked)
+
+    val countryCount: Int
+        get() = loadedRows.filterNot { it.recommended }.map { it.countryCode }.distinct().size
+
+    val serverCount: Int
+        get() = loadedRows.count { !it.recommended }
+
     /** Every usable loaded server, independent of the filter. */
     val allTargets: List<String> get() = LocationTree.pingAllTargets(countries, allowLocked)
 

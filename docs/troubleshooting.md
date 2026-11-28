@@ -108,7 +108,7 @@ plane from the VPN edge.
 **Start with the guide.** On a blocked network the first run opens **Blocked
 region** (CLI/TUI: Enter on the notice or Settings → Region; GUI: the same
 screen; Android phone/TV: setup, Settings → Region or the dashboard notice).
-It lists the six host results and leads with Option 1:
+It leads with the Option 1 hero, then lists the six host results:
 
 1. Try **Prepare** first. Sign in with a password (`kumiho login --password`)
    if the browser page is blocked. On a 451, Kumiho retries the sign-in and

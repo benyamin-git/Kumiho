@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -38,7 +39,9 @@ import dev.benyamin.kumiho.ui.logs.LogsRoute
 import dev.benyamin.kumiho.ui.logs.LogsTags
 import dev.benyamin.kumiho.ui.logs.LogsUiState
 import dev.benyamin.kumiho.ui.logs.logsMessageText
+import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
+import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.tv.components.TvButton
 import dev.benyamin.kumiho.ui.tv.components.TvFocusableSurface
@@ -66,6 +69,7 @@ fun TvLogsScreen(
     launchError: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val language = LocalAppLanguage.current
     val listState = rememberLazyListState()
     val message = logsMessageText(state.message)
 
@@ -115,6 +119,66 @@ fun TvLogsScreen(
         }
 
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.surfaceVariant)
+                .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
+                .padding(TvDimens.Space2)
+                .testTag(LogsTags.HEALTH),
+            horizontalArrangement = Arrangement.spacedBy(TvDimens.Space2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.logs_health_live),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.onSurface,
+                )
+                Text(
+                    text = stringResource(
+                        if (state.follow) R.string.logs_health_following else R.string.logs_health_paused,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.testTag(LogsTags.FOLLOW_STATE),
+                )
+            }
+            Text(
+                text = PersianFormat.formatNumber(state.health.errors.toLong(), language) +
+                    " " + pluralStringResource(R.plurals.logs_health_errors, state.health.errors),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalKumihoColors.current.loss,
+                modifier = Modifier.testTag(LogsTags.HEALTH_ERRORS),
+            )
+            Text(
+                text = PersianFormat.formatNumber(state.health.warnings.toLong(), language) +
+                    " " + pluralStringResource(R.plurals.logs_health_warnings, state.health.warnings),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalKumihoColors.current.warning,
+                modifier = Modifier.testTag(LogsTags.HEALTH_WARNINGS),
+            )
+            Text(
+                text = PersianFormat.formatNumber(state.health.entries.toLong(), language) +
+                    " " + pluralStringResource(R.plurals.logs_health_entries, state.health.entries),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.testTag(LogsTags.HEALTH_ENTRIES),
+            )
+            TvButton(
+                label = stringResource(R.string.logs_problems_only),
+                onClick = { actions.onLevelSelected(LogFilterLevel.WARN) },
+                modifier = Modifier.testTag(LogsTags.PROBLEMS_ONLY),
+                primary = state.level == LogFilterLevel.WARN,
+            )
+            TvButton(
+                label = stringResource(R.string.logs_share),
+                onClick = actions.onShare,
+                modifier = Modifier.testTag(LogsTags.SHARE),
+                enabled = state.health.entries > 0,
+            )
+        }
+
+        Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
             verticalAlignment = Alignment.CenterVertically,
@@ -155,11 +219,6 @@ fun TvLogsScreen(
                 onClick = actions.onClear,
                 modifier = Modifier.testTag(LogsTags.CLEAR),
                 enabled = !state.clearing,
-            )
-            TvButton(
-                label = stringResource(R.string.logs_share),
-                onClick = actions.onShare,
-                modifier = Modifier.testTag(LogsTags.SHARE),
             )
         }
 

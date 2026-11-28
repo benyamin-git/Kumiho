@@ -41,7 +41,7 @@ Captured in the Dark theme with sample data.
 
 | Dashboard | Locations |
 | --- | --- |
-| ![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png) | ![Windows GUI locations: a pinned Fastest row above flagged server rows with search and real-edge ping times](screenshots/windows-gui/locations.png) |
+| ![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png) | ![Windows GUI locations: search and counts above flagged server rows, with the current selection, Fastest and actions in the side column](screenshots/windows-gui/locations.png) |
 
 ![Windows GUI settings: the Region relay controls, the optional relay token and the blocked-region guide action](screenshots/windows-gui/settings.png)
 

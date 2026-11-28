@@ -89,8 +89,9 @@ class SettingsScreenshotsTest {
 
         // 2. The Android rows, the Advanced header and its overridden first row.
         rule.runOnIdle {
-            state = sceneState().copy(
-                advancedExpanded = true,
+            state = sceneState(
+                expandedGroups = setOf(SettingsGroup.ANDROID_VPN, SettingsGroup.ADVANCED),
+            ).copy(
                 snapshot = SETTINGS.copy(overridden = listOf("edge_address")),
             )
         }
@@ -100,7 +101,7 @@ class SettingsScreenshotsTest {
         capture(output, "advanced")
 
         // 3. The MTU editor, kept open by a client validation error.
-        rule.runOnIdle { state = sceneState() }
+        rule.runOnIdle { state = sceneState(expandedGroups = setOf(SettingsGroup.ADVANCED)) }
         rule.onNodeWithTag(SettingsTags.LIST)
             .performScrollToNode(hasTestTag(SettingsTags.row("mtu")))
         rule.onNodeWithTag(SettingsTags.row("mtu")).performClick()
@@ -126,7 +127,12 @@ class SettingsScreenshotsTest {
         }
     }
 
-    private fun sceneState() = SettingsState(
+    private fun sceneState(
+        expandedGroups: Set<SettingsGroup> = setOf(
+            SettingsGroup.APP,
+            SettingsGroup.ANDROID_VPN,
+        ),
+    ) = SettingsState(
         loading = false,
         loaded = true,
         snapshot = SETTINGS,
@@ -134,6 +140,7 @@ class SettingsScreenshotsTest {
         // describe detail are build noise.
         appVersion = releaseVersion,
         engineVersion = "v$releaseVersion",
+        expandedGroups = expandedGroups,
     )
 
     private fun appState(theme: ThemeId) = SettingsAppState(

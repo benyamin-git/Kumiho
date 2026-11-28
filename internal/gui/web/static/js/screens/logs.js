@@ -42,8 +42,17 @@ import { t, tp, formatNumber, noticeText } from "../i18n.js";
  * The router links css/screens/logs.css from the registry entry.
  */
 
-// The level cycle order, most verbose first (inventory: debug → info → warn →
-// error → debug).
+// The four minimum-level filters. "All" is the engine's debug minimum; the
+// chips are the only level control (the toolbar has no duplicate cycle).
+const FILTERS = [
+  { level: "debug", label: "logs.filter.all" },
+  { level: "info", label: "logs.filter.info" },
+  { level: "warn", label: "logs.filter.warn" },
+  { level: "error", label: "logs.filter.error" },
+];
+
+// The engine/controller level order, used only to rank a line against the
+// selected minimum.
 const LEVELS = ["debug", "info", "warn", "error"];
 
 // The three-letter level tag carried in every line (logging.Level.Tag3):
@@ -72,12 +81,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-/** The next level in the inventory's cycle. */
-function nextLevel(level) {
-  const index = LEVELS.indexOf(level);
-  return LEVELS[(index + 1) % LEVELS.length];
 }
 
 /** The level's filter rank; an unknown name sorts as info (never matches). */
@@ -138,21 +141,32 @@ function bufferKey(entries) {
 function build(host) {
   const root = el("div", "logs");
 
-  // Action row: Level, Follow, Refresh (inventory left-to-right order).
-  const level = el("button", "button button--tonal logs__level");
-  level.type = "button";
-  level.id = "logs-level";
-  const follow = el("button", "button button--tonal logs__follow");
-  follow.type = "button";
-  follow.id = "logs-follow";
-  const refresh = el("button", "button button--tonal logs__refresh", t("common.refresh"));
-  refresh.type = "button";
-  refresh.id = "logs-refresh";
-  const actions = el("div", "logs__actions");
-  actions.append(level, follow, refresh);
+  // The raised health strip: follow state, counts from the retained buffer
+  // (before any level/search filter) and the two triage actions.
+  const health = el("div", "logs__health");
+  health.setAttribute("role", "group");
+  health.setAttribute("aria-label", t("logs.health.aria"));
+  const healthMain = el("div", "logs__health-main");
+  const healthTitle = el("p", "logs__health-title", t("logs.health.live"));
+  const healthFollow = el("p", "logs__health-follow");
+  healthMain.append(healthTitle, healthFollow);
+  const errorStat = el("span", "logs__stat");
+  errorStat.dataset.tone = "loss";
+  const warningStat = el("span", "logs__stat");
+  warningStat.dataset.tone = "warn";
+  const retainedStat = el("span", "logs__stat");
+  const stats = el("div", "logs__stats");
+  stats.append(errorStat, warningStat, retainedStat);
+  const problems = el("button", "button button--tonal logs__problems", t("logs.problems"));
+  problems.type = "button";
+  problems.setAttribute("aria-label", t("logs.problems.aria"));
+  const exportBtn = el("button", "button button--tonal logs__export", t("logs.export"));
+  exportBtn.type = "button";
+  exportBtn.id = "logs-export";
+  health.append(healthMain, stats, problems, exportBtn);
 
-  // Search row: the labelled field (always visible), then the right-aligned
-  // Clear / Export / Open log folder actions.
+  // Toolbar: labelled search, the four minimum-level filters, and the console
+  // actions. The filter chips are the only level control.
   const searchLabel = el("label", "field__label", t("logs.search_label"));
   searchLabel.htmlFor = "logs-search";
   const search = document.createElement("input");
@@ -165,18 +179,35 @@ function build(host) {
   search.setAttribute("aria-label", t("logs.search_aria"));
   const field = el("div", "field logs__field");
   field.append(searchLabel, search);
-  const spacer = el("div", "logs__spacer");
+
+  const filters = el("div", "logs__filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", t("logs.filters.aria"));
+  const chips = new Map();
+  for (const filter of FILTERS) {
+    const chip = el("button", "button button--text logs__chip", t(filter.label));
+    chip.type = "button";
+    chip.dataset.level = filter.level;
+    filters.append(chip);
+    chips.set(filter.level, { button: chip });
+  }
+
+  const follow = el("button", "button button--tonal logs__follow");
+  follow.type = "button";
+  follow.id = "logs-follow";
+  const refresh = el("button", "button button--tonal logs__refresh", t("common.refresh"));
+  refresh.type = "button";
+  refresh.id = "logs-refresh";
   const clear = el("button", "button button--tonal logs__clear", t("logs.clear"));
   clear.type = "button";
   clear.id = "logs-clear";
-  const exportBtn = el("button", "button button--tonal logs__export", t("logs.export"));
-  exportBtn.type = "button";
-  exportBtn.id = "logs-export";
   const openFolder = el("button", "button button--tonal logs__open", t("logs.open_folder"));
   openFolder.type = "button";
   openFolder.id = "logs-open-folder";
-  const searchRow = el("div", "logs__search-row");
-  searchRow.append(field, spacer, clear, exportBtn, openFolder);
+  const controls = el("div", "logs__controls");
+  controls.append(follow, refresh, clear, openFolder);
+  const bar = el("div", "logs__bar");
+  bar.append(field, filters, controls);
 
   // The console: a card that scrolls inside its own region (newest at the
   // bottom). role=log is the console's semantic role; aria-live is off on
@@ -202,14 +233,19 @@ function build(host) {
   details.dir = "ltr";
   details.hidden = true;
 
-  root.append(actions, searchRow, list, empty, status, details);
+  root.append(health, bar, list, empty, status, details);
   host.append(root);
 
   return {
     root: root,
-    level: level,
     follow: follow,
     refresh: refresh,
+    healthFollow: healthFollow,
+    errorStat: errorStat,
+    warningStat: warningStat,
+    retainedStat: retainedStat,
+    chips: chips,
+    problems: problems,
     search: search,
     clear: clear,
     exportBtn: exportBtn,
@@ -264,11 +300,35 @@ export default {
       });
       if (ui.follow.textContent !== text) ui.follow.textContent = text;
       ui.follow.setAttribute("aria-pressed", session.follow ? "true" : "false");
+      const stateWord = t(session.follow ? "logs.following" : "logs.follow_off");
+      if (ui.healthFollow.textContent !== stateWord) ui.healthFollow.textContent = stateWord;
     }
 
-    function renderLevel() {
-      const text = t("logs.level_label", { level: levelLabel(session.level) });
-      if (ui.level.textContent !== text) ui.level.textContent = text;
+    function renderHealth(snapshot) {
+      const entries = snapshot.logs || [];
+      let errors = 0;
+      let warnings = 0;
+      for (const entry of entries) {
+        const level = String(entry.level || "").toLowerCase();
+        if (level === "error") errors += 1;
+        else if (level === "warn") warnings += 1;
+      }
+      ui.errorStat.textContent = tp("logs.health.errors", errors, { count: formatNumber(errors) });
+      ui.warningStat.textContent = tp("logs.health.warnings", warnings, { count: formatNumber(warnings) });
+      ui.retainedStat.textContent = tp("logs.health.retained", entries.length, {
+        count: formatNumber(entries.length),
+      });
+      renderFilters();
+    }
+
+    /** The four filter chips and the Problems shortcut reflect the session. */
+    function renderFilters() {
+      for (const filter of FILTERS) {
+        ui.chips.get(filter.level).button.setAttribute(
+          "aria-pressed", session.level === filter.level ? "true" : "false",
+        );
+      }
+      ui.problems.setAttribute("aria-pressed", session.level === "warn" ? "true" : "false");
     }
 
     /** Rebuild the console rows for the current buffer and filters. */
@@ -313,11 +373,6 @@ export default {
       return { text: countText(), tone: "", detail: "" };
     }
 
-    /** The walk model's count wording, exactly. */
-    function levelLabel(level) {
-      return t(("logs.level.") + level);
-    }
-
     function countText() {
       const shown = view.rows.length;
       const total = view.entries.length;
@@ -357,34 +412,41 @@ export default {
         view.rows = filterEntries(entries, session.level, session.search);
         rebuild();
       }
-      renderLevel();
       renderFollow();
+      renderHealth(snapshot);
       renderStatus(snapshot);
     }
 
-    // seed re-runs the visit sequence: a fresh ring snapshot at the selected
-    // level, then the live subscription at it (the ruling's order; the daemon
-    // replaces an existing subscription, so a re-seed never leaks one). A
-    // reply that lands after unmount is dropped: the chained subscribe must
-    // not resurrect a subscription the leave already cancelled.
+    // seed re-runs the visit sequence: a fresh ring snapshot at the debug
+    // floor, then the live subscription at the same floor. The console and the
+    // health strip filter locally, so the retained counts never depend on the
+    // selected minimum level. The daemon replaces an existing subscription, so
+    // a re-seed never leaks one. A reply that lands after unmount is dropped:
+    // the chained subscribe must not resurrect a subscription the leave already
+    // cancelled.
     function seed() {
-      ctx.send("logs_snapshot", { level: session.level }).then(function (err) {
+      ctx.send("logs_snapshot", { level: "debug" }).then(function (err) {
         if (err) {
           console.warn("kumiho: logs snapshot refused: " + err);
           return;
         }
         if (disposed) return;
-        ctx.send("logs_subscribe", { level: session.level }).then(function (err2) {
+        ctx.send("logs_subscribe", { level: "debug" }).then(function (err2) {
           if (err2) console.warn("kumiho: logs subscribe refused: " + err2);
         });
       });
     }
 
-    function onLevel() {
-      session.level = nextLevel(session.level);
+    function setLevel(level) {
+      if (session.level === level) return;
+      session.level = level;
       session.follow = true;
       render();
       seed();
+    }
+
+    function onProblems() {
+      setLevel(session.level === "warn" ? "info" : "warn");
     }
 
     function onFollow() {
@@ -460,7 +522,10 @@ export default {
       syncFollow();
     }
 
-    ui.level.addEventListener("click", onLevel);
+    for (const filter of FILTERS) {
+      ui.chips.get(filter.level).button.addEventListener("click", function () { setLevel(filter.level); });
+    }
+    ui.problems.addEventListener("click", onProblems);
     ui.follow.addEventListener("click", onFollow);
     ui.refresh.addEventListener("click", onRefresh);
     ui.search.addEventListener("input", onSearch);

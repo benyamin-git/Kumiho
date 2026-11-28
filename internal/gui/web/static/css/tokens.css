@@ -48,6 +48,9 @@
   /* Prose measure stays under ~80ch (house rule). */
   --content-measure: 72ch;
 
+  /* Data screens may use the window width, up to this cap. */
+  --content-wide: 1120px;
+
   /* Focus ring geometry (colour is the injected --primary). */
   --focus-ring-w: 2px;
   --focus-ring-offset: 2px;

@@ -106,8 +106,11 @@ data class SettingsState(
     val snapshot: Settings? = null,
     /** The first load failed and there is no snapshot to show. */
     val loadError: String? = null,
-    /** Advanced is the one collapsed group; it starts collapsed. */
-    val advancedExpanded: Boolean = false,
+    /** The open accordion groups; app and Android VPN open, the rest closed. */
+    val expandedGroups: Set<SettingsGroup> = setOf(
+        SettingsGroup.APP,
+        SettingsGroup.ANDROID_VPN,
+    ),
     /** The key whose change (set or reset) is in flight; all engine rows are locked. */
     val applyingKey: String? = null,
     /** The last inline row error; a new edit or reopen clears it. */
@@ -138,6 +141,8 @@ data class SettingsState(
     }
 
     fun errorFor(key: String): SettingsRowError? = rowError?.takeIf { it.key == key }
+
+    fun isGroupExpanded(group: SettingsGroup): Boolean = group in expandedGroups
 
     fun valueOf(key: String): String {
         val spec = SettingsCatalog.byKey(key) ?: return ""
@@ -187,6 +192,7 @@ data class SettingsAppState(
  */
 data class SettingsActions(
     val onToggleAdvanced: () -> Unit,
+    val onToggleGroup: (SettingsGroup) -> Unit = {},
     val onToggle: (key: String, checked: Boolean) -> Unit,
     val onApply: (key: String, raw: String) -> Unit,
     val onReset: (key: String) -> Unit,
@@ -234,6 +240,12 @@ object SettingsTags {
     const val GROUP_ANDROID_VPN = "settings_group_android_vpn"
     const val GROUP_ADVANCED = "settings_group_advanced"
     const val ADVANCED_TOGGLE = "settings_advanced_toggle"
+
+    fun groupToggle(group: SettingsGroup): String =
+        "settings_group_toggle_" + group.name.lowercase()
+
+    fun groupSummary(group: SettingsGroup): String =
+        "settings_group_summary_" + group.name.lowercase()
 
     const val RELAY_TEST = "settings_relay_test"
     const val RELAY_RESULT = "settings_relay_result"

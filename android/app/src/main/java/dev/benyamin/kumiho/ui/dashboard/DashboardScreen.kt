@@ -193,7 +193,7 @@ fun DashboardScreen(
                 onDismiss = actions.onDismissNotice,
             )
         }
-        SummaryCards(state = state, onOpenOptions = actions.onOpenOptions)
+        SummaryCards(state = state)
         StatusDetails(state = state, onOpenVpnSettings = actions.onOpenVpnSettings)
     }
 

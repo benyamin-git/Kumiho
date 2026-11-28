@@ -240,25 +240,6 @@ function dataSignature(locations) {
   return signature;
 }
 
-function withSection(row, section) {
-  return Object.assign({}, row, { section: section });
-}
-
-/** The 24-unit Material search glyph, inlined so the button needs no asset. */
-function searchIcon() {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  svg.classList.add("loc__search-icon");
-  const path = document.createElementNS(NS, "path");
-  path.setAttribute("fill", "currentColor");
-  path.setAttribute("d", "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z");
-  svg.append(path);
-  return svg;
-}
-
 function isSelected(row, snapshot) {
   const status = snapshot.status || {};
   if (!status.server) return false;
@@ -271,22 +252,6 @@ function isSelected(row, snapshot) {
 function build(host) {
   const root = el("div", "loc");
 
-  const refresh = el("button", "button button--tonal loc__refresh", t("common.refresh"));
-  refresh.type = "button";
-  const pingAll = el("button", "button button--tonal loc__ping-all", t("locations.ping_all"));
-  pingAll.type = "button";
-  const locked = el("button", "button button--text loc__locked-action", t("locations.show_locked"));
-  locked.type = "button";
-  const search = el("button", "button button--text loc__search");
-  search.type = "button";
-  search.setAttribute("aria-label", t("locations.search_label"));
-  search.setAttribute("aria-controls", "loc-filter");
-  search.setAttribute("aria-expanded", "false");
-  search.title = t("locations.search_label");
-  search.append(searchIcon());
-  const actions = el("div", "loc__actions");
-  actions.append(search, refresh, pingAll, locked);
-
   const filterLabel = el("label", "field__label", t("locations.search_label"));
   filterLabel.htmlFor = "loc-filter";
   const filter = document.createElement("input");
@@ -298,16 +263,70 @@ function build(host) {
   filter.spellcheck = false;
   const filterField = el("div", "field loc__field");
   filterField.append(filterLabel, filter);
-  filterField.hidden = true;
+  const counts = el("p", "loc__counts");
+  counts.setAttribute("aria-live", "polite");
+  const toolbar = el("div", "loc__toolbar");
+  toolbar.append(filterField, counts);
 
+  const refresh = el("button", "button button--tonal loc__refresh", t("common.refresh"));
+  refresh.type = "button";
+  const pingAll = el("button", "button button--tonal loc__ping-all", t("locations.ping_all"));
+  pingAll.type = "button";
+  const locked = el("button", "button button--text loc__locked-action", t("locations.show_locked"));
+  locked.type = "button";
+
+  const listHead = el("div", "loc__list-head");
+  const listTitle = el("h2", "loc__list-title", t("locations.list_title"));
+  const sort = el("p", "loc__sort");
+  listHead.append(listTitle, sort);
   const list = el("div", "card loc__list");
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", t("locations.list_aria"));
   list.tabIndex = 0;
   list.hidden = true;
-
   const empty = el("p", "loc__empty");
   empty.hidden = true;
+  const listPanel = el("section", "loc__panel");
+  listPanel.append(listHead, list, empty);
+
+  const sidecar = el("aside", "loc__sidecar");
+  const currentCard = el("section", "card card--raised loc__sidecard");
+  const currentTitle = el("h2", "loc__side-title", t("locations.sidecar.current"));
+  const currentMain = el("div", "loc__current");
+  const currentFlag = el("span", "loc__current-flag icon--keep");
+  currentFlag.setAttribute("aria-hidden", "true");
+  const currentCopy = el("div", "loc__current-copy");
+  const currentName = el("p", "loc__current-name");
+  const currentDetail = el("p", "loc__current-detail");
+  currentCopy.append(currentName, currentDetail);
+  currentMain.append(currentFlag, currentCopy);
+  const currentLatency = el("p", "loc__current-latency");
+  const currentLatencyText = el("bdi");
+  currentLatency.append(currentLatencyText);
+  currentCard.append(currentTitle, currentMain, currentLatency);
+
+  const fastest = document.createElement("button");
+  fastest.type = "button";
+  fastest.className = "card card--low loc__fastest";
+  fastest.disabled = true;
+  const fastestTitle = el("span", "loc__fastest-title", t("locations.fastest"));
+  const fastestName = el("span", "loc__fastest-name");
+  const fastestDetail = el("span", "loc__fastest-detail");
+  const fastestLatency = el("span", "loc__fastest-latency");
+  const fastestLatencyText = el("bdi");
+  fastestLatency.append(fastestLatencyText);
+  fastest.append(fastestTitle, fastestName, fastestDetail, fastestLatency);
+
+  const actionsCard = el("section", "card card--raised loc__sidecard");
+  const actionsTitle = el("h2", "loc__side-title", t("locations.actions"));
+  const actionsHint = el("p", "loc__side-hint", t("locations.actions_hint"));
+  const actions = el("div", "loc__actions");
+  actions.append(refresh, pingAll, locked);
+  actionsCard.append(actionsTitle, actionsHint, actions);
+  sidecar.append(currentCard, fastest, actionsCard);
+
+  const layout = el("div", "loc__layout");
+  layout.append(listPanel, sidecar);
 
   const status = el("p", "loc__status");
   status.setAttribute("aria-live", "polite");
@@ -316,7 +335,7 @@ function build(host) {
   details.dir = "ltr";
   details.hidden = true;
 
-  root.append(actions, filterField, list, empty, status, details);
+  root.append(toolbar, layout, status, details);
   host.append(root);
 
   return {
@@ -324,11 +343,22 @@ function build(host) {
     refresh: refresh,
     pingAll: pingAll,
     locked: locked,
-    search: search,
     filterField: filterField,
     filter: filter,
+    counts: counts,
+    sort: sort,
     list: list,
     empty: empty,
+    currentFlag: currentFlag,
+    currentName: currentName,
+    currentDetail: currentDetail,
+    currentLatency: currentLatency,
+    currentLatencyText: currentLatencyText,
+    fastest: fastest,
+    fastestName: fastestName,
+    fastestDetail: fastestDetail,
+    fastestLatency: fastestLatency,
+    fastestLatencyText: fastestLatencyText,
     status: status,
     details: details,
   };
@@ -345,9 +375,9 @@ export default {
       dataSignature: null,
       locations: [],
       filter: "",
-      sections: [],
       rows: [],
       fullRows: [],
+      fastest: null,
       rowsSignature: "",
       rowEls: [],
       current: 0,
@@ -392,27 +422,12 @@ export default {
       let fastest = null;
       let fastestValue = Infinity;
       for (const row of rows) {
+        if (row.recommended) continue;
         const value = sampleValue(latency[row.address.toLowerCase()]);
         if (value < fastestValue) {
           fastestValue = value;
           fastest = row;
         }
-      }
-      const fastestRows = [fastest
-        ? withSection(fastest, "fastest")
-        : {
-          footer: false,
-          address: "",
-          title: t("locations.fastest"),
-          detail: t("locations.fastest_empty_detail"),
-          disabled: true,
-          fastest: true,
-          section: "fastest",
-        }];
-      if (fastest) {
-        fastestRows[0].fastest = true;
-        fastestRows[0].disabled = false;
-        fastestRows[0].title = t("locations.fastest_with", { title: fastest.title });
       }
 
       const sortLatency = view.pingBusy && view.frozenLatency ? view.frozenLatency : latency;
@@ -420,13 +435,8 @@ export default {
         matchingRows(rows, view.filter),
         view.sortMode,
         sortLatency,
-      ).map(function (row) {
-        return withSection(row, "locations");
-      });
-
-      const sections = [{ id: "fastest", title: t("locations.fastest"), rows: fastestRows }];
-      sections.push({ id: "locations", title: t("locations.locations"), rows: full });
-      return { sections: sections, full: full };
+      );
+      return { fastest: fastest, full: full };
     }
 
     function allTargets() {
@@ -462,18 +472,7 @@ export default {
     function rebuildRows() {
       const frag = document.createDocumentFragment();
       const els = [];
-      let lastSection = null;
       view.rows.forEach(function (row, index) {
-        if (row.section !== lastSection) {
-          lastSection = row.section;
-          const section = view.sections.find(function (entry) { return entry.id === row.section; });
-          const heading = el("div", "loc__heading");
-          heading.setAttribute("role", "presentation");
-          const title = el("h3", "loc__heading-title", section ? section.title : "");
-          heading.append(title);
-          frag.append(heading);
-        }
-
         const rowEl = el("div", "loc__row");
         if (row.disabled) rowEl.classList.add("loc__row--disabled");
         rowEl.id = "loc-row-" + index;
@@ -621,6 +620,44 @@ export default {
       const label = t(showLocked ? "locations.hide_locked" : "locations.show_locked");
       if (ui.locked.textContent !== label) ui.locked.textContent = label;
       ui.locked.setAttribute("aria-pressed", showLocked ? "true" : "false");
+      ui.sort.textContent = t(view.sortMode === "speed" ? "locations.sort_speed" : "locations.sort_country");
+    }
+
+    function renderCounts(snapshot) {
+      const rows = visibleRows(snapshot).filter(function (row) { return !row.recommended; });
+      const countries = new Set(rows.map(function (row) { return row.countryCode; })).size;
+      ui.counts.textContent = t("locations.counts", {
+        countries: formatNumber(countries),
+        servers: formatNumber(rows.length),
+      });
+    }
+
+    function renderSidecar(snapshot) {
+      const selected = visibleRows(snapshot).find(function (row) {
+        return isSelected(row, snapshot);
+      });
+      ui.currentFlag.replaceChildren();
+      if (selected) {
+        ui.currentFlag.append(flagIcon(selected.countryCode));
+        ui.currentName.textContent = selected.title;
+        ui.currentDetail.textContent = selected.detail;
+        ui.currentLatencyText.textContent = latencyLabel(snapshot, selected, view.pingBusy);
+      } else {
+        ui.currentName.textContent = t("locations.sidecar.empty");
+        ui.currentDetail.textContent = t("locations.sidecar.empty_detail");
+        ui.currentLatencyText.textContent = "";
+      }
+      ui.currentLatency.hidden = ui.currentLatencyText.textContent === "";
+
+      const fastest = view.fastest;
+      ui.fastest.disabled = !fastest;
+      ui.fastestName.textContent = fastest ? fastest.title : t("locations.fastest");
+      ui.fastestDetail.textContent = fastest ? fastest.detail : t("locations.fastest_empty_detail");
+      ui.fastestLatencyText.textContent = fastest ? latencyLabel(snapshot, fastest, view.pingBusy) : "";
+      ui.fastestLatency.hidden = ui.fastestLatencyText.textContent === "";
+      ui.fastest.setAttribute("aria-label", fastest
+        ? t("locations.fastest_with", { title: fastest.title })
+        : t("locations.fastest_empty_detail"));
     }
 
     function endPing() {
@@ -676,17 +713,15 @@ export default {
       pollPing(snapshot);
 
       const built = sectionsFor(snapshot);
-      view.sections = built.sections;
-      view.rows = built.sections.flatMap(function (section) { return section.rows; });
+      view.rows = built.full;
       view.fullRows = built.full;
+      view.fastest = built.fastest;
       const signature = view.rows.map(function (row) {
         return [
-          row.section,
           row.key || row.address,
           row.title,
           row.detail,
           row.locked ? "l" : "",
-          row.disabled ? "d" : "",
         ].join("\u0000");
       }).join("\n");
       if (signature !== view.rowsSignature) {
@@ -698,6 +733,8 @@ export default {
       renderList(snapshot);
       renderStatus(snapshot);
       renderActions(snapshot);
+      renderCounts(snapshot);
+      renderSidecar(snapshot);
     }
 
     function beginPing(hosts) {
@@ -768,6 +805,13 @@ export default {
       });
     }
 
+    function selectFastest() {
+      if (!view.fastest) return;
+      ctx.send("select_location", { fastest: true }).then(function (err) {
+        if (err) console.warn("kumiho: locations select_location refused: " + err);
+      });
+    }
+
     function viewportRows() {
       const height = ui.list.clientHeight - 2 * 8;
       return Math.max(1, Math.floor(height / ROW_PX));
@@ -832,14 +876,7 @@ export default {
       render();
     }
 
-    function onOpenSearch() {
-      ui.search.setAttribute("aria-expanded", "true");
-      ui.search.hidden = true;
-      ui.filterField.hidden = false;
-      ui.filter.focus();
-    }
-
-    ui.search.addEventListener("click", onOpenSearch);
+    ui.fastest.addEventListener("click", selectFastest);
     ui.refresh.addEventListener("click", onRefresh);
     ui.pingAll.addEventListener("click", onPingAll);
     ui.locked.addEventListener("click", onLocked);

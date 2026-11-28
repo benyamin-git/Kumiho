@@ -63,6 +63,32 @@ func TestProjectDoctorMapsKnownChecks(t *testing.T) {
 	}
 }
 
+// TestProjectDoctorCarriesFinishedAt pins the last-run timestamp projection:
+// it is the report's own time and disappears from the JSON when absent.
+func TestProjectDoctorCarriesFinishedAt(t *testing.T) {
+	view := projectDoctor(doctor.Report{
+		Time:   "2026-11-28T18:50:00Z",
+		Checks: []doctor.Check{{Name: "platform", Status: doctor.OK}},
+	})
+	if view.FinishedAt != "2026-11-28T18:50:00Z" {
+		t.Fatalf("FinishedAt = %q, want the report time", view.FinishedAt)
+	}
+	raw, err := json.Marshal(view)
+	if err != nil {
+		t.Fatalf("marshal DoctorView: %v", err)
+	}
+	if !strings.Contains(string(raw), `"finished_at":"2026-11-28T18:50:00Z"`) {
+		t.Fatalf("projected JSON lost finished_at: %s", raw)
+	}
+	empty, err := json.Marshal(projectDoctor(doctor.Report{}))
+	if err != nil {
+		t.Fatalf("marshal empty DoctorView: %v", err)
+	}
+	if strings.Contains(string(empty), "finished_at") {
+		t.Fatalf("empty report must omit finished_at: %s", empty)
+	}
+}
+
 // TestProjectDoctorPassesUnknownChecksThrough pins the passthrough contract:
 // a check name without a mapping keeps its raw name as the title, its own
 // status (uppercased word), detail and remediation, and never disappears.

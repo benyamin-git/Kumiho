@@ -133,9 +133,18 @@ class SettingsViewModel(
 
     // ---- groups ----------------------------------------------------------
 
-    fun toggleAdvanced() {
-        mutableState.update { it.copy(advancedExpanded = !it.advancedExpanded) }
+    fun toggleGroup(group: SettingsGroup) {
+        mutableState.update { state ->
+            val expanded = if (group in state.expandedGroups) {
+                state.expandedGroups - group
+            } else {
+                state.expandedGroups + group
+            }
+            state.copy(expandedGroups = expanded)
+        }
     }
+
+    fun toggleAdvanced() = toggleGroup(SettingsGroup.ADVANCED)
 
     // ---- engine rows -----------------------------------------------------
 

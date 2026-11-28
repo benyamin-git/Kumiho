@@ -249,6 +249,15 @@ class DashboardStateTest {
     }
 
     @Test
+    fun trafficCardsStayVisibleForAConnectedIdleSession() {
+        val state = DashboardState.fromService(
+            snapshot(state = STATE_CONNECTED, rates = ByteRates(up = 0.0, down = 0.0)),
+        )
+
+        assertTrue("a zero sample is still live traffic", state.showTrafficCards)
+    }
+
+    @Test
     fun theExitCardNeedsAnIp() {
         assertFalse(
             DashboardState.fromService(snapshot(state = STATE_CONNECTED, exitIp = null)).showExitCard,

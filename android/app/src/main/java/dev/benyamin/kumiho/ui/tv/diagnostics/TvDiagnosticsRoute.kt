@@ -24,6 +24,7 @@ import androidx.tv.material3.Text
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.diagnostics.AndroidFacts
+import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.engine.DoctorCheck
 import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
@@ -35,6 +36,7 @@ import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsUiState
 import dev.benyamin.kumiho.ui.diagnostics.checkTitle
 import dev.benyamin.kumiho.ui.diagnostics.diagnosticsMessageText
 import dev.benyamin.kumiho.ui.diagnostics.labelRes
+import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.tv.components.TvButton
 import dev.benyamin.kumiho.ui.tv.components.TvDialog
@@ -139,7 +141,13 @@ fun TvDiagnosticsScreen(
                     .testTag(DiagnosticsTags.LIST),
                 verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
             ) {
-                SummaryCard(report = report, checks = checks)
+                SummaryCard(
+                    report = report,
+                    checks = checks,
+                    facts = state.facts,
+                    state = state,
+                    actions = actions,
+                )
                 FactsCard(
                     facts = state.facts,
                     report = report,
@@ -151,17 +159,6 @@ fun TvDiagnosticsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
                 ) {
-                    TvButton(
-                        label = stringResource(R.string.diagnostics_rerun),
-                        onClick = actions.onRerun,
-                        modifier = Modifier.testTag(DiagnosticsTags.RERUN),
-                        primary = true,
-                    )
-                    TvButton(
-                        label = stringResource(R.string.diagnostics_copy_all),
-                        onClick = { actions.onCopyReport(DiagnosticsReducer.reportText(report, state.facts)) },
-                        modifier = Modifier.testTag(DiagnosticsTags.COPY_ALL),
-                    )
                     TvButton(
                         label = stringResource(R.string.diagnostics_reset),
                         onClick = actions.onRequestReset,
@@ -194,14 +191,34 @@ fun TvDiagnosticsScreen(
                     )
                 }
 
-                Text(
-                    text = stringResource(R.string.diagnostics_group_checks),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.primary,
-                    modifier = Modifier.testTag(DiagnosticsTags.CHECKS),
-                )
-                checks.forEach { check ->
-                    CheckRow(check = check)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(DiagnosticsTags.CHECKS),
+                    verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
+                ) {
+                    val groups = DiagnosticsReducer.groups(checks)
+                    if (groups.attention.isNotEmpty()) {
+                        CheckGroupTitle(
+                            stringResource(R.string.diagnostics_group_attention),
+                            DiagnosticsTags.GROUP_ATTENTION,
+                        )
+                        groups.attention.forEach { check -> CheckRow(check = check, attention = true) }
+                    }
+                    if (groups.skipped.isNotEmpty()) {
+                        CheckGroupTitle(
+                            stringResource(R.string.diagnostics_group_not_checked),
+                            DiagnosticsTags.GROUP_SKIPPED,
+                        )
+                        groups.skipped.forEach { check -> CheckRow(check = check, attention = false) }
+                    }
+                    if (groups.passed.isNotEmpty()) {
+                        CheckGroupTitle(
+                            stringResource(R.string.diagnostics_group_passed),
+                            DiagnosticsTags.GROUP_PASSED,
+                        )
+                        groups.passed.forEach { check -> CheckRow(check = check, attention = false) }
+                    }
                 }
             }
         }
@@ -216,48 +233,74 @@ fun TvDiagnosticsScreen(
 }
 
 @Composable
-private fun SummaryCard(report: DoctorReport, checks: List<DoctorCheck>) {
+private fun SummaryCard(
+    report: DoctorReport,
+    checks: List<DoctorCheck>,
+    facts: AndroidFacts?,
+    state: DiagnosticsUiState,
+    actions: DiagnosticsActions,
+) {
     val colors = MaterialTheme.colorScheme
+    val language = LocalAppLanguage.current
+    val counts = DiagnosticsReducer.statusCounts(checks)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surface)
+            .background(colors.surfaceVariant)
             .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
             .padding(TvDimens.Space2)
             .testTag(DiagnosticsTags.HEADER),
         verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
     ) {
         Text(
-            text = stringResource(R.string.diagnostics_summary_title),
+            text = stringResource(R.string.diagnostics_health_title),
             style = MaterialTheme.typography.titleMedium,
             color = colors.onSurface,
         )
         Text(
-            text = stringResource(
-                R.string.diagnostics_report_meta,
-                report.version,
-                report.os,
-            ),
+            text = stringResource(R.string.diagnostics_last_run, report.time),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
         Text(
-            text = stringResource(R.string.diagnostics_report_host, report.host, report.time),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
-        val counts = DiagnosticsReducer.statusCounts(checks)
-        Text(
             text = stringResource(
-                R.string.diagnostics_summary,
-                counts[DoctorStatus.FAIL] ?: 0,
-                counts[DoctorStatus.WARN] ?: 0,
-                counts[DoctorStatus.SKIP] ?: 0,
+                R.string.diagnostics_summary_counts,
+                PersianFormat.formatNumber(checks.size.toLong(), language),
+                PersianFormat.formatNumber((counts[DoctorStatus.FAIL] ?: 0).toLong(), language),
+                PersianFormat.formatNumber((counts[DoctorStatus.WARN] ?: 0).toLong(), language),
+                PersianFormat.formatNumber((counts[DoctorStatus.OK] ?: 0).toLong(), language),
+                PersianFormat.formatNumber((counts[DoctorStatus.SKIP] ?: 0).toLong(), language),
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurface,
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1)) {
+            TvButton(
+                label = stringResource(R.string.diagnostics_rerun),
+                onClick = actions.onRerun,
+                modifier = Modifier.testTag(DiagnosticsTags.RERUN),
+                primary = true,
+                enabled = !state.loading,
+            )
+            TvButton(
+                label = stringResource(R.string.diagnostics_copy_all),
+                onClick = { actions.onCopyReport(DiagnosticsReducer.reportText(report, facts)) },
+                modifier = Modifier.testTag(DiagnosticsTags.COPY_ALL),
+            )
+        }
     }
+}
+
+@Composable
+private fun CheckGroupTitle(text: String, tag: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .padding(top = TvDimens.Space1)
+            .testTag(tag),
+    )
 }
 
 @Composable
@@ -353,7 +396,7 @@ private fun FactsCard(
 }
 
 @Composable
-private fun CheckRow(check: DoctorCheck) {
+private fun CheckRow(check: DoctorCheck, attention: Boolean) {
     val colors = MaterialTheme.colorScheme
     val tone = when (check.status) {
         DoctorStatus.FAIL -> LocalKumihoColors.current.loss
@@ -364,9 +407,9 @@ private fun CheckRow(check: DoctorCheck) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surface)
+            .background(if (attention) colors.surface else colors.surfaceVariant)
             .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
-            .padding(TvDimens.Space2),
+            .padding(if (attention) TvDimens.Space2 else TvDimens.Space1),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
@@ -391,12 +434,14 @@ private fun CheckRow(check: DoctorCheck) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
-        check.remediation?.takeIf { it.isNotBlank() }?.let { remediation ->
-            Text(
-                text = remediation,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurface,
-            )
+        if (attention) {
+            check.remediation?.takeIf { it.isNotBlank() }?.let { remediation ->
+                Text(
+                    text = remediation,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurface,
+                )
+            }
         }
     }
 }

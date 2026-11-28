@@ -57,7 +57,7 @@ class SettingsViewModelTest {
             assertEquals("0.5.0-debug", state.appVersion)
             assertEquals("0.5.0", state.engineVersion)
             assertEquals("lightsail", state.snapshot?.edgeAddress)
-            assertFalse("Advanced starts collapsed", state.advancedExpanded)
+            assertFalse("Advanced starts collapsed", state.isGroupExpanded(SettingsGroup.ADVANCED))
             assertNull(state.applyingKey)
         }
 
@@ -381,13 +381,13 @@ class SettingsViewModelTest {
         runTest(mainRule.testDispatcher) {
             val viewModel = viewModel()
             runCurrent()
-            assertFalse(viewModel.state.value.advancedExpanded)
+            assertFalse(viewModel.state.value.isGroupExpanded(SettingsGroup.ADVANCED))
 
             viewModel.toggleAdvanced()
-            assertTrue(viewModel.state.value.advancedExpanded)
+            assertTrue(viewModel.state.value.isGroupExpanded(SettingsGroup.ADVANCED))
 
             viewModel.toggleAdvanced()
-            assertFalse(viewModel.state.value.advancedExpanded)
+            assertFalse(viewModel.state.value.isGroupExpanded(SettingsGroup.ADVANCED))
         }
 
     // ---- relay test ------------------------------------------------------

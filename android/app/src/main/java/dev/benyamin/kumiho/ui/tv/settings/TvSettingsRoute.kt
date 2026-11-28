@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -171,7 +172,16 @@ fun TvSettingsScreen(
             GroupHeader(stringResource(R.string.settings_group_account), SettingsTags.GROUP_ACCOUNT)
             TvAccountSection(state = account.state, actions = account.actions)
 
-            GroupHeader(stringResource(R.string.settings_group_app), SettingsTags.GROUP_APP)
+            val appVersion = state.appVersion.ifBlank { state.engineVersion }
+            GroupHeader(
+                stringResource(R.string.settings_group_app),
+                SettingsTags.GROUP_APP,
+                summary = if (appVersion.isBlank()) {
+                    null
+                } else {
+                    stringResource(R.string.settings_group_summary_app, appVersion)
+                },
+            )
 
             TvSectionCard {
                 SectionTitle(stringResource(R.string.language_title), stringResource(R.string.language_hint))
@@ -339,7 +349,17 @@ fun TvSettingsScreen(
             BypassRow(appState = appState, onToggle = actions.onToggleBypass)
 
             if (state.hasSnapshot) {
-                GroupHeader(stringResource(R.string.settings_group_connection), SettingsTags.GROUP_CONNECTION)
+                GroupHeader(
+                    stringResource(R.string.settings_group_connection),
+                    SettingsTags.GROUP_CONNECTION,
+                    summary = state.snapshot?.let {
+                        stringResource(
+                            R.string.settings_group_summary_connection,
+                            onOffWord(it.killSwitchEffective),
+                            onOffWord(it.autoconnectEffective),
+                        )
+                    },
+                )
                 SettingsCatalog.specsIn(SettingsGroup.CONNECTION).forEach { spec ->
                     EngineRow(
                         spec = spec,
@@ -352,7 +372,24 @@ fun TvSettingsScreen(
                     )
                 }
 
-                GroupHeader(stringResource(R.string.settings_group_region), SettingsTags.GROUP_REGION)
+                GroupHeader(
+                    stringResource(R.string.settings_group_region),
+                    SettingsTags.GROUP_REGION,
+                    summary = state.snapshot?.let {
+                        val relay = !it.relayUrl.isNullOrBlank() || it.relayTokenSet
+                        stringResource(
+                            R.string.settings_group_summary_region,
+                            stringResource(
+                                if (relay) {
+                                    R.string.settings_summary_configured
+                                } else {
+                                    R.string.settings_summary_not_configured
+                                },
+                            ),
+                            onOffWord(it.allowLocked),
+                        )
+                    },
+                )
                 DetailAction(
                     label = stringResource(R.string.settings_open_guide),
                     onClick = actions.onOpenGuide,
@@ -383,7 +420,15 @@ fun TvSettingsScreen(
                 }
             }
 
-            GroupHeader(stringResource(R.string.settings_group_android_vpn), SettingsTags.GROUP_ANDROID_VPN)
+            GroupHeader(
+                stringResource(R.string.settings_group_android_vpn),
+                SettingsTags.GROUP_ANDROID_VPN,
+                summary = stringResource(
+                    R.string.settings_group_summary_android,
+                    onOffWord(appState.alwaysOn),
+                    onOffWord(appState.lockdown),
+                ),
+            )
             Text(
                 text = stringResource(R.string.settings_android_vpn_explanation),
                 style = MaterialTheme.typography.bodySmall,
@@ -399,31 +444,21 @@ fun TvSettingsScreen(
                 )
             }
 
-            GroupHeader(stringResource(R.string.settings_group_advanced), SettingsTags.GROUP_ADVANCED)
-            TvButton(
-                label = stringResource(
-                    if (state.advancedExpanded) R.string.settings_collapse else R.string.settings_expand,
-                ),
-                onClick = actions.onToggleAdvanced,
-                modifier = Modifier.testTag(SettingsTags.ADVANCED_TOGGLE),
+            GroupHeader(
+                stringResource(R.string.settings_group_advanced),
+                SettingsTags.GROUP_ADVANCED,
+                summary = stringResource(R.string.settings_advanced_hint),
             )
-            Text(
-                text = stringResource(R.string.settings_advanced_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            if (state.advancedExpanded) {
-                SettingsCatalog.specsIn(SettingsGroup.ADVANCED).forEach { spec ->
-                    EngineRow(
-                        spec = spec,
-                        state = state,
-                        appState = appState,
-                        onToggle = actions.onToggle,
-                        onEdit = { editing = it },
-                        onChoose = { choosing = it },
-                        onReset = actions.onReset,
-                    )
-                }
+            SettingsCatalog.specsIn(SettingsGroup.ADVANCED).forEach { spec ->
+                EngineRow(
+                    spec = spec,
+                    state = state,
+                    appState = appState,
+                    onToggle = actions.onToggle,
+                    onEdit = { editing = it },
+                    onChoose = { choosing = it },
+                    onReset = actions.onReset,
+                )
             }
         }
     }
@@ -506,7 +541,7 @@ private fun ReleaseBrowser(url: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun GroupHeader(title: String, tag: String) {
+private fun GroupHeader(title: String, tag: String, summary: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -520,17 +555,32 @@ private fun GroupHeader(title: String, tag: String) {
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp),
         )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() }
-                .testTag(tag),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .semantics { heading() }
+                    .testTag(tag),
+            )
+            if (!summary.isNullOrBlank()) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
+
+@Composable
+private fun onOffWord(value: Boolean): String = stringResource(
+    if (value) R.string.settings_on else R.string.settings_off,
+)
 
 @Composable
 private fun TvSectionCard(content: @Composable ColumnScope.() -> Unit) {

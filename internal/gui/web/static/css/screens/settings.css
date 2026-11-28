@@ -10,8 +10,7 @@
   gap: var(--space-4);
   /* Fill the content column so the rows pane owns the scrolling. */
   block-size: 100%;
-  /* Match the dashboard's data column so the screens read as one app. */
-  max-inline-size: 720px;
+  max-inline-size: var(--content-wide);
 }
 
 /* The hidden attribute must beat every author display rule inside the
@@ -50,39 +49,77 @@
 }
 
 .set__section {
-  /* The header band is the section's background, so the card's border radius
-   * clips it without overflow: hidden (which would clip the Account menus). */
   --set-heading-block: calc(var(--text-lg) * 1.4 + var(--space-3) * 2);
-  display: flex;
   flex: none;
-  flex-direction: column;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  background-color: var(--surface-container-1);
-  background-image: linear-gradient(
-    var(--surface-container-2),
-    var(--surface-container-2)
-  );
-  background-repeat: no-repeat;
-  background-position: top;
-  background-size: 100% var(--set-heading-block);
+  background: var(--surface-container-1);
 }
 
-/* The header band separates the section title from its rows; the next
- * container step gives each card a clear top edge without a shadow (ban 7). */
+/* The native summary is the accordion trigger: the whole band is a pointer
+ * target and keeps its keyboard semantics for free. */
 .set__heading {
   box-sizing: border-box;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--set-heading-block);
-  margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-block-end: 1px solid var(--hairline);
-  /* The inventory's heading-size, bold section rows. */
+  border-radius: calc(var(--radius-card) - 1px);
+  background: var(--surface-container-2);
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.set__heading::-webkit-details-marker {
+  display: none;
+}
+
+.set__heading:hover {
+  background: color-mix(in srgb, var(--surface-container-2) 82%, var(--primary) 18%);
+}
+
+.set__section[open] .set__heading {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Chevron: two borders rotated 45deg; no glyph, no image. */
+.set__heading::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline: var(--space-2);
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 120ms ease;
+}
+
+.set__section[open] .set__heading::after {
+  transform: rotate(-135deg);
+}
+
+.set__heading-now {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set__heading-now:empty {
+  display: none;
+}
+
+.set__heading + .set__body {
+  border-block-start: 1px solid var(--hairline);
 }
 
 .set__heading-icon {
@@ -97,6 +134,42 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
+}
+
+/* The app body is one column below 1024px and two at wide widths. The source
+ * order keeps language/theme/autostart on the leading side and accent/version
+ * on the trailing side, so the visual and tab order agree. */
+.set__app-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.set__app-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .set__app-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+}
+
+/* Immediate-change metadata: a quiet chip, never inferred from the hint. */
+.set__chip-now {
+  flex: none;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.6;
 }
 
 .set__row {
@@ -250,4 +323,54 @@
 
 .set__details[hidden] {
   display: none;
+}
+
+@media (max-width: 1023px) {
+  .set__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+
+  .set__control {
+    flex-wrap: wrap;
+  }
+
+  .set__edit {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 180px;
+  }
+
+  /* Keep the live summary visible without starving the title: move it to a
+   * second line under the title and let it wrap at the supported 900 px
+   * window minimum. */
+  .set__heading {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .set__heading-icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .set__heading-text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .set__heading::after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .set__heading-now {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    max-inline-size: none;
+    overflow: visible;
+    text-align: start;
+    white-space: normal;
+  }
 }

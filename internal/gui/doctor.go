@@ -49,6 +49,9 @@ type DoctorView struct {
 	Running bool `json:"running,omitempty"`
 	// Checks is the ordered projection of the report's checks.
 	Checks []DoctorCheck `json:"checks,omitempty"`
+	// FinishedAt is the report's RFC3339 completion time, empty while a run
+	// is still in flight.
+	FinishedAt string `json:"finished_at,omitempty"`
 	// Details is the Copy details clipboard payload: `Kumiho <version>
 	// diagnostics`, a blank line, the pretty-printed full report JSON and a
 	// trailing newline (inventory §Diagnostics).
@@ -164,7 +167,7 @@ func projectDoctor(r doctor.Report) DoctorView {
 	for _, c := range r.Checks {
 		checks = append(checks, projectDoctorCheck(c))
 	}
-	return DoctorView{Checks: checks, Details: doctorDetails(r)}
+	return DoctorView{Checks: checks, FinishedAt: r.Time, Details: doctorDetails(r)}
 }
 
 // projectDoctorCheck maps one check; see projectDoctor.

@@ -3,6 +3,8 @@ package dev.benyamin.kumiho.ui.logs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.benyamin.kumiho.engine.LogEntry
+import dev.benyamin.kumiho.engine.LogLevel
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -21,9 +23,21 @@ enum class LogsMessage {
     EXPORT_FAILED,
 }
 
+/**
+ * The retained buffer after suppressions, before any level or search filter.
+ * Every count describes what the user can still see or export.
+ */
+data class LogsHealth(
+    val errors: Int = 0,
+    val warnings: Int = 0,
+    val entries: Int = 0,
+    val latest: Instant? = null,
+)
+
 /** Everything the logs console renders. [entries] is already filtered. */
 data class LogsUiState(
     val entries: List<LogEntry> = emptyList(),
+    val health: LogsHealth = LogsHealth(),
     val level: LogFilterLevel = LogFilterLevel.ALL,
     val search: String = "",
     val follow: Boolean = true,
@@ -123,7 +137,6 @@ class LogsViewModel(
         if (level == mutableState.value.level) return
         mutableState.update { it.copy(level = level) }
         recompute()
-        reload()
     }
 
     fun setSearch(query: String) {
@@ -173,14 +186,16 @@ class LogsViewModel(
 
     private fun reload() {
         if (loadJob?.isActive == true) return
-        val level = mutableState.value.level
         mutableState.update {
             it.copy(loading = it.entries.isEmpty(), error = null)
         }
         loadJob = viewModelScope.launch {
             try {
-                gateway.subscribe(level.wire)
-                snapshot = gateway.snapshot(level.wire)
+                // Always read the whole retained buffer: the daemon defaults an
+                // empty subscribe level to Info, so ask for the debug floor and
+                // keep the health strip independent of the screen's filters.
+                gateway.subscribe("debug")
+                snapshot = gateway.snapshot(null)
                 recompute()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -204,8 +219,14 @@ class LogsViewModel(
             mutableState.value.level,
             mutableState.value.search,
         )
+        val health = LogsHealth(
+            errors = merged.count { it.level == LogLevel.ERROR },
+            warnings = merged.count { it.level == LogLevel.WARN },
+            entries = merged.size,
+            latest = merged.maxOfOrNull { it.time },
+        )
         mutableState.update {
-            it.copy(entries = visibleEntries, loading = false)
+            it.copy(entries = visibleEntries, health = health, loading = false)
         }
     }
 

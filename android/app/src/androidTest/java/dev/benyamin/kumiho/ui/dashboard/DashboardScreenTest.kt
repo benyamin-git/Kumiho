@@ -28,7 +28,7 @@ import org.junit.Test
 
 /**
  * The dashboard as the user sees it: the real Compose hierarchy in the real
- * palette, with fake state. The power control, the four data cards, the notice
+ * palette, with fake state. The power control, the four live tiles, the notice
  * row, the permission phase, the options sheet and the lockdown explanation are
  * asserted through the stable dashboard tags, never through a sentence that
  * copy could change.
@@ -64,6 +64,8 @@ class DashboardScreenTest {
         rule.onNodeWithText(text(R.string.dashboard_state_connected)).assertExists()
 
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
         rule.onNodeWithTag(DashboardTags.DETAILS).assertExists()
@@ -74,7 +76,10 @@ class DashboardScreenTest {
         rule.onNodeWithText("Netherlands").assertExists()
         rule.onNodeWithText("203.0.113.7").assertExists()
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
-        rule.onNodeWithText("up 1.2 MiB/s / down 3.4 MiB/s").assertExists()
+        rule.onNodeWithText("3.4 MiB/s").assertExists()
+        rule.onNodeWithText("1.2 MiB/s").assertExists()
+        rule.onNodeWithText("Total 45.6 MiB").assertExists()
+        rule.onNodeWithText("Total 12.3 MiB").assertExists()
     }
 
     @Test
@@ -94,6 +99,8 @@ class DashboardScreenTest {
         )
 
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.dashboard_location_recommended)).assertExists()
@@ -105,6 +112,8 @@ class DashboardScreenTest {
 
         rule.onNodeWithText(text(R.string.dashboard_state_loading)).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
     }

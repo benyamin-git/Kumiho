@@ -6,7 +6,7 @@ process through a gomobile library; there is no daemon, no IPC socket and no
 separate service to install. A `VpnService` owns the tunnel and its
 foreground notification, and the UI is Jetpack Compose over that service.
 
-This guide describes the app as implemented for **v1.1.0**
+This guide describes the app as implemented for **v1.4.0**
 (`versionCode` 10100); the README carries the latest published release and
 download links. Read the honesty note below before relying on it.
 
@@ -65,16 +65,16 @@ three APKs and `SHA256SUMS`:
 
 | Asset | ABI | Use |
 |---|---|---|
-| `Kumiho-v1.1.0-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
-| `Kumiho-v1.1.0-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
-| `Kumiho-v1.1.0-Android-universal.apk` | both | One file if unsure |
+| `Kumiho-v1.4.0-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
+| `Kumiho-v1.4.0-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
+| `Kumiho-v1.4.0-Android-universal.apk` | both | One file if unsure |
 
-The versioned names are the primary v1.1.0 assets. The release also keeps the
+The versioned names are the primary v1.4.0 assets. The release also keeps the
 stable aliases `Kumiho-Android-arm64-v8a.apk`,
 `Kumiho-Android-armeabi-v7a.apk` and `Kumiho-Android-universal.apk` for
 `/releases/latest` compatibility. Both sets are produced by
 `.github/workflows/release.yml` from the per-version builds made by
-`scripts/android-release.sh`, and `SHA256SUMS-v1.1.0` (identical to
+`scripts/android-release.sh`, and `SHA256SUMS-v1.4.0` (identical to
 `SHA256SUMS`) lists both. Download from the project's GitHub Releases and
 check the APK against the checksum file published with it. Never install an
 APK from an untrusted mirror.
@@ -234,13 +234,17 @@ state word under it is the service's own state:
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
-While connected the hero shows the real location and server and the session
-uptime. Three cards appear only when their data exists:
+While connected the raised power deck shows the real location and server on
+its location line, with the session uptime. Four low tiles appear below it
+only when their data exists, in this order:
 
-- **Location** — the country flag, country and city when the engine's server
-  is known, with the `host:port` beneath it;
-- **Exit IP** — the public address the engine observed;
-- **Session** — uptime and up/down totals.
+- **Download** — current down rate and the session total;
+- **Upload** — current up rate and the session total;
+- **Session** — uptime and up/down totals;
+- **Exit IP** — the public address the engine observed.
+
+The grid is two columns on a phone and four on a wide screen; a missing value
+removes its tile rather than showing a placeholder.
 
 **Details** shows Always-on, lockdown, autoconnect, a shortcut to Android's
 VPN settings, token and subscription expiry, the in-tunnel DNS address, and
@@ -274,13 +278,16 @@ system dialog; a denial closes the sheet and shows the reason.
 
 ### Locations
 
-**Locations** has a pinned **Fastest** row above one flat server-only list.
+**Locations** stacks the selection summary and **Fastest** card above one flat
+server-only list on a phone; from 720 dp wide it puts them in a 280 dp side
+column. A count line reads `N countries · M servers` and describes the loaded
+tree before the search, excluding the Recommended entry and the sidecar.
 There are no country or city header rows, carets or expand/collapse controls.
 The full list puts the engine's recommended entry first, then countries A–Z,
 cities A–Z and hostnames A–Z. Every server is its own card: a
 surface-container fill, a 1 dp hairline outline, a 12 dp radius and 8 dp
 between rows. The selected card keeps the primary tint and gains a matching
-outline plus a check; the pinned Fastest row uses the same card. The toolbar
+outline plus a check; the Fastest card uses the low card level. The toolbar
 starts with a magnifying-glass **Search locations** action, then Refresh, and
 an outlined **Ping all** on the right; each section heading uses the Settings
 group-header scale. The search field stays hidden until that action is tapped;
@@ -292,10 +299,11 @@ trails the row. A locked row carries a text **Locked** badge. A quarantined or
 targetless server is never listed. Refresh keeps the previous list on failure
 and offers one Retry.
 
-**Fastest** is one pinned row. Until a fresh finite cached RTT exists it says
-**Run Ping all to enable Fastest** and is disabled; afterwards it shows the
-lowest RTT. Selecting it resolves once, persists the actual server and never
-sends a placeholder address.
+**Fastest** is one low card in the summary. Until a fresh finite cached RTT
+exists it says **Run Ping all to enable Fastest** and is disabled; afterwards
+it shows the lowest RTT. Selecting it resolves once, persists the actual
+server and never sends a placeholder address. The card stays outside the
+search and the speed reorder.
 
 The toolbar starts with the search action, then Refresh and **Ping all**; a
 footer action reads **Show locked locations** or **Hide locked locations** and
@@ -310,7 +318,7 @@ show labels without a new run.
 
 Only a completed run with at least one result switches the **full list** to
 speed order: finite RTTs ascending, failures and untested servers last, and
-Recommended always first. Fastest keeps its pinned position. The order lasts
+Recommended always first. Fastest stays in the sidecar. The order lasts
 for the current visit and Refresh restores country order. A timeout counts as
 a result; a transport failure or a run with no results leaves the current
 order alone.
@@ -355,16 +363,22 @@ exactly.
 ## Settings
 
 Settings has six groups: **Account**, **Kumiho app**, **Connection**,
-**Region**, **Android VPN** and **Advanced** (collapsed by default). Each group
-is one card whose header sits inside it: a primary-tinted icon — person,
-settings, power, globe, shield and build — beside the on-surface title, above a
-hairline that separates it from the rows. The catalog is the desktop engine's
-settings, one row per key, plus two Android-owned read-only rows and the Region
-**Test relay** action; there are **24 catalog rows** (22 engine rows, of which
-21 write a setting, and the 2 Android-owned Always-on/lockdown rows). The
-Region group also links to the **Blocked region** guide; that link is a screen
-action, not a catalog row. The Kumiho app group also has the Split tunneling
-shortcut and the app-owned Keep connections outside the tunnel setting.
+**Region**, **Android VPN** and **Advanced**. On arrival **Account** is
+directly visible, **Kumiho app** and **Android VPN** are open, and
+**Connection**, **Region** and **Advanced** are closed. Each header is a 48 dp
+hit target with a primary-tinted icon — person, settings, power, globe, shield
+and build — the title, a one-line live summary and a mirrored chevron. The
+catalog is the desktop engine's settings, one row per key, plus two
+Android-owned read-only rows and the Region **Test relay** action; there are
+**24 catalog rows** (22 engine rows, of which 21 write a setting, and the 2
+Android-owned Always-on/lockdown rows). A closed group keeps its rows out of
+the composition; opening it restores every row exactly once. The summaries
+read the current snapshot: Connection shows kill switch/autoconnect, Region
+shows relay configured/not and locked on/off, Android VPN shows Always-on and
+lockdown, and Advanced keeps the overrides hint. The Region group also links
+to the **Blocked region** guide; that link is a screen action, not a catalog
+row. The Kumiho app group also has the Split tunneling shortcut and the
+app-owned Keep connections outside the tunnel setting.
 
 ### Account
 
@@ -426,17 +440,18 @@ user exclusion would otherwise cover it.
 | `relay_token` | optional write-only secret | not set | immediately |
 | `relay_test` | action, not a setting | — | on tap |
 
-**Blocked region** is the same screen the first run opens. It lists the six
-host results, leads with Option 1 (try **Prepare** first: password sign-in and
-the automatic FxA sibling/Guardian doubled-path fallbacks), then Option 2
-(another VPN: sign in, **Prepare**, turn the other VPN off, **Connect**) and
-Option 3 (the relay) with inline URL, optional token and **Test relay**
-controls. **Prepare** fetches the server list, the
-profile and a Guardian pass; the pass is stored in `pass.json` beside
+**Blocked region** is the same screen the first run opens. It leads with a
+raised hero that merges the old Option 1 steps and the prepared-pass state
+(account-bound pass, live countdown, **Connect**, **Prepare again**,
+**Dashboard**), followed by the **Network check** card with all six hosts and
+the browser caveat, then Option 2 (another VPN, open) and Option 3 (the relay,
+collapsed until opened, with inline URL, optional token and **Test relay**
+controls). The pass note sits in the footer. **Prepare** fetches the server
+list, the profile and a Guardian pass; the pass is stored in `pass.json` beside
 `tokens.json` in the app-private no-backup state (0600, account-bound), and
-the handoff card counts it down. The pass lasts about ten minutes and survives
-an app restart inside that window. After connect, Kumiho renews through its
-own tunnel, so the other VPN is needed again only after ten minutes off.
+the hero counts it down. The pass lasts about ten minutes and survives an app
+restart inside that window. After connect, Kumiho renews through its own
+tunnel, so the other VPN is needed again only after ten minutes off.
 
 `allow_locked` reveals servers the server-list version filter marks locked;
 the same footer action also lives at the bottom of Locations. `relay_url` must
@@ -704,37 +719,42 @@ the others signed in.
 ## Logs
 
 **More → Logs** shows the engine's log: a snapshot when the screen opens plus
-live lines while it is visible, capped at the newest **2000 entries**. Filter
-by **All / Debug / Info / Warn / Error**, search with the field, toggle
-**Follow**, **Clear** the engine ring, and **Share** the current buffer. Each
-line can be copied.
+live lines while it is visible, capped at the newest **2000 entries**. A raised
+**Live log** strip leads with the follow/paused state, exact **errors /
+warnings / entries** counts from the retained buffer (after suppressions,
+before level or search filters), a **Problems only** shortcut that selects
+Warn and **Share**. Filter by **All / Debug / Info / Warn / Error**, search
+with the field, toggle **Follow**, and **Clear** the engine ring. Each line can
+be copied.
 
 **Share** writes `kumiho-logs-<timestamp>.log` to the app's
 `cacheDir/exports/` and opens the Android share sheet with a `FileProvider`
 URI. Nothing is uploaded: the file leaves the phone only through the app you
 pick. Clear empties the engine's ring; the console also hides the lines that
 were present at the moment you cleared, so it does not repaint them from its
-own mirror.
+own mirror. The strip describes what remains, not the suppressed lines.
 
 ## Diagnostics
 
 **More → Diagnostics** collects Android facts and runs the Go `doctor` report
 once per visit (no polling), caching the result until you press **Re-run**:
 
-- a report header with the app/engine version and the device;
+- a raised **Health check** strip with the last-run time, the total check
+  count, four live counts (Failed / Warnings / Passed / Skipped) and **Re-run**
+  plus **Copy details**;
 - a **VPN service** card: service running, engine state, Always-on, lockdown,
   notifications, battery optimization, the validated network, the VPN link's
   DNS servers, Private DNS mode, the loopback SOCKS/HTTP ports, and the
   doctor's clock-skew and endpoint checks;
+- checks grouped **Needs attention** (Fail, then Warn), **Not checked now**
+  (Skip) and **Passed**, with status chips, detail and a **Fix:** line only on
+  attention rows. Desktop-only checks are filtered out;
 - a **split tunneling** card with the active mode and selected app count, and
-  the note that changes apply on the next connect;
-- status chips — **OK / Warn / Fail / Skip** — with detail and a **Fix:** line
-  from the doctor where one exists, plus **Copy all** for the plain-text
-  report;
-- shortcuts to Android's VPN, notification and battery settings;
-- **Reset local state…**, which clears the cached server list, the log ring
-  and the failure counters. It **never** signs you out and never touches your
-  Firefox Account tokens.
+  the note that changes apply on the next connect, followed by shortcuts to
+  Android's VPN, notification and battery settings;
+- **Reset local state…** as its own action row, which clears the cached server
+  list, the log ring and the failure counters. It **never** signs you out and
+  never touches your Firefox Account tokens.
 
 Diagnostics deliberately filters desktop-only doctor checks the phone cannot
 act on. It does not change Private DNS, the VPN flags or any system setting;
@@ -922,7 +942,7 @@ daemon or your Firefox Account.
   without waiting for a timeout. There is no IPv6 leak, but there is also no
   IPv6 connectivity.
 - **English and Persian UI only.** The TUI, CLI and English docs stay in
-  English; no other language ships in v1.1.0.
+  English; no other language ships in v1.4.0.
 - **No launcher long-press shortcuts**; the home-screen widgets and Quick
   Settings tile are the fast paths.
 - **No silent or store-delivered updates.** Kumiho checks GitHub at launch and
@@ -960,14 +980,14 @@ sign-off has happened.
 | Logout | Settings → Account confirmation, `logout`, clears every account; the signed-out group offers browser and password sign-in |
 | Connect/disconnect, saved/REC selection | Dashboard power control and connect options |
 | Per-connect location, proxy-only, kill-switch choice | Location picker, proxy-only toggle, OS lockdown shortcut |
-| Status rows | Power hero, three data cards and Details |
-| Locations flat server list, refresh, search and Ping all | Fastest pinned row, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
+| Status rows | Power hero, four live tiles and Details |
+| Locations flat server list, refresh, search and Ping all | Selection summary and Fastest sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
 | Control-plane relay, HTTP 451 handling and `allow_locked` | Region settings (URL, write-only token, Test relay) and the Locations locked footer |
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |
 | Theme/accent/update check | App settings, a launch/manual GitHub check and a consented in-app update when an APK asset exists |
 | Account sign-in and sign-out | Settings → Account group (phone and TV) |
 | Logs: 2000 lines, filter/follow/search/clear/export | Logs screen, share sheet and a log file |
-| Diagnostics: doctor, copy, cleanup | Diagnostics with Android facts, Copy all and Reset local state |
+| Diagnostics: doctor, copy, cleanup | Diagnostics with Android facts, Health check strip, attention grouping, Copy details and Reset local state |
 | Tray/lifecycle/window | Foreground service, notification, Quick Settings tile, Always-on |
 | Kill switch/autoconnect | Read-only Always-on/lockdown rows and Android VPN settings |
 | Split tunneling | Off / Exclude / Include with a per-app picker |

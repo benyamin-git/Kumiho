@@ -30,6 +30,7 @@
 
 import { t, formatBytes, formatDate, formatDateTime, formatDuration, noticeText } from "../i18n.js";
 import { flagIcon } from "../flags.js";
+import { connectionStatus } from "../store.js";
 
 // The busy guard's settle: an action whose signals repeat byte-for-byte (an
 // identical repeat failure) stops blocking after this long (see the file
@@ -77,11 +78,27 @@ function bdi(text) {
 }
 
 /** Build the screen's DOM and return its element references. */
-function build(host) {
+function build(host, ctx) {
   const root = el("div", "dash");
 
   const primary = el("button", "button button--filled dash__primary", t("dashboard.connect"));
   primary.type = "button";
+
+  const deck = el("section", "card card--raised dash__deck");
+  const copy = el("div", "dash__copy");
+  const stateLine = el("p", "eyebrow dash__state");
+  stateLine.setAttribute("aria-hidden", "true");
+  const stateDot = el("span", "status-dot");
+  const stateWord = el("span");
+  stateLine.append(stateDot, stateWord);
+  const title = el("h2", "dash__title");
+  const sub = el("p", "dash__sub");
+  const subServer = el("bdi");
+  const subSep = el("span", "meta-separator", "·");
+  const subExit = el("bdi");
+  sub.append(subServer, subSep, subExit);
+  const meta = el("p", "dash__meta");
+  copy.append(stateLine, title, sub, meta);
 
   // The Connect options disclosure (D13): a plain aria-expanded + controls
   // trigger, not a menu — the popover holds a small form, and Tab/Esc are its
@@ -149,7 +166,28 @@ function build(host) {
   refresh.type = "button";
 
   const actions = el("div", "dash__actions");
-  actions.append(primary, menu, refresh);
+  actions.append(menu, refresh);
+  copy.append(actions);
+
+  const power = el("div", "dash__power");
+  power.append(primary);
+  deck.append(copy, power);
+
+  const tiles = el("div", "dash__tiles");
+  const tile = function (key, labelKey) {
+    const node = el("article", "card card--low dash__tile");
+    const label = el("h3", "dash__tile-label", t(labelKey));
+    const value = el("p", "dash__tile-value");
+    const note = el("p", "dash__tile-note");
+    node.append(label, value, note);
+    node.hidden = true;
+    tiles.append(node);
+    return { node: node, value: value, note: note };
+  };
+  const tileDownload = tile("download", "dashboard.tile.download");
+  const tileUpload = tile("upload", "dashboard.tile.upload");
+  const tileSession = tile("session", "dashboard.tile.session");
+  const tileExit = tile("exit", "dashboard.tile.exit");
 
   const card = document.createElement("dl");
   card.className = "card dash__card";
@@ -165,6 +203,9 @@ function build(host) {
     card.append(dt, dd);
     rows.set(key, { dt: dt, dd: dd, value: value });
   }
+  const detailsBox = el("details", "dash__more");
+  const detailsSummary = el("summary", "dash__more-summary", t("dashboard.details.summary"));
+  detailsBox.append(detailsSummary, card);
 
   const notice = el("p", "dash__notice");
   notice.setAttribute("aria-live", "polite");
@@ -184,7 +225,7 @@ function build(host) {
   details.dir = "ltr";
   details.hidden = true;
 
-  root.append(actions, card, noticeRow, details);
+  root.append(deck, tiles, noticeRow, detailsBox, details);
   host.append(root);
 
   return {
@@ -198,7 +239,18 @@ function build(host) {
     killRadios: killRadios,
     optConnect: optConnect,
     refresh: refresh,
+    stateLine: stateLine,
+    stateWord: stateWord,
+    title: title,
+    subServer: subServer,
+    subSep: subSep,
+    subExit: subExit,
+    meta: meta,
     rows: rows,
+    tileDownload: tileDownload,
+    tileUpload: tileUpload,
+    tileSession: tileSession,
+    tileExit: tileExit,
     notice: notice,
     retry: retry,
     guide: guide,
@@ -228,7 +280,7 @@ function locationsSignature(locations) {
 
 export default {
   mount(host, ctx) {
-    const ui = build(host);
+    const ui = build(host, ctx);
 
     // Per-mount view state. The store hands parsed snapshots (a fresh object
     // graph per envelope), so identity checks use signatures, never
@@ -307,6 +359,8 @@ export default {
       const snapshot = ctx.store.get();
       if (view.busy && fingerprint(snapshot) !== view.busyMark) endBusy();
       renderActions(snapshot);
+      renderDeck(snapshot);
+      renderTiles(snapshot);
       renderOptions(snapshot);
       renderRows(snapshot.status || null);
       renderNotice(snapshot);
@@ -321,6 +375,96 @@ export default {
       ui.optConnect.textContent = t("dashboard.connect");
       ui.primary.disabled = view.busy;
       ui.optConnect.disabled = view.busy || view.disconnect;
+    }
+
+    function activeState(status) {
+      return status && status.state ? String(status.state).toUpperCase() : "";
+    }
+
+    function countryName(snapshot, status) {
+      if (!status) return "";
+      const code = String(status.location || "").trim();
+      if (!code) return "";
+      if (code.toUpperCase() === "REC") return t("locations.recommended");
+      const country = (snapshot.locations || []).find(function (entry) {
+        return String(entry.code || "").toUpperCase() === code.toUpperCase();
+      });
+      return country && country.name ? country.name : code;
+    }
+
+    function renderDeck(snapshot) {
+      const status = snapshot.status || null;
+      const connection = connectionStatus(snapshot, true);
+      ui.stateWord.textContent = connection.word;
+      const tone = connection.tone === "plain" ? "" : connection.tone;
+      if (tone) ui.stateLine.dataset.tone = tone;
+      else delete ui.stateLine.dataset.tone;
+
+      const name = countryName(snapshot, status);
+      ui.title.textContent = name || t("dashboard.deck.no_location");
+      ui.subServer.textContent = status && status.server ? status.server : "";
+      ui.subExit.textContent = status ? exitText(status) : "";
+      ui.subServer.hidden = !ui.subServer.textContent;
+      ui.subExit.hidden = !ui.subExit.textContent;
+      ui.subSep.hidden = ui.subServer.hidden || ui.subExit.hidden;
+
+      const parts = [];
+      if (status && status.since) {
+        parts.push(t("dashboard.deck.uptime", {
+          value: formatDuration(Math.max(0, Date.now() / 1000 - Number(status.since))),
+        }));
+      }
+      if (status) {
+        parts.push(t("dashboard.row.kill_switch") + " " + t(status.kill_switch ? "common.on" : "common.off"));
+        parts.push(t("dashboard.row.autoconnect") + " " + t(status.autoconnect ? "common.on" : "common.off"));
+      }
+      ui.meta.textContent = parts.join(" · ");
+    }
+
+    function renderTiles(snapshot) {
+      const status = snapshot.status || null;
+      const active = status && activeState(status) !== "IDLE" && activeState(status) !== "UNAUTHENTICATED" && activeState(status) !== "FATAL";
+      const setTile = function (entry, show, value, note) {
+        entry.node.hidden = !show;
+        if (!show) return;
+        entry.value.textContent = value;
+        entry.note.textContent = note;
+        entry.note.hidden = !note;
+      };
+
+      const hasDown = !!(status && typeof status.rates_down === "number");
+      const hasUp = !!(status && typeof status.rates_up === "number");
+      const hasTotalDown = !!(status && typeof status.totals_down === "number");
+      const hasTotalUp = !!(status && typeof status.totals_up === "number");
+      const hasTotals = hasTotalDown && hasTotalUp;
+      const up = hasUp ? status.rates_up : 0;
+      const down = hasDown ? status.rates_down : 0;
+      const totalDown = hasTotalDown ? status.totals_down : 0;
+      const totalUp = hasTotalUp ? status.totals_up : 0;
+      setTile(
+        ui.tileDownload,
+        !!(active && hasDown),
+        hasDown ? formatBytes(down) + "/s" : "",
+        hasTotalDown ? t("dashboard.tile.total", { value: formatBytes(totalDown) }) : "",
+      );
+      setTile(
+        ui.tileUpload,
+        !!(active && hasUp),
+        hasUp ? formatBytes(up) + "/s" : "",
+        hasTotalUp ? t("dashboard.tile.total", { value: formatBytes(totalUp) }) : "",
+      );
+      setTile(
+        ui.tileSession,
+        !!(active && status && (status.since || hasTotals)),
+        uptimeText(status),
+        hasTotals ? t("dashboard.tile.total", { value: formatBytes(totalUp + totalDown) }) : "",
+      );
+      setTile(
+        ui.tileExit,
+        !!(active && status && status.exit_ip),
+        active && status && status.exit_ip ? status.exit_ip : "",
+        active && status && status.exit_country ? status.exit_country : "",
+      );
     }
 
     function renderOptions(snapshot) {

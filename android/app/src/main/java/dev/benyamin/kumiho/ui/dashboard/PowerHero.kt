@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.CardLevel
+import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoPowerButton
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
@@ -23,9 +25,9 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 
 /**
- * The power hero: one large power control, the state word, and only the facts
- * that are real right now (location, server, uptime, the proxy-only badge).
- * The state word and the icon carry the state; colour is never the only signal.
+ * The connection deck: state word, location and real facts on the leading
+ * side, the power control on the trailing side. The state word and the icon
+ * carry the state; colour is never the only signal.
  */
 @Composable
 fun PowerHero(
@@ -38,24 +40,19 @@ fun PowerHero(
     val status = state.status
     val location = when {
         status == null -> null
-        status.location == null -> stringResource(R.string.dashboard_location_recommended)
-        status.location.equals(DashboardState.RECOMMENDED_CODE, ignoreCase = true) ->
-            stringResource(R.string.dashboard_location_recommended)
-        else -> state.countryName(status.location) ?: status.location
+        state.locationIsRecommended -> stringResource(R.string.dashboard_location_recommended)
+        else -> {
+            val country = state.countryName(status.location) ?: status.location
+            val city = state.cityNameForServer(status.server)
+                ?.takeUnless { it.equals(country, ignoreCase = true) }
+            if (country != null && city != null) {
+                stringResource(R.string.dashboard_location_country_city, country, city)
+            } else {
+                country
+            }
+        }
     }
     val server = if (state.phase.active) DashboardFormat.hostOf(status?.server) else null
-    val connectionLine = when {
-        !state.phase.active -> null
-        location != null && server != null ->
-            if (location == stringResource(R.string.dashboard_location_recommended)) {
-                "$location · ${BidiText.isolateLtr(server)}"
-            } else {
-                BidiText.isolateLtr("$location · $server")
-            }
-        location != null -> location
-        server != null -> server
-        else -> null
-    }
     val uptime = if (state.phase.active) {
         DashboardFormat.uptimeLabel(
             since = status?.since ?: 0L,
@@ -66,77 +63,93 @@ fun PowerHero(
         null
     }
 
-    Column(
+    KumihoCard(
         modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
+        level = CardLevel.Raised,
     ) {
-        KumihoPowerButton(
-            stateLabel = label,
-            connected = state.powerConnected,
-            onToggle = onPower,
-            busy = state.powerBusy,
-            enabled = state.powerEnabled,
-            modifier = Modifier.testTag(DashboardTags.POWER),
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag(DashboardTags.STATE_WORD),
-        )
-        if (state.phase == DashboardPhase.PROXY_ONLY) {
-            KumihoStatusChip(
-                tone = StatusTone.Neutral,
-                label = stringResource(R.string.dashboard_proxy_only_chip),
-            )
-        }
-        if (connectionLine != null) {
-            Text(
-                text = connectionLine,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-        if (uptime != null) {
-            Text(
-                text = stringResource(R.string.dashboard_uptime, uptime),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
         ) {
-            if (state.phase == DashboardPhase.CONNECTING) {
-                TextButton(
-                    onClick = onPower,
-                    enabled = state.powerEnabled,
-                    modifier = Modifier
-                        .heightIn(min = Dimens.TouchTarget)
-                        .testTag(DashboardTags.CANCEL_CONNECT),
-                ) {
-                    Text(
-                        text = stringResource(R.string.dashboard_cancel_connect),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-            TextButton(
-                onClick = onOpenOptions,
-                modifier = Modifier
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DashboardTags.CONNECT_OPTIONS),
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
             ) {
                 Text(
-                    text = stringResource(R.string.dashboard_connect_options),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = label,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag(DashboardTags.STATE_WORD),
                 )
+                if (state.phase == DashboardPhase.PROXY_ONLY) {
+                    KumihoStatusChip(
+                        tone = StatusTone.Neutral,
+                        label = stringResource(R.string.dashboard_proxy_only_chip),
+                    )
+                }
+                if (location != null) {
+                    Text(
+                        text = location,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag(DashboardTags.CARD_LOCATION),
+                    )
+                }
+                if (server != null) {
+                    Text(
+                        text = BidiText.isolateLtr(server),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (uptime != null) {
+                    Text(
+                        text = stringResource(R.string.dashboard_uptime, uptime),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space1),
+                ) {
+                    if (state.phase == DashboardPhase.CONNECTING) {
+                        TextButton(
+                            onClick = onPower,
+                            enabled = state.powerEnabled,
+                            modifier = Modifier
+                                .heightIn(min = Dimens.TouchTarget)
+                                .testTag(DashboardTags.CANCEL_CONNECT),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.dashboard_cancel_connect),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = onOpenOptions,
+                        modifier = Modifier
+                            .heightIn(min = Dimens.TouchTarget)
+                            .testTag(DashboardTags.CONNECT_OPTIONS),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.dashboard_connect_options),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
             }
+            KumihoPowerButton(
+                stateLabel = label,
+                connected = state.powerConnected,
+                onToggle = onPower,
+                busy = state.powerBusy,
+                enabled = state.powerEnabled,
+                size = 112.dp,
+                modifier = Modifier.testTag(DashboardTags.POWER),
+            )
         }
     }
 }

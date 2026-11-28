@@ -419,6 +419,7 @@ object LocationsTags {
     const val REFRESH = "locations_refresh"
     const val PING_ALL = "locations_ping_all"
     const val SUMMARY = "locations_summary"
+    const val COUNTS = "locations_counts"
     const val NOTICE = "locations_notice"
     const val NOTICE_ACTION = "locations_notice_action"
     const val NOTICE_DISMISS = "locations_notice_dismiss"

@@ -463,9 +463,39 @@ select.input {
   background: var(--surface-container-1);
 }
 
+.card--raised {
+  background: var(--surface-container-3);
+}
+
+.card--low {
+  background: var(--surface-container-2);
+}
+
 .card__title {
   margin-block-end: var(--space-2);
   font-size: var(--text-md);
+}
+
+/* Shared small label above a title and the status dot beside a state word.
+   The word, not the dot, carries the meaning. */
+.eyebrow {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.status-dot {
+  display: inline-block;
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.meta-separator {
+  color: var(--text-muted);
+  padding-inline: var(--space-1);
 }
 
 /* ------------------------------------------------------------------------

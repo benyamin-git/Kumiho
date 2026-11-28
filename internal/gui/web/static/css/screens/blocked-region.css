@@ -5,7 +5,7 @@
 .region {
   display: grid;
   gap: var(--space-4);
-  max-width: 860px;
+  max-inline-size: var(--content-wide);
   padding-block-end: var(--space-6);
 }
 
@@ -16,10 +16,135 @@
 }
 
 .region__check,
-.region__handoff,
-.region__path {
+.region__handoff {
   display: grid;
   gap: var(--space-3);
+}
+
+/* The hero's eyebrow names the path without competing with its title. */
+.region__eyebrow {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.region__hero .card__title {
+  margin-block-start: calc(-1 * var(--space-1));
+}
+
+/* How Prepare works: preserved guidance, collapsed until asked for. */
+.region__how {
+  border-block-start: 1px solid var(--hairline);
+  padding-block-start: var(--space-3);
+}
+
+.region__how-summary {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.region__how-summary::-webkit-details-marker {
+  display: none;
+}
+
+.region__how-summary::after {
+  content: "+";
+  float: inline-end;
+  color: var(--text-muted);
+}
+
+.region__how[open] .region__how-summary::after {
+  content: "−";
+}
+
+.region__how-body {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+}
+
+/* The fallback group is a heading over the two disclosure cards. */
+.region__fallbacks {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.region__fallbacks .card__title {
+  margin-block-end: var(--space-1);
+}
+
+.region__check-chip {
+  justify-self: start;
+}
+
+.region__caveat {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 2px solid var(--warning);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.region__footer {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.region__path {
+  padding: 0;
+  overflow: hidden;
+}
+
+.region__path-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-container-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.region__path-title {
+  min-inline-size: 0;
+}
+
+.region__path-meta {
+  flex: none;
+}
+
+.region__path-summary::-webkit-details-marker {
+  display: none;
+}
+
+.region__path-summary::after {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-start: auto;
+  margin-inline-end: var(--space-1);
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.region__path[open] .region__path-summary::after {
+  transform: rotate(-135deg);
+}
+
+.region__path-body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 .region__summary {
@@ -38,6 +163,7 @@
 
 .region__hosts {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -57,11 +183,18 @@
 }
 
 .region__hostname {
+  min-inline-size: 0;
   overflow: hidden;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.region__host-chips {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
 }
 
 .region__actions {
@@ -70,20 +203,23 @@
   gap: var(--space-2);
 }
 
-.region__handoff[hidden] {
-  display: none;
+.region__hero .region__steps {
+  margin-block-start: var(--space-1);
 }
 
-.region__handoff {
-  border-color: color-mix(in srgb, var(--profit) 30%, var(--hairline));
-  background: color-mix(in srgb, var(--profit) 6%, var(--surface-container-1));
+.region__note {
+  margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 
 .region__steps {
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--space-4);
   line-height: 1.5;
 }
 
@@ -113,6 +249,16 @@
 
 .region__relay-result[data-tone="bad"] {
   color: var(--loss);
+}
+
+@media (max-width: 1023px) {
+  .region__hosts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .region__field {
+    max-inline-size: none;
+  }
 }
 
 @media (max-width: 620px) {

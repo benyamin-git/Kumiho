@@ -74,6 +74,12 @@ object LogsTags {
     const val FOLLOW = "logs_follow"
     const val CLEAR = "logs_clear"
     const val SHARE = "logs_share"
+    const val HEALTH = "logs_health"
+    const val HEALTH_ERRORS = "logs_health_errors"
+    const val HEALTH_WARNINGS = "logs_health_warnings"
+    const val HEALTH_ENTRIES = "logs_health_entries"
+    const val PROBLEMS_ONLY = "logs_problems_only"
+    const val FOLLOW_STATE = "logs_follow_state"
     const val LOADING = "logs_loading"
     const val ERROR = "logs_error"
     const val EMPTY = "logs_empty"
@@ -216,6 +222,7 @@ fun LogsScreen(
                 ),
             )
         }
+        LogsHealthStrip(state = state, actions = actions)
         LogsControls(state = state, actions = actions)
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             when {
@@ -323,16 +330,6 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                         stringResource(R.string.logs_clear)
                     },
                 )
-            }
-            OutlinedButton(
-                onClick = actions.onShare,
-                enabled = state.entries.isNotEmpty(),
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(LogsTags.SHARE),
-            ) {
-                Text(stringResource(R.string.logs_share))
             }
         }
     }

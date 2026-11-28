@@ -42,6 +42,7 @@ import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsTags
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsUiState
 import dev.benyamin.kumiho.ui.logs.LogFilterLevel
 import dev.benyamin.kumiho.ui.logs.LogsActions
+import dev.benyamin.kumiho.ui.logs.LogsHealth
 import dev.benyamin.kumiho.ui.logs.LogsScreen
 import dev.benyamin.kumiho.ui.logs.LogsUiState
 import dev.benyamin.kumiho.ui.shell.Destination
@@ -114,6 +115,11 @@ class T15ScreenshotsTest {
                             state = LogsUiState(
                                 loading = false,
                                 entries = LOG_ENTRIES,
+                                health = LogsHealth(
+                                    errors = LOG_ENTRIES.count { it.level == LogLevel.ERROR },
+                                    warnings = LOG_ENTRIES.count { it.level == LogLevel.WARN },
+                                    entries = LOG_ENTRIES.size,
+                                ),
                                 level = LogFilterLevel.WARN,
                             ),
                             actions = logsActions(),

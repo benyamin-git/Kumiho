@@ -170,16 +170,17 @@ order mirrors with it.
 ## Dashboard
 
 **Reached:** the first rail item after setup. The header's status word (see
-above) is the live connection state; the screen itself holds the action row,
-the status card and the notice.
+above) is the live connection state; the screen itself is a control deck with
+four live tiles, a connection-details disclosure and the notice.
 
-The action row holds:
+The raised **control deck** pairs the state word with the current location (or
+**No location selected**) and one primary action:
 
 - **Connect** — or **Disconnect** once a connection exists (shown for
   `Connected`, `Proxy only`, `Connecting`, `Reconnecting` and
   `Waiting for network`; every other state keeps `Connect`). The button is
   held disabled from the click until the action settles.
-- **Options** — a small popover with the per-connect choices:
+- **Options** — the same popover as before:
   - **Location** — a native select with a `Saved selection` entry plus every
     country the daemon serves as text-only `Name (CC)` options. A real 4:3
     country flag sits beside the select and follows the chosen country; Saved
@@ -191,42 +192,56 @@ The action row holds:
   - its own **Connect** button, which applies the choices to one connect.
 - **Refresh** — ask the daemon for a fresh status.
 
-Below the actions is the **status card**, whose nine rows appear as data
-becomes available and stay hidden until then:
+Once a live session reports data, four low **Download**, **Upload**,
+**Session** and **Exit IP** tiles sit under the deck. Each tile is filled only
+from the status reply: rates, totals, uptime and the observed exit address.
+Nothing is estimated, and a missing value leaves its tile out.
+
+**Connection details** is a disclosure under the deck; its nine rows appear as
+data becomes available and stay hidden until then:
 
 `Uptime`, `Location` (`CC` or `CC (server)`), `Exit IP` (`IP` or
 `IP (country)`), `Rates`, `Totals`, `Kill switch` (`On`/`Off`), `Autoconnect`
 (`On`/`Off`), `Token expiry`, `Pass expiry`.
 
-A **notice row** appears under the card for the latest daemon message (for
+A **notice row** appears under the deck for the latest daemon message (for
 example a connect failure), with a **Retry** button when the failure was a
 failed status load on a reachable daemon. When the daemon is unreachable the
-header already says so and the card stays empty.
+header already says so and the tiles stay empty.
 
 ## Locations
 
-**Reached:** the `Locations` rail item. The screen has a pinned **Fastest** row
-and a **Locations** section above the full flat server-only list; there are no
-country or city header rows, carets or expand/collapse controls. The full
-list is ordered Recommended first, then country A–Z, city A–Z and hostname
-A–Z. Each row shows a real 4:3 SVG country flag (a star for Recommended, a
-globe for an unknown code), the full `Country · City` on the first line and
-`hostname:port · protocols` on the second. The latency or the
+**Reached:** the `Locations` rail item. The screen is a two-column layout: the
+flat server list on the left (or above, on a narrow window) and a sidecar on
+the right with **Current selection**, **Fastest** and the location actions.
+There are no country or city header rows, carets or expand/collapse controls.
+The full list is ordered Recommended first, then country A–Z, city A–Z and
+hostname A–Z. Each row shows a real 4:3 SVG country flag (a star for
+Recommended, a globe for an unknown code), the full `Country · City` on the
+first line and `hostname:port · protocols` on the second. The latency or the
 current-selection check trails the row. Locked rows carry a text **Locked**
-badge. Quarantined and targetless servers are never listed.
+badge. Quarantined and targetless servers are never listed. The count line
+reads `N countries · M servers` and describes the loaded list; the
+Recommended entry and the sidecar are not counted.
 
-**Fastest** is one pinned row. It is disabled with **Run Ping all to enable
-Fastest** until a fresh finite cached RTT exists, then shows the minimum RTT;
-selecting it resolves once to that actual server and persists it.
+The **Current selection** card keeps the flag, country, city, host, protocols
+and current latency, or says **No selection** and explains that Connect uses
+the saved selection or Fastest.
 
-The action row is **Search** (a magnifying-glass icon), **Refresh**, **Ping
-all** and **Show/Hide locked locations**. The icon expands the search field
-below the row and focuses it; the field stays open for the visit. Search
-narrows the full list live as you type. Its placeholder is **Country, city,
-server, or protocol**, and it matches country name/code, city name/code,
-hostname, `host:port` and protocol names, case-insensitively. A no-match result
-keeps the list area's `No locations match the filter.` copy and the status
-line's `No locations match the filter`. The pinned Fastest row is not filtered.
+**Fastest** is a low sidecar card. It is disabled with **Run Ping all to
+enable Fastest** until a fresh finite cached RTT exists, then shows the
+minimum RTT; selecting it resolves once to that actual server and persists it.
+
+The screen toolbar always shows the count line and the labelled **Search**
+field; the current sort sits in the list header. Search narrows the full list
+live as you type. Its
+placeholder is **Country, city, server, or protocol**, and it matches country
+name/code, city name/code, hostname, `host:port` and protocol names,
+case-insensitively. A no-match result keeps the list area's `No locations match
+the filter.` copy and the status line's `No locations match the filter`. The
+Fastest card is not filtered. The sidecar action card holds **Refresh**,
+**Ping all** and **Show/Hide locked locations**; no action is hidden on a
+narrow window.
 
 Ping all opens a temporary real-edge session per visible server,
 regardless of the filter, deduped by address and skipping quarantined,
@@ -235,7 +250,7 @@ servers...` and the button stays disabled until the daemon's `ping_done`
 arrives. Per-row labels update as results stream in and the daemon caches them
 for 30 minutes. Only a completed run with at least one result switches the
 **full list** to speed order: finite RTTs ascending, failures and untested
-rows last, and Recommended always first. Fastest keeps its pinned order. A
+rows last, and Recommended always first. Fastest stays in the sidecar. A
 timeout counts as a result; a transport failure leaves the current order
 alone. A new run keeps the current order while it is in flight. Refresh
 restores country order; a changed list is also a new visit and its cached
@@ -249,17 +264,24 @@ the badge. Clicking a server row saves it for the **next** connection (status
 
 ## Settings
 
-**Reached:** the `Settings` rail item. The screen opens with the **Account**
-section, then the two panes — **Kumiho app** and **Background service**, the
-latter ending in a **Region** group — and a **Refresh** action. Each section is
-a card with a distinct header band and a primary-tinted outline icon: person
-for Account, sliders for Kumiho app, a server for Background service and a
-globe for Region.
+**Reached:** the `Settings` rail item. The screen is an accordion. A compact
+**Account** strip sits first, **Kumiho app** is open on arrival,
+**Background service** and **Region** are closed, and **Refresh** reloads the
+whole screen. Each header is a 48 px hit target with a primary-tinted outline
+icon (person, sliders, server or globe), its title and a one-line live
+summary; the chevron mirrors in Persian. Closed groups keep their rows out of
+the Tab order, so the summary is the only thing to scan. The service summary
+reads **Kill switch On · Autoconnect Off**; the region summary reads **Relay
+configured/not configured · Locked On/Off**. Rows that apply without a
+reconnect carry a small **Now** chip.
 
-**Account** — the Firefox account management that used to be its own page.
-It has **Add account** and a session-wide **Sign out** action, the account
-list, the browser waiting card and the sign-out dialog. The page-level
-**Refresh** reloads the account projection too.
+**Account** — the Firefox account management that used to be its own page,
+now a strip with the active label/email, method, status, **Add account** and
+the session-wide **Sign out** action. **Manage accounts (N)** expands the
+account list; a sign-in or re-authentication flow opens it automatically. When
+signed out the strip says **Not signed in**, keeps **Add account**, and hides
+**Sign out** and the disclosure. The page-level **Refresh** reloads the
+account projection too.
 
 The list shows up to five accounts: label/email, method (`browser` or
 `password`), active marker and a re-authentication warning. The row overflow
@@ -288,7 +310,10 @@ The entitlement card (email, UID, subscription, quota, bandwidth and token
 expiry) and the quota-rotation card were removed once Firefox dropped the
 50 GB limit; the daemon still exposes those fields for the CLI and TUI.
 
-**Kumiho app** — per-user choices that apply immediately:
+**Kumiho app** — per-user choices that apply immediately. At window widths of
+1024 px and above the group is two columns: language, theme and start at login
+on the leading side; accent and version on the trailing side. Below that it is
+one readable column.
 
 - **Language** — `System`, `English` or `فارسی`; the first row in this group,
   above Theme. **System** shows the language it resolves to (see
@@ -301,11 +326,13 @@ expiry) and the quota-rotation card were removed once Firefox dropped the
   result (`Kumiho <v> is available` with an **Open release page** link, or
   `Kumiho is up to date`). The check is manual.
 
-**Background service** — the daemon's settings. Each row applies either
-immediately or on the next connect, as its tooltip says. A value you change in
-the app is persisted as an override; a row whose value is an override shows an
-`overridden` mark and a **Reset** button, and Reset drops the override so the
-row returns to the admin `config.toml` (or built-in) default. The rows are:
+**Background service** — the daemon's settings, closed by default; its summary
+shows the effective kill-switch and autoconnect state. Each row applies either
+immediately or on the next connect, as its tooltip says; immediate rows carry
+a **Now** chip. A value you change in the app is persisted as an override; a
+row whose value is an override shows an `overridden` mark and a **Reset**
+button, and Reset drops the override so the row returns to the admin
+`config.toml` (or built-in) default. The rows are:
 
 | Row | Notes |
 |---|---|
@@ -327,38 +354,53 @@ row returns to the admin `config.toml` (or built-in) default. The rows are:
 | HTTP proxy port | loopback HTTP proxy listener; next connect |
 | Solve challenges | on/off; answers the Firefox Accounts and edge challenges automatically; applies immediately |
 | Keepalive profile | `standard`, `slow`; keepalive ping timeout profile; next connect |
-| Allow locked locations | on/off; reveals the server-list records marked locked; applies immediately |
-| Blocked region | opens the reusable guide: try Prepare first, then another VPN or the relay |
-| Control-plane relay | HTTPS origin used only after HTTP 451; empty = none; applies immediately |
-| Relay token | optional write-only shared secret; **Set** opens a masked field, **Clear** deletes the stored `relay.token`; never displays its value |
-| Test relay | one-shot probe; shows `Relay OK — N ms`, `Relay rejected the token`, `relay_url is not set` or `Relay unreachable: <detail>`; never writes a setting |
 
-The Region block's help text says the relay is used only after HTTP 451 and
-does not proxy the browser sign-in page. A relay URL must be an HTTPS origin
-with no path, query, fragment or userinfo. The token file is `relay.token`
-beside `tokens.json` (mode 0600) and the GUI only ever receives
-`relay_token_set`.
+**Region** — closed by default; its summary reads **Relay
+configured/not configured · Locked On/Off**. It holds **Allow locked
+locations** (on/off; reveals server-list records marked locked; applies
+immediately, with a **Now** chip), a **Blocked region** action that opens the
+reusable guide, and the relay controls. A relay URL must be an HTTPS origin
+with no path, query, fragment or userinfo; it is used only after HTTP 451 and
+does not proxy the browser sign-in page. **Relay token** is an optional
+write-only shared secret: **Set** opens a masked field, **Clear** deletes the
+stored `relay.token`, and the value is never displayed. **Test relay** is a
+one-shot probe showing `Relay OK — N ms`, `Relay rejected the token`,
+`relay_url is not set` or `Relay unreachable: <detail>`; it never writes a
+setting. The token file is `relay.token` beside `tokens.json` (mode 0600) and
+the GUI only ever receives `relay_token_set`.
 
-**Blocked region** opens the guide described in [usage.md](usage.md#blocked-regions-and-the-first-run):
-the six host results, Option 1 (try Prepare now) first, Option 2 (another VPN)
-second, Option 3 (the relay) third, a **Prepare** action, and a live pass
-countdown with **Connect**. The guide is
-also reached from the dashboard notice after a region error and from the
-setup consent preflight. It is a route (`#/blocked-region`) outside the
-numbered wizard, so the wizard still has five steps.
+**Blocked region** opens the guide described in
+[usage.md](usage.md#blocked-regions-and-the-first-run). The raised hero comes
+first, labelled **Option 1 · Recommended**, and changes with the state:
+**Your pass is ready** (countdown, **Connect**, **Prepare again**,
+**Dashboard**), **Prepare a pass**, **Pass expired** or **Sign in first**. Its
+collapsed **How Prepare works** disclosure keeps the old guidance. The network
+card follows with a **blocked/All reachable** chip, the two-column host grid
+(one column when narrow), the browser caveat and **Recheck**; the **Browser**
+chip marks the browser-blocked host. The **Fallback routes** group starts with
+Option 2 (another VPN, open) and Option 3 (the relay, collapsed with an
+**Optional** chip and the inline URL, token and **Test relay** controls). The
+account-bound pass note is the footer. The guide is also reached from the
+dashboard notice after a region error and from the setup consent preflight. It
+is a route (`#/blocked-region`) outside the numbered wizard, so the wizard
+still has five steps.
 
 A status line under the rows reports the last change, including `Applying...`
 while a change is in flight. Only one change runs at a time.
 
 ## Logs
 
-**Reached:** the `Logs` rail item. The level filter narrows by `debug`,
-`info`, `warn` or `error`; **Follow** keeps the newest line in view;
-**Refresh** reloads. A search row has a **Search** box plus **Clear**
-(clears the console), **Export** and **Open log folder**. The console shows
-the daemon's recent log lines; Export writes a snapshot to
-`%LOCALAPPDATA%\kumiho\logs\kumiho-logs-<YYYYMMDD-HHMMSS>.log`. The in-app
-console keeps the last 2000 lines.
+**Reached:** the `Logs` rail item. A raised **Live log** strip leads: it shows
+**Following** or **Follow off**, the retained buffer's error count, warning
+count and total entry count before any level or search filter, plus **Problems
+only** (the `warn`+ shortcut) and **Export**. The compact toolbar below holds
+the four minimum-level filters — **All**, **Info+**, **Warn+** and **Errors** —
+**Follow**, **Refresh**, **Clear** and **Open log folder**, with the
+always-visible labelled **Search** field. There is no duplicate level-cycle
+button. Clear empties the console; Export writes a snapshot to
+`%LOCALAPPDATA%\kumiho\logs\kumiho-logs-<YYYYMMDD-HHMMSS>.log`; the in-app
+console keeps the last 2000 lines. When the daemon folds suppressed lines the
+strip counts what remains, never the raw traffic.
 
 ## Diagnostics
 
@@ -368,13 +410,13 @@ opens a confirmation dialog and then runs the full `kumiho cleanup`; the
 daemon also runs a stale-only cleanup of its own networking state when the
 service starts.
 
-- The **results list** renders `kumiho doctor`'s checks as chips: `OK`,
-  `Warning`, `Failed` or `Skipped`. On the first visit each launch the checks
-  run automatically; afterwards use **Re-run checks**.
-- The **Kumiho service** card shows the Windows service's state with **Start**
-  and **Stop** buttons. These need administrator rights, so Windows shows a
-  UAC prompt.
-- **Copy details** copies the shown report to the clipboard.
+A raised **Last run** strip leads the results: completion time, the number of
+checks and four counts — **Failed**, **Warnings**, **Passed** and **Skipped**.
+The results are grouped **Failed → Warning → Skipped → Passed**, with the
+failure/warning rows carrying their fix text; passed rows are compact. On the
+first visit each launch the checks run automatically; afterwards use
+**Re-run checks**. The **Kumiho service** card keeps its state, **Start** and
+**Stop** controls (UAC applies). **Copy details** copies the shown report.
 
 ## Tray and lifecycle
 

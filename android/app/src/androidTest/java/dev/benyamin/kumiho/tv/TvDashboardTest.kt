@@ -119,6 +119,8 @@ class TvDashboardTest {
         rule.onNodeWithTag(DashboardTags.POWER).assertIsDisplayed()
         rule.onNodeWithTag(DashboardTags.STATE_WORD).assertIsDisplayed()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
     }
@@ -189,6 +191,8 @@ class TvDashboardTest {
         rule.onNodeWithTag(DashboardTags.POWER).assertIsDisplayed()
         rule.onNodeWithTag(DashboardTags.STATE_WORD).assertIsDisplayed()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
     }

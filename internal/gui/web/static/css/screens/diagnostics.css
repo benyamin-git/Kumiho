@@ -10,16 +10,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  /* Fill the content column so the results list owns its scrolling (house
-     rule: long lists scroll inside their own region). */
+  /* The page is the only scroll area; the result cards never scroll inside
+     themselves. */
   block-size: 100%;
   min-block-size: 0;
-  /* Match the dashboard's data column (prose measure under ~80ch). */
-  max-inline-size: 720px;
+  overflow-y: auto;
+  max-inline-size: var(--content-wide);
 }
 
 /* The hidden attribute must beat every author display rule inside the screen
  * (.button is inline-flex, .diag__empty is flex). */
+.diag > * {
+  /* The root is the only scroll container; children keep their natural
+     height instead of shrinking to fit it. */
+  flex: none;
+}
+
 .diag [hidden] {
   display: none;
 }
@@ -44,6 +50,66 @@
 
 .diag__cleanup {
   min-inline-size: 120px;
+}
+
+/* --------------------------------------------------------------- summary */
+
+.diag__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.diag__summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.diag__summary-time {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diag__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.diag__stat {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-input);
+  background: var(--surface-container-2);
+}
+
+.diag__stat-value {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.diag__stat-label {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.diag__stat[data-status="ok"] .diag__stat-value {
+  color: var(--profit);
+}
+
+.diag__stat[data-status="warn"] .diag__stat-value {
+  color: var(--warning);
+}
+
+.diag__stat[data-status="fail"] .diag__stat-value {
+  color: var(--loss);
 }
 
 /* ---------------------------------------------------------- service card */
@@ -88,22 +154,72 @@
   min-inline-size: 96px;
 }
 
-/* ------------------------------------------------------------ results list */
+/* ------------------------------------------------------------- results */
 
-.diag__list {
-  /* offsetTop reads anchor to the list's own box (item-wise keyboard
-     scrolling). */
-  position: relative;
-  flex: 1;
-  min-block-size: 160px;
+.diag__results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.diag__group-card {
+  padding: var(--space-3) var(--space-4);
+}
+
+.diag__group-card--attention {
+  grid-column: 1 / -1;
+}
+
+.diag__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1) var(--space-1);
+  border-block-end: 1px solid var(--hairline);
+}
+
+.diag__group-head:first-child {
+  padding-block-start: var(--space-1);
+  border-block-end: 0;
+}
+
+.diag__group-title {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html[lang="fa"] .diag__group-title {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.diag__group-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.diag__rows {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  overflow-y: auto;
+  padding: 0;
   list-style: none;
 }
 
 .diag__check {
   padding-block: var(--space-2);
+  border-block-end: 1px solid color-mix(in srgb, var(--hairline) 60%, transparent);
+}
+
+.diag__check--compact {
+  padding-block: var(--space-1);
+}
+
+.diag__check:last-child {
+  border-block-end: 0;
 }
 
 .diag__check-head {
@@ -205,4 +321,24 @@ html[lang="fa"] .diag__check-fix {
 
 .diag__details[hidden] {
   display: none;
+}
+
+@media (max-width: 1023px) {
+  .diag__actions {
+    flex-wrap: wrap;
+  }
+
+  .diag__results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diag__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diag__summary-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
 }

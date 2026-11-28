@@ -124,9 +124,14 @@ default `system`) and the same DataStore mirror.
   there is no APK asset, or on a debug build, the Settings check opens the
   release page in an in-app WebView so a TV without a browser still shows the
   release notes and download link.
-- Logs can be viewed, copied line by line and shared with Android's share
-  sheet. Diagnostics can be copied and re-run.
-- The Locations tab has a pinned **Fastest** row above one flat server list.
+- Home uses the same raised power deck and low **Download**, **Upload**,
+  **Session** and **Exit IP** tiles as the phone, laid out for ten-foot
+  reading. A missing live value removes its tile.
+- Logs adds the raised **Live log** strip with follow state, retained-buffer
+  counts, **Problems only** and **Share** above the filters and search. Each
+  line still copies, and Diagnostics keeps its **Re-run** and **Copy details**
+  actions in the raised health strip.
+- The Locations tab has a **Fastest** summary card above one flat server list.
   Each server is a rounded house card
   (surface fill, 1 dp outline, 12 dp radius) with real 48×36 flags, a two-line
   `Country · City` / `host:port · protocols` body, a magnifying-glass action
@@ -141,14 +146,15 @@ default `system`) and the same DataStore mirror.
   full list when the engine emits `ping_done`; there is no timer.
 - Settings starts with the **Account** group (see the phone guide), then the
   **Kumiho app** group with its **Language** row and the themed catalog. Every
-  group header carries a primary-tinted icon beside its title. It includes
-  **Region**: a **Blocked region** guide action, then
-  `allow_locked`, the HTTPS `relay_url`, an
-  optional write-only `relay_token` with Set/Clear, and a **Test relay** action
-  with its inline result. Region help text states that the relay is used only
-  after HTTP 451 and does not proxy the browser sign-in page. The guide is
-  fully D-pad reachable: try Prepare first, another VPN second, relay
-  URL/optional token/Test third, and the prepared-pass countdown with Connect.
+  group stays expanded for D-pad use; each header carries a primary-tinted
+  icon, its title and the same one-line summary as the phone. It includes
+  **Region**: a **Blocked region** guide action, then `allow_locked`, the
+  HTTPS `relay_url`, an optional write-only `relay_token` with Set/Clear, and a
+  **Test relay** action with its inline result. Region help text states that
+  the relay is used only after HTTP 451 and does not proxy the browser sign-in
+  page. The guide is fully D-pad reachable: the network check, the handed-off
+  pass and Connect/Prepare/Dashboard in the hero, another VPN, then the
+  collapsed relay form; the pass note is in the footer.
 - Proxy-only mode remains available but needs a local client; a TV usually
   has none, so the normal use is a full tunnel.
 - IPv6 is blackholed, non-DNS UDP is blocked, and DNS runs as DoH inside the
@@ -203,7 +209,7 @@ TV's own launcher or Wi-Fi behaviour.
 - [ ] Dashboard: connect, disconnect, reconnect and the options page.
 - [ ] Locations: the magnifying-glass action expands and focuses search, then
       search and no-match copy, real 48×36 flags, rounded focusable server
-      cards with one outline per card, the pinned Fastest row, select a server,
+      cards with one outline per card, the Fastest summary card, select a server,
       then Ping all and inspect the speed order (Recommended first, failures
       last); toggle the locked footer and confirm there are no carets or
       expand/collapse controls.

@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.logs
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,6 +32,18 @@ class LogsScreenTest {
     private val calls = mutableListOf<String>()
 
     private fun show(state: LogsUiState, launchError: String? = null) {
+        val shown = if (state.health.entries == 0 && state.entries.isNotEmpty()) {
+            state.copy(
+                health = LogsHealth(
+                    errors = state.entries.count { it.level == LogLevel.ERROR },
+                    warnings = state.entries.count { it.level == LogLevel.WARN },
+                    entries = state.entries.size,
+                    latest = state.entries.maxOfOrNull { it.time },
+                ),
+            )
+        } else {
+            state
+        }
         rule.setContent {
             KumihoTheme(
                 colors = PaletteMapping.fromJson(
@@ -43,7 +56,7 @@ class LogsScreenTest {
                 ),
             ) {
                 LogsScreen(
-                    state = state,
+                    state = shown,
                     launchError = launchError,
                     actions = LogsActions(
                         onLevelSelected = { calls += "level-${it.name}" },
@@ -74,6 +87,24 @@ class LogsScreenTest {
         rule.onNodeWithTag(LogsTags.copy(1)).performClick()
         rule.waitForIdle()
         assertTrue(calls.contains("copy-token rejected"))
+    }
+
+    @Test
+    fun theHealthStripShowsTheRetainedCountsAndTheTriageShortcuts() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.HEALTH).assertIsDisplayed()
+        rule.onNodeWithTag(LogsTags.HEALTH_ERRORS).assertTextEquals("1")
+        rule.onNodeWithTag(LogsTags.HEALTH_WARNINGS).assertTextEquals("0")
+        rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2")
+        rule.onNodeWithTag(LogsTags.FOLLOW_STATE).assertTextEquals("Following")
+
+        rule.onNodeWithTag(LogsTags.PROBLEMS_ONLY).performClick()
+        rule.onNodeWithTag(LogsTags.SHARE).performClick()
+        rule.waitForIdle()
+
+        assertTrue(calls.contains("level-WARN"))
+        assertTrue(calls.contains("share"))
     }
 
     @Test

@@ -42,19 +42,22 @@ class LogsViewModelTest {
             viewModel.onVisible()
             runCurrent()
 
-            assertEquals(listOf<String?>(null), gateway.subscribeLevels)
-            assertEquals(listOf<Int?>(null), gateway.snapshotLevels)
+            assertEquals(listOf("debug"), gateway.subscribeLevels)
+            assertEquals(listOf<String?>(null), gateway.snapshotLevels)
             assertEquals(listOf(entry(1), entry(2), entry(3)), viewModel.state.value.entries)
+            assertEquals(0, viewModel.state.value.health.errors)
+            assertEquals(0, viewModel.state.value.health.warnings)
+            assertEquals(3, viewModel.state.value.health.entries)
+            assertEquals(entry(3).time, viewModel.state.value.health.latest)
             assertFalse(viewModel.state.value.loading)
             assertTrue(viewModel.state.value.follow)
         }
 
     @Test
-    fun `a level change subscribes and re-reads the snapshot at that level`() =
+    fun `a level change filters locally without reloading the buffer`() =
         runTest(mainRule.testDispatcher) {
-            gateway.snapshotResult = { level ->
+            gateway.snapshotResult = {
                 listOf(entry(1, LogLevel.INFO), entry(2, LogLevel.ERROR))
-                    .filter { level == null || it.level.wire == level }
             }
             val viewModel = viewModel()
             viewModel.onVisible()
@@ -63,9 +66,36 @@ class LogsViewModelTest {
             viewModel.setLevel(LogFilterLevel.ERROR)
             runCurrent()
 
-            assertEquals(listOf(null, "error"), gateway.subscribeLevels)
-            assertEquals(listOf(null, "error"), gateway.snapshotLevels)
+            assertEquals(listOf("debug"), gateway.subscribeLevels)
+            assertEquals(listOf<String?>(null), gateway.snapshotLevels)
             assertEquals(listOf(entry(2, LogLevel.ERROR)), viewModel.state.value.entries)
+        }
+
+    @Test
+    fun `health counts the retained buffer before the level filter`() =
+        runTest(mainRule.testDispatcher) {
+            gateway.snapshotResult = {
+                listOf(
+                    entry(1, LogLevel.INFO),
+                    entry(2, LogLevel.WARN),
+                    entry(3, LogLevel.ERROR),
+                )
+            }
+            val viewModel = viewModel()
+            viewModel.onVisible()
+            runCurrent()
+
+            assertEquals(1, viewModel.state.value.health.errors)
+            assertEquals(1, viewModel.state.value.health.warnings)
+            assertEquals(3, viewModel.state.value.health.entries)
+            assertEquals(entry(3).time, viewModel.state.value.health.latest)
+
+            viewModel.setLevel(LogFilterLevel.ERROR)
+            runCurrent()
+
+            assertEquals(1, viewModel.state.value.entries.size)
+            assertEquals(3, viewModel.state.value.health.entries)
+            assertEquals(1, viewModel.state.value.health.warnings)
         }
 
     @Test
@@ -125,6 +155,8 @@ class LogsViewModelTest {
 
             assertEquals(1, gateway.clearCalls)
             assertTrue(viewModel.state.value.entries.isEmpty())
+            assertEquals(0, viewModel.state.value.health.entries)
+            assertNull(viewModel.state.value.health.latest)
             assertEquals(LogsMessage.CLEARED, viewModel.state.value.message)
             assertFalse(viewModel.state.value.clearing)
 
@@ -179,7 +211,7 @@ class LogsViewModelTest {
             viewModel.onVisible()
             runCurrent()
 
-            assertEquals(listOf(null, null), gateway.subscribeLevels)
+            assertEquals(listOf("debug", "debug"), gateway.subscribeLevels)
             assertEquals(1, gateway.unsubscribeCalls)
         }
 

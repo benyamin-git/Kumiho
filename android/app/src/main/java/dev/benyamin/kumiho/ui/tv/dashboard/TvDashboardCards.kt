@@ -1,6 +1,7 @@
 package dev.benyamin.kumiho.ui.tv.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +57,20 @@ fun TvDashboardCards(
                 optionsFocus = optionsFocus,
                 locationFocus = locationFocus,
                 rtl = rtl,
+            )
+        }
+        if (state.showTrafficCards) {
+            TrafficCard(
+                title = stringResource(R.string.dashboard_download_title),
+                rate = state.status?.rates?.down ?: 0.0,
+                total = state.status?.totals?.down,
+                tag = DashboardTags.CARD_DOWNLOAD,
+            )
+            TrafficCard(
+                title = stringResource(R.string.dashboard_upload_title),
+                rate = state.status?.rates?.up ?: 0.0,
+                total = state.status?.totals?.up,
+                tag = DashboardTags.CARD_UPLOAD,
             )
         }
         if (state.showExitCard) {
@@ -133,6 +148,36 @@ private fun LocationCard(
 }
 
 @Composable
+private fun TrafficCard(
+    title: String,
+    rate: Double,
+    total: Long?,
+    tag: String,
+) {
+    Panel(modifier = Modifier.testTag(tag)) {
+        CardTitle(title)
+        Text(
+            text = stringResource(
+                R.string.dashboard_rate_value,
+                DashboardFormat.humanBytes(rate.toLong(), LocalAppLanguage.current),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (total != null) {
+            Text(
+                text = stringResource(
+                    R.string.dashboard_tile_total,
+                    DashboardFormat.humanBytes(total, LocalAppLanguage.current),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun ExitCard(state: DashboardState) {
     Panel(modifier = Modifier.testTag(DashboardTags.CARD_EXIT)) {
         CardTitle(stringResource(R.string.dashboard_exit_title))
@@ -198,7 +243,8 @@ private fun Panel(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(colors.surface)
+            .background(colors.surfaceVariant)
+            .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
             .padding(TvDimens.CardPadding),
         verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
         content = content,

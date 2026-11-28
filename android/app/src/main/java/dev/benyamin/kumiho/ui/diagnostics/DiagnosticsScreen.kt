@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -53,7 +52,6 @@ import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
-import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -67,6 +65,13 @@ object DiagnosticsTags {
     const val LOADING = "diagnostics_loading"
     const val ERROR = "diagnostics_error"
     const val HEADER = "diagnostics_header"
+    const val SUMMARY_FAILED = "diagnostics_summary_failed"
+    const val SUMMARY_WARNED = "diagnostics_summary_warned"
+    const val SUMMARY_PASSED = "diagnostics_summary_passed"
+    const val SUMMARY_SKIPPED = "diagnostics_summary_skipped"
+    const val GROUP_ATTENTION = "diagnostics_group_attention"
+    const val GROUP_SKIPPED = "diagnostics_group_skipped"
+    const val GROUP_PASSED = "diagnostics_group_passed"
     const val SERVICE_CARD = "diagnostics_service_card"
     const val SPLIT_CARD = "diagnostics_split_card"
     const val CHECKS = "diagnostics_checks"
@@ -254,7 +259,13 @@ private fun DiagnosticsList(
         contentPadding = PaddingValues(bottom = Dimens.Space6),
     ) {
         item(key = "header") {
-            ReportHeader(report = report, checks = checks)
+            ReportSummary(
+                report = report,
+                checks = checks,
+                facts = facts,
+                state = state,
+                actions = actions,
+            )
         }
         item(key = "service") {
             ServiceCard(
@@ -264,41 +275,23 @@ private fun DiagnosticsList(
                 modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
             )
         }
+        item(key = "checks") {
+            ChecksSection(checks = checks)
+        }
         item(key = "split") {
             SplitCard(
                 mode = splitMode,
                 count = splitAppCount,
                 modifier = Modifier
                     .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.Space3),
+                    .padding(top = Dimens.Space4),
             )
         }
         item(key = "shortcuts") {
             SystemShortcuts(actions = actions)
         }
-        item(key = "checks_header") {
-            KumihoSectionHeader(
-                title = stringResource(R.string.diagnostics_group_checks),
-                modifier = Modifier
-                    .semantics { heading() }
-                    .testTag(DiagnosticsTags.CHECKS),
-            )
-        }
-        items(checks, key = { it.name }) { check ->
-            CheckRow(
-                check = check,
-                modifier = Modifier
-                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space1)
-                    .testTag(DiagnosticsTags.check(check.name)),
-            )
-        }
         item(key = "actions") {
-            DiagnosticsButtons(
-                state = state,
-                report = report,
-                facts = facts,
-                actions = actions,
-            )
+            ResetAction(state = state, actions = actions)
         }
     }
 }

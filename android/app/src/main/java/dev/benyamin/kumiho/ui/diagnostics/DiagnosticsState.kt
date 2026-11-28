@@ -30,6 +30,13 @@ data class DiagnosticsUiState(
     val checks: List<DoctorCheck> get() = DiagnosticsReducer.visibleChecks(report)
 }
 
+/** The three report groups, each keeping the report's own order. */
+data class DiagnosticsGroups(
+    val attention: List<DoctorCheck> = emptyList(),
+    val skipped: List<DoctorCheck> = emptyList(),
+    val passed: List<DoctorCheck> = emptyList(),
+)
+
 /**
  * Pure presentation and filtering helpers for the doctor report.
  *
@@ -74,6 +81,15 @@ object DiagnosticsReducer {
     /** The visible thresholds shown in the report header. */
     fun statusCounts(checks: List<DoctorCheck>): Map<DoctorStatus, Int> =
         checks.groupingBy { it.status }.eachCount()
+
+    /** Fail then Warn, then Skip, then everything that passed. */
+    fun groups(checks: List<DoctorCheck>): DiagnosticsGroups = DiagnosticsGroups(
+        attention = checks.filter { it.status == DoctorStatus.FAIL } +
+            checks.filter { it.status == DoctorStatus.WARN } +
+            checks.filter { it.status == DoctorStatus.UNKNOWN },
+        skipped = checks.filter { it.status == DoctorStatus.SKIP },
+        passed = checks.filter { it.status == DoctorStatus.OK },
+    )
 
     /** A check by its wire name, or null when the report lacks it. */
     fun check(report: DoctorReport?, name: String): DoctorCheck? =

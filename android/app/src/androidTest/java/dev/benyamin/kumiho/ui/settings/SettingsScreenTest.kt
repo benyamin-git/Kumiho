@@ -85,6 +85,37 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun theDefaultGroupsOpenOnlyAppAndAndroidVpn() {
+        show(
+            SettingsState(
+                loading = false,
+                loaded = true,
+                snapshot = SETTINGS,
+                appVersion = "0.5.0-debug",
+                engineVersion = "0.5.0",
+            ),
+        )
+
+        rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_APP).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_REGION).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APP)).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION)).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION)).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN)).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED)).assertExists()
+        rule.onNodeWithTag(SettingsTags.row("mtu")).assertDoesNotExist()
+        rule.onNodeWithTag(SettingsTags.row("relay_url")).assertDoesNotExist()
+
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.CONNECTION))
+        rule.onNodeWithTag(SettingsTags.groupToggle(SettingsGroup.CONNECTION)).performClick()
+        assertTrue(calls.contains("toggle-group-CONNECTION"))
+    }
+
+    @Test
     fun advancedStartsCollapsedAndTheHeaderIsTheOnlyToggle() {
         show()
 
@@ -631,7 +662,12 @@ class SettingsScreenTest {
         loaded = loaded,
         snapshot = snapshot,
         loadError = loadError,
-        advancedExpanded = advancedExpanded,
+        expandedGroups = setOf(
+            SettingsGroup.APP,
+            SettingsGroup.CONNECTION,
+            SettingsGroup.REGION,
+            SettingsGroup.ANDROID_VPN,
+        ) + if (advancedExpanded) setOf(SettingsGroup.ADVANCED) else emptySet(),
         applyingKey = applyingKey,
         rowError = rowError,
         notice = notice,
@@ -671,6 +707,7 @@ class SettingsScreenTest {
 
     private fun actions() = SettingsActions(
         onToggleAdvanced = { calls += "toggle-advanced" },
+        onToggleGroup = { calls += "toggle-group-${it.name}" },
         onToggle = { key, checked -> calls += "toggle-$key-$checked" },
         onApply = { key, raw -> calls += "apply-$key-$raw" },
         onReset = { calls += "reset-$it" },

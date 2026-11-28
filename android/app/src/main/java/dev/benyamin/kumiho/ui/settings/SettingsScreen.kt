@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -228,6 +229,7 @@ fun SettingsRoute(
     )
     val actions = SettingsActions(
         onToggleAdvanced = settingsViewModel::toggleAdvanced,
+        onToggleGroup = settingsViewModel::toggleGroup,
         onToggle = settingsViewModel::toggle,
         onApply = settingsViewModel::apply,
         onReset = settingsViewModel::reset,
@@ -414,9 +416,22 @@ private fun SettingsList(
             }
         }
         item(key = "app_card") {
+            val expanded = state.isGroupExpanded(SettingsGroup.APP)
             SettingsCard(
-                header = { GroupHeader(R.string.settings_group_app, SettingsTags.GROUP_APP) },
+                header = {
+                    GroupHeader(
+                        titleRes = R.string.settings_group_app,
+                        tag = SettingsTags.GROUP_APP,
+                        expanded = expanded,
+                        summary = groupSummary(SettingsGroup.APP, state, appState),
+                        toggleTag = SettingsTags.groupToggle(SettingsGroup.APP),
+                        summaryTag = SettingsTags.groupSummary(SettingsGroup.APP),
+                        onToggle = { actions.onToggleGroup(SettingsGroup.APP) },
+                    )
+                },
+                divider = expanded,
             ) {
+                if (expanded) {
                 LanguageSetting(
                     preference = appState.languagePreference,
                     effective = appState.effectiveLanguage,
@@ -459,88 +474,122 @@ private fun SettingsList(
                     appState = appState,
                     onToggle = actions.onToggleBypass,
                 )
+                }
             }
         }
 
         if (state.hasSnapshot) {
             item(key = "connection_card") {
+                val expanded = state.isGroupExpanded(SettingsGroup.CONNECTION)
                 SettingsCard(
                     header = {
                         GroupHeader(
-                            R.string.settings_group_connection,
-                            SettingsTags.GROUP_CONNECTION,
+                            titleRes = R.string.settings_group_connection,
+                            tag = SettingsTags.GROUP_CONNECTION,
+                            expanded = expanded,
+                            summary = groupSummary(SettingsGroup.CONNECTION, state, appState),
+                            toggleTag = SettingsTags.groupToggle(SettingsGroup.CONNECTION),
+                            summaryTag = SettingsTags.groupSummary(SettingsGroup.CONNECTION),
+                            onToggle = { actions.onToggleGroup(SettingsGroup.CONNECTION) },
                         )
                     },
+                    divider = expanded,
                 ) {
-                    SettingsCatalog.specsIn(SettingsGroup.CONNECTION).forEach { spec ->
-                        EngineRow(spec = spec, state = state, actions = actions, onEdit = onEdit)
+                    if (expanded) {
+                        SettingsCatalog.specsIn(SettingsGroup.CONNECTION).forEach { spec ->
+                            EngineRow(spec = spec, state = state, actions = actions, onEdit = onEdit)
+                        }
                     }
                 }
             }
 
             item(key = "region_card") {
+                val expanded = state.isGroupExpanded(SettingsGroup.REGION)
                 SettingsCard(
                     header = {
                         GroupHeader(
-                            R.string.settings_group_region,
-                            SettingsTags.GROUP_REGION,
+                            titleRes = R.string.settings_group_region,
+                            tag = SettingsTags.GROUP_REGION,
+                            expanded = expanded,
+                            summary = groupSummary(SettingsGroup.REGION, state, appState),
+                            toggleTag = SettingsTags.groupToggle(SettingsGroup.REGION),
+                            summaryTag = SettingsTags.groupSummary(SettingsGroup.REGION),
+                            onToggle = { actions.onToggleGroup(SettingsGroup.REGION) },
                         )
                     },
+                    divider = expanded,
                 ) {
-                    GuideActionRow(onOpen = actions.onOpenGuide)
-                    SettingsCatalog.specsIn(SettingsGroup.REGION).forEach { spec ->
-                        RegionRow(
-                            spec = spec,
-                            state = state,
-                            actions = actions,
-                            onEdit = onEdit,
-                            onReset = {
-                                actions.onClearError(spec.key)
-                                actions.onReset(spec.key)
-                            },
-                            onTestRelay = actions.onTestRelay,
-                        )
+                    if (expanded) {
+                        GuideActionRow(onOpen = actions.onOpenGuide)
+                        SettingsCatalog.specsIn(SettingsGroup.REGION).forEach { spec ->
+                            RegionRow(
+                                spec = spec,
+                                state = state,
+                                actions = actions,
+                                onEdit = onEdit,
+                                onReset = {
+                                    actions.onClearError(spec.key)
+                                    actions.onReset(spec.key)
+                                },
+                                onTestRelay = actions.onTestRelay,
+                            )
+                        }
                     }
                 }
             }
         }
 
         item(key = "android_card") {
+            val expanded = state.isGroupExpanded(SettingsGroup.ANDROID_VPN)
             SettingsCard(
                 header = {
                     GroupHeader(
-                        R.string.settings_group_android_vpn,
-                        SettingsTags.GROUP_ANDROID_VPN,
+                        titleRes = R.string.settings_group_android_vpn,
+                        tag = SettingsTags.GROUP_ANDROID_VPN,
+                        expanded = expanded,
+                        summary = groupSummary(SettingsGroup.ANDROID_VPN, state, appState),
+                        toggleTag = SettingsTags.groupToggle(SettingsGroup.ANDROID_VPN),
+                        summaryTag = SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN),
+                        onToggle = { actions.onToggleGroup(SettingsGroup.ANDROID_VPN) },
                     )
                 },
+                divider = expanded,
             ) {
-                Text(
-                    text = stringResource(R.string.settings_android_vpn_explanation),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space1)
-                        .testTag(SettingsTags.VPN_EXPLANATION),
-                )
-                SettingsCatalog.specsIn(SettingsGroup.ANDROID_VPN).forEach { spec ->
-                    AndroidVpnRow(spec = spec, appState = appState, actions = actions)
+                if (expanded) {
+                    Text(
+                        text = stringResource(R.string.settings_android_vpn_explanation),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space1)
+                            .testTag(SettingsTags.VPN_EXPLANATION),
+                    )
+                    SettingsCatalog.specsIn(SettingsGroup.ANDROID_VPN).forEach { spec ->
+                        AndroidVpnRow(spec = spec, appState = appState, actions = actions)
+                    }
                 }
             }
         }
 
         if (state.hasSnapshot) {
             item(key = "advanced_card") {
+                val expanded = state.isGroupExpanded(SettingsGroup.ADVANCED)
                 SettingsCard(
                     header = {
-                        AdvancedHeader(
-                            expanded = state.advancedExpanded,
-                            onToggle = actions.onToggleAdvanced,
+                        GroupHeader(
+                            titleRes = R.string.settings_group_advanced,
+                            tag = SettingsTags.GROUP_ADVANCED,
+                            expanded = expanded,
+                            summary = groupSummary(SettingsGroup.ADVANCED, state, appState),
+                            toggleTag = SettingsTags.ADVANCED_TOGGLE,
+                            summaryTag = SettingsTags.groupSummary(SettingsGroup.ADVANCED),
+                            onToggle = { actions.onToggleAdvanced() },
                         )
                     },
-                    divider = state.advancedExpanded,
+                    divider = expanded,
                 ) {
-                    if (state.advancedExpanded) {
+                    if (expanded) {
                         SettingsCatalog.specsIn(SettingsGroup.ADVANCED).forEach { spec ->
                             EngineRow(spec = spec, state = state, actions = actions, onEdit = onEdit)
                         }
@@ -761,11 +810,28 @@ private fun BypassNotice(
 }
 
 @Composable
-private fun GroupHeader(titleRes: Int, tag: String) {
+private fun GroupHeader(
+    titleRes: Int,
+    tag: String,
+    expanded: Boolean? = null,
+    summary: String? = null,
+    toggleTag: String? = null,
+    summaryTag: String? = null,
+    onToggle: (() -> Unit)? = null,
+) {
+    val clickableModifier = if (onToggle != null) {
+        Modifier
+            .defaultMinSize(minHeight = Dimens.TouchTarget)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .then(if (toggleTag != null) Modifier.testTag(toggleTag) else Modifier)
+    } else {
+        Modifier
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space3),
+            .then(clickableModifier)
+            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
@@ -775,66 +841,93 @@ private fun GroupHeader(titleRes: Int, tag: String) {
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp),
         )
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() }
-                .testTag(tag),
-        )
-    }
-}
-
-/** The one collapsible group: the header row inside the card is the 48dp target. */
-@Composable
-private fun AdvancedHeader(expanded: Boolean, onToggle: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.TouchTarget)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .testTag(SettingsTags.ADVANCED_TOGGLE)
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-    ) {
-        Icon(
-            painter = settingsGroupIcon(SettingsTags.GROUP_ADVANCED),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.settings_group_advanced),
+                text = stringResource(titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .semantics { heading() }
-                    .testTag(SettingsTags.GROUP_ADVANCED),
+                    .testTag(tag),
             )
-            Text(
-                text = stringResource(R.string.settings_advanced_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (!summary.isNullOrBlank()) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (summaryTag != null) Modifier.testTag(summaryTag) else Modifier,
+                )
+            }
+        }
+        if (onToggle != null) {
+            Icon(
+                imageVector = if (expanded == true) {
+                    Icons.Filled.KeyboardArrowDown
+                } else {
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight
+                },
+                contentDescription = stringResource(
+                    if (expanded == true) R.string.settings_collapse else R.string.settings_expand,
+                ),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
             )
         }
-        Icon(
-            imageVector = if (expanded) {
-                Icons.Filled.KeyboardArrowDown
-            } else {
-                Icons.AutoMirrored.Filled.KeyboardArrowRight
-            },
-            contentDescription = stringResource(
-                if (expanded) R.string.settings_collapse else R.string.settings_expand,
-            ),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
-        )
     }
 }
+
+/** One group's one-line live summary; null hides the line. */
+@Composable
+private fun groupSummary(
+    group: SettingsGroup,
+    state: SettingsState,
+    appState: SettingsAppState,
+): String? = when (group) {
+    SettingsGroup.APP -> {
+        val update = state.update
+        val version = state.appVersion.ifBlank { state.engineVersion }
+        when {
+            update is UpdateState.Available ->
+                stringResource(R.string.settings_group_summary_update, update.version)
+            version.isNotBlank() -> stringResource(R.string.settings_group_summary_app, version)
+            else -> null
+        }
+    }
+    SettingsGroup.CONNECTION -> state.snapshot?.let {
+        stringResource(
+            R.string.settings_group_summary_connection,
+            onOffWord(it.killSwitchEffective),
+            onOffWord(it.autoconnectEffective),
+        )
+    }
+    SettingsGroup.REGION -> state.snapshot?.let {
+        val relay = !it.relayUrl.isNullOrBlank() || it.relayTokenSet
+        stringResource(
+            R.string.settings_group_summary_region,
+            stringResource(
+                if (relay) {
+                    R.string.settings_summary_configured
+                } else {
+                    R.string.settings_summary_not_configured
+                },
+            ),
+            onOffWord(it.allowLocked),
+        )
+    }
+    SettingsGroup.ANDROID_VPN -> stringResource(
+        R.string.settings_group_summary_android,
+        onOffWord(appState.alwaysOn),
+        onOffWord(appState.lockdown),
+    )
+    SettingsGroup.ADVANCED -> stringResource(R.string.settings_advanced_hint)
+}
+
+@Composable
+private fun onOffWord(value: Boolean): String = stringResource(
+    if (value) R.string.settings_on else R.string.settings_off,
+)
 
 @Composable
 private fun EngineRow(

@@ -121,31 +121,6 @@ const STATES = [
   },
   { name: "signout-confirm", screen: "settings", hint: "signout-confirm" },
   {
-    // The Settings Account section's Add account dialog, browser and password
-    // choices, and the browser waiting card. The mock flow stays pending until
-    // login_complete (or cancel), so the waiting card is captureable.
-    name: "account-add",
-    screen: "settings",
-    click: [".acct__add"],
-    waitAfter: ".acct__add-dialog[open]",
-  },
-  {
-    // A theme change forces a full reload, which closes the previous
-    // dialog; this state also proves the password form in the Light theme.
-    name: "account-add-password",
-    screen: "settings",
-    theme: "light",
-    click: [".acct__add", ".acct__add-password"],
-    waitAfter: "#acct-add-email",
-  },
-  {
-    name: "account-add-browser",
-    screen: "settings",
-    theme: "oled",
-    click: [".acct__add", ".acct__add-browser"],
-    waitAfter: ".acct__waiting:not([hidden])",
-  },
-  {
     // The cleanup confirmation (T3.3, hint-driven, scripts/visual/README.md).
     name: "cleanup-confirm",
     screen: "diagnostics",
@@ -201,12 +176,12 @@ const STATES = [
     emitLog: "dev: capture live entry",
   },
   {
-    // The level filter clicked round to debug (info → warn → error →
-    // debug): all seven mock entries visible. Runs before the states that
-    // fill the search box (the screen keeps its filters for the session).
+    // The All filter shows the debug entries too; all seven mock entries are
+    // visible. Runs before the states that fill the search box (the screen
+    // keeps its filters for the session).
     name: "level-debug",
     screen: "logs",
-    click: ["#logs-level", "#logs-level", "#logs-level"],
+    click: ['.logs__chip[data-level="debug"]'],
   },
   {
     // A live search: only the entries whose tag or message match remain.
@@ -215,12 +190,12 @@ const STATES = [
     fill: { selector: "#logs-search", value: "tunnel" },
   },
   {
-    // The debug stop again in OLED (the accent-change reload resets the
-    // session's filters): the fix-round contrast check for the debug tint.
+    // The debug stop again in OLED (the theme reload resets the session's
+    // filters): the fix-round contrast check for the debug tint.
     name: "level-debug",
     screen: "logs",
     theme: "oled",
-    click: ["#logs-level", "#logs-level", "#logs-level"],
+    click: ['.logs__chip[data-level="debug"]'],
   },
   {
     // A completed export through the real button: the Exported to <path>
@@ -403,13 +378,18 @@ const STATES = [
     prefs: { onboarded: false },
   },
   {
-    // The v0.9.0 Region group centered in the pane: the group sits below the
-    // fold, and the README settings capture must show the new relay controls.
-    // The pane draws no scrollbar, so the capture scrolls it directly.
+    // The README settings capture keeps the account strip and the live group
+    // summaries in view while showing the opened Region controls. The app
+    // group starts open, so collapse it first; the pane then fits the account
+    // strip, both closed groups and the Region body.
     name: "settings-region",
     screen: "settings",
     theme: "dark",
-    scrollInto: ".set__section:last-child",
+    click: [
+      ".set__section:nth-of-type(1) .set__heading",
+      ".set__section:nth-of-type(3) .set__heading",
+    ],
+    waitAfter: ".set__section:nth-of-type(3)[open]",
   },
   {
     // The v0.11.0 Blocked region guide with a live prepared-pass handoff.
@@ -420,7 +400,7 @@ const STATES = [
     theme: "dark",
     waitFor: ".region__host",
     action: { name: "prepare" },
-    waitAfter: ".region__handoff:not([hidden])",
+    waitAfter: ".region__hero[data-state=\"ready\"]",
   },
   {
     // The settings rows pane scrolled to its bottom (T0.4): the five v0.4.0
@@ -431,18 +411,21 @@ const STATES = [
     name: "settings-bottom",
     screen: "settings",
     theme: "light",
+    click: [".set__section:nth-of-type(2) .set__heading", ".set__section:nth-of-type(3) .set__heading"],
     scrollBottom: ".set__rows",
   },
   {
     name: "settings-bottom",
     screen: "settings",
     theme: "dark",
+    click: [".set__section:nth-of-type(2) .set__heading", ".set__section:nth-of-type(3) .set__heading"],
     scrollBottom: ".set__rows",
   },
   {
     name: "settings-bottom",
     screen: "settings",
     theme: "oled",
+    click: [".set__section:nth-of-type(2) .set__heading", ".set__section:nth-of-type(3) .set__heading"],
     scrollBottom: ".set__rows",
   },
   {
@@ -466,6 +449,32 @@ const STATES = [
     failMessage: "guardian: HTTP 503",
     action: { name: "connect" },
     afterMs: 300,
+  },
+  // The Settings Account section's Add account dialog, password form and
+  // browser waiting card. The mock browser flow stays pending until
+  // login_complete (or cancel), so these run last: a pending flow must not
+  // leak into the Region, bottom or saved settings captures.
+  {
+    name: "account-add",
+    screen: "settings",
+    click: [".acct__add"],
+    waitAfter: ".acct__add-dialog[open]",
+  },
+  {
+    // A theme change forces a full reload, which closes the previous
+    // dialog; this state also proves the password form in the Light theme.
+    name: "account-add-password",
+    screen: "settings",
+    theme: "light",
+    click: [".acct__add", ".acct__add-password"],
+    waitAfter: "#acct-add-email",
+  },
+  {
+    name: "account-add-browser",
+    screen: "settings",
+    theme: "oled",
+    click: [".acct__add", ".acct__add-browser"],
+    waitAfter: ".acct__waiting:not([hidden])",
   },
 ];
 

@@ -187,7 +187,7 @@ export function tp(key, count, params) {
   } else if (n !== 1 && (has(activeLanguage, key + ".other") || has(EN, key + ".other"))) {
     chosen = key + ".other";
   }
-  return t(chosen, Object.assign({}, params || {}, { count: n }));
+  return t(chosen, Object.assign({ count: n }, params || {}));
 }
 
 export function formatNumber(value, options) {

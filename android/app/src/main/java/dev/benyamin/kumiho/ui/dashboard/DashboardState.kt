@@ -340,7 +340,12 @@ data class DashboardState(
 
     val showExitCard: Boolean get() = phase.active && !status?.exitIp.isNullOrBlank()
 
-    val showSessionCard: Boolean get() = phase.active && status?.totals != null
+    val showSessionCard: Boolean
+        get() = phase.active && (status?.totals != null || (status?.since ?: 0L) > 0)
+
+    /** The engine has reported a rates sample; zero rates still mean connected. */
+    val showTrafficCards: Boolean
+        get() = phase.active && status?.rates != null
 
     // ---- location -------------------------------------------------------
 
@@ -441,6 +446,8 @@ object DashboardTags {
     const val NOTICE_DISMISS = "dashboard_notice_dismiss"
 
     const val CARD_LOCATION = "dashboard_card_location"
+    const val CARD_DOWNLOAD = "dashboard_card_download"
+    const val CARD_UPLOAD = "dashboard_card_upload"
     const val CARD_EXIT = "dashboard_card_exit"
     const val CARD_SESSION = "dashboard_card_session"
 

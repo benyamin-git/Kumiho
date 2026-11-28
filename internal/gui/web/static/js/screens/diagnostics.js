@@ -1,4 +1,4 @@
-import { t, tp, formatNumber, noticeText } from "../i18n.js";
+import { t, tp, formatNumber, formatDateTime, noticeText } from "../i18n.js";
 
 /* The Diagnostics screen (inventory §Diagnostics, D16/D17): the action row
  * (`Re-run checks`, `Copy details`, `Open log folder`, `Cleanup…`), the
@@ -49,8 +49,6 @@ const SERVICE_CLICK_MS = 1500;
 
 // List scrolling: the wheel's three items per notch (inventory §Diagnostics
 // "List keyboard"); smaller deltas are trackpad-scale and scroll natively.
-const WHEEL_ITEMS = 3;
-const WHEEL_NOTCH_MIN = 40;
 
 // unmount()'s teardown, assigned by mount (the router mounts one screen at a
 // time, so one slot is enough).
@@ -110,9 +108,23 @@ function statusWord(status) {
   return t(("diagnostics.status.") + status);
 }
 
+/** One grouped result card: a quiet heading, count and its check rows. */
+function groupCard(title, count, checks, kind) {
+  const card = el("section", "card diag__group-card diag__group-card--" + kind);
+  const head = el("div", "diag__group-head");
+  head.append(
+    el("h3", "diag__group-title", title),
+    el("span", "diag__group-count", formatNumber(count)),
+  );
+  const rows = el("ul", "diag__rows");
+  for (const check of checks) rows.append(checkBlock(check, kind !== "attention"));
+  card.append(head, rows);
+  return card;
+}
+
 /** One check block: title + status chip, then up to three small lines. */
-function checkBlock(check) {
-  const item = el("li", "diag__check");
+function checkBlock(check, compact) {
+  const item = el("li", compact ? "diag__check diag__check--compact" : "diag__check");
   item.dataset.check = check.name || "";
 
   const head = el("div", "diag__check-head");
@@ -125,7 +137,7 @@ function checkBlock(check) {
   head.append(chip);
   item.append(head);
 
-  if (check.explanation) {
+  if (!compact && check.explanation) {
     const explanation = el("p", "diag__check-line", check.explanation);
     explanation.dir = "ltr";
     item.append(explanation);
@@ -230,6 +242,32 @@ function build(host) {
   const actions = el("div", "diag__actions");
   actions.append(rerun, copy, openFolder, cleanupBtn);
 
+  // The run summary: the last completion time above four status counts and
+  // the action row. It stays visible before the first run so Re-run and the
+  // other actions are never unavailable.
+  const summary = el("section", "card card--raised diag__summary");
+  const summaryHead = el("div", "diag__summary-head");
+  const summaryLabel = el("p", "eyebrow", t("diagnostics.summary.title"));
+  const summaryTime = el("p", "diag__summary-time");
+  summaryHead.append(summaryLabel, summaryTime);
+  const stats = el("div", "diag__stats");
+  const statValues = new Map();
+  for (const [key, labelKey] of [
+    ["fail", "diagnostics.count.failed"],
+    ["warn", "diagnostics.count.warning"],
+    ["ok", "diagnostics.count.passed"],
+    ["skip", "diagnostics.count.skipped"],
+  ]) {
+    const stat = el("div", "diag__stat");
+    stat.dataset.status = key;
+    const value = el("p", "diag__stat-value", "0");
+    const label = el("p", "diag__stat-label", t(labelKey));
+    stat.append(value, label);
+    stats.append(stat);
+    statValues.set(key, value);
+  }
+  summary.append(summaryHead, stats, actions);
+
   // The service card (D17): state chip, explanation, Start/Stop.
   const serviceCard = el("section", "card diag__service");
   serviceCard.id = "diag-service";
@@ -251,13 +289,11 @@ function build(host) {
   serviceActions.append(serviceStart, serviceStop);
   serviceCard.append(serviceHead, serviceDetail, serviceActions);
 
-  // The results list: a focusable, scrollable card of check blocks. The
-  // keyboard scrolls item-wise (inventory "List keyboard"), so the card is
-  // the focus target and each block is one <li>.
-  const list = el("ul", "card diag__list");
-  list.id = "diag-list";
-  list.tabIndex = 0;
-  list.setAttribute("aria-label", t("diagnostics.list_aria"));
+  // The results grid: attention spans the row, skipped/passed share the
+  // second row above 1024 px. The page scrolls, not an inner list.
+  const results = el("div", "diag__results");
+  results.id = "diag-results";
+  results.setAttribute("aria-label", t("diagnostics.list_aria"));
 
   // The quiet placeholder in place of the card while there is nothing to
   // show: `Checking…` while a run is in flight, `No checks yet.` before the
@@ -294,7 +330,9 @@ function build(host) {
   dialogActions.append(cancel, confirm);
   dialog.append(title, question, detail, dialogActions);
 
-  root.append(actions, serviceCard, list, empty, status, details, dialog);
+  // The status notice belongs directly under the summary: it reports the run,
+  // cleanup and service outcomes, so it must be visible without scrolling.
+  root.append(summary, status, details, serviceCard, results, empty, dialog);
   host.append(root);
 
   return {
@@ -303,11 +341,15 @@ function build(host) {
     copy: copy,
     openFolder: openFolder,
     cleanupBtn: cleanupBtn,
+    summary: summary,
+    summaryTime: summaryTime,
+    stats: stats,
+    statValues: statValues,
     serviceChip: serviceChip,
     serviceDetail: serviceDetail,
     serviceStart: serviceStart,
     serviceStop: serviceStop,
-    list: list,
+    results: results,
     empty: empty,
     status: status,
     details: details,
@@ -379,7 +421,7 @@ export default {
     }
 
     function showPlaceholder(text) {
-      ui.list.hidden = true;
+      ui.results.hidden = true;
       ui.empty.hidden = false;
       if (ui.empty.textContent !== text) ui.empty.textContent = text;
     }
@@ -393,12 +435,66 @@ export default {
         showPlaceholder(t("diagnostics.no_checks"));
         return;
       }
+      const attention = checks.filter(function (check) {
+        return check.status === "fail" || check.status === "warn";
+      });
+      const skipped = checks.filter(function (check) { return check.status === "skip"; });
+      const passed = checks.filter(function (check) { return check.status === "ok"; });
       const fragment = document.createDocumentFragment();
-      for (const check of checks) fragment.append(checkBlock(check));
-      ui.list.replaceChildren(fragment);
+      if (attention.length > 0) {
+        fragment.append(groupCard(
+          t("diagnostics.attention.title"),
+          attention.length,
+          attention,
+          "attention",
+        ));
+      }
+      if (skipped.length > 0) {
+        fragment.append(groupCard(
+          t("diagnostics.skipped.title"),
+          skipped.length,
+          skipped,
+          "skipped",
+        ));
+      }
+      if (passed.length > 0) {
+        fragment.append(groupCard(
+          t("diagnostics.passed.title"),
+          passed.length,
+          passed,
+          "passed",
+        ));
+      }
+      ui.results.replaceChildren(fragment);
       ui.empty.hidden = true;
-      ui.list.hidden = false;
-      ui.list.scrollTop = 0;
+      ui.results.hidden = false;
+    }
+
+    function renderSummary(doctor) {
+      const running = !!(doctor && doctor.running);
+      const checks = (doctor && doctor.checks) || [];
+      ui.summary.hidden = false;
+      ui.summaryTime.textContent = running
+        ? t("diagnostics.checking")
+        : doctor
+          ? (doctor.finished_at
+            ? t("diagnostics.summary.meta", {
+              checks: tp("diagnostics.checks", checks.length, { checks: formatNumber(checks.length) }),
+              time: t("diagnostics.summary.finished", { time: formatDateTime(doctor.finished_at) }),
+            })
+            : t("diagnostics.summary.meta", {
+              checks: tp("diagnostics.checks", checks.length, { checks: formatNumber(checks.length) }),
+              time: "",
+            }))
+          : t("diagnostics.summary.not_run");
+      const counts = { ok: 0, warn: 0, fail: 0, skip: 0 };
+      for (const check of checks) {
+        if (counts[check.status] !== undefined) counts[check.status] += 1;
+      }
+      for (const [status, node] of ui.statValues) {
+        node.textContent = running || !doctor ? "—" : formatNumber(counts[status]);
+      }
+      ui.stats.hidden = running;
     }
 
     function renderList(snapshot) {
@@ -663,79 +759,11 @@ export default {
       if (view.cleanupBusy && noticeMark(snapshot.diagnostics_notice) !== view.cleanupMark) endCleanup();
       if (view.serviceClick && snapshot.service && snapshot.service.busy) endServiceClick();
       renderList(snapshot);
+      renderSummary(doctor);
       renderService(snapshot);
       renderButtons(snapshot);
       renderStatus(snapshot);
       maybeFirstRun();
-    }
-
-    // ----------------------------------------------------- list keyboard
-
-    /** Item scroll offsets, relative to the list's own box. */
-    function itemTops() {
-      return Array.from(ui.list.children).map(function (node) {
-        return node.offsetTop;
-      });
-    }
-
-    /** Move the view one item up/down (the inventory's Up/Down step). */
-    function stepItem(delta) {
-      const tops = itemTops();
-      if (tops.length === 0) return;
-      const current = ui.list.scrollTop;
-      if (delta > 0) {
-        let target = ui.list.scrollHeight;
-        for (const top of tops) {
-          if (top > current + 1) {
-            target = top;
-            break;
-          }
-        }
-        ui.list.scrollTop = target;
-      } else {
-        let target = 0;
-        for (let i = tops.length - 1; i >= 0; i--) {
-          if (tops[i] < current - 1) {
-            target = tops[i];
-            break;
-          }
-        }
-        ui.list.scrollTop = target;
-      }
-    }
-
-    function onListKey(event) {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      switch (event.key) {
-        case "ArrowUp":
-          stepItem(-1);
-          break;
-        case "ArrowDown":
-          stepItem(1);
-          break;
-        case "PageUp":
-          ui.list.scrollTop -= ui.list.clientHeight;
-          break;
-        case "PageDown":
-          ui.list.scrollTop += ui.list.clientHeight;
-          break;
-        case "Home":
-          ui.list.scrollTop = 0;
-          break;
-        case "End":
-          ui.list.scrollTop = ui.list.scrollHeight;
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-    }
-
-    function onListWheel(event) {
-      if (Math.abs(event.deltaY) < WHEEL_NOTCH_MIN) return;
-      event.preventDefault();
-      const step = event.deltaY > 0 ? 1 : -1;
-      for (let i = 0; i < WHEEL_ITEMS; i++) stepItem(step);
     }
 
     ui.rerun.addEventListener("click", onRerun);
@@ -759,8 +787,6 @@ export default {
     ui.serviceStop.addEventListener("click", function () {
       onService(false);
     });
-    ui.list.addEventListener("keydown", onListKey);
-    ui.list.addEventListener("wheel", onListWheel, { passive: false });
 
     // The capture hint opens the dialog on mount (`?state=cleanup-confirm`,
     // scripts/visual/README.md).
