@@ -72,7 +72,9 @@ class DashboardScreenTest {
 
         // The cards show the engine's numbers in the desktop's wording.
         rule.onNodeWithText("United States · New York").assertExists()
-        rule.onNodeWithText("edge.example.net").assertExists()
+        // The host is wrapped in bidi isolation on the deck; the invisible
+        // controls must not hide the visible host from the assertion.
+        rule.onNodeWithText("edge.example.net", substring = true).assertExists()
         rule.onNodeWithText("Netherlands").assertExists()
         rule.onNodeWithText("203.0.113.7").assertExists()
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()

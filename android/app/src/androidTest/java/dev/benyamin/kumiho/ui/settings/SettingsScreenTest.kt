@@ -96,17 +96,19 @@ class SettingsScreenTest {
             ),
         )
 
-        rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_APP).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_REGION).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APP)).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION)).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION)).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN)).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED)).assertExists()
+        // The clickable group header merges its descendants; the stable
+        // group and summary tags are read from the unmerged tree.
+        rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_REGION, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APP), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED), useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.row("mtu")).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.row("relay_url")).assertDoesNotExist()
 
@@ -623,7 +625,7 @@ class SettingsScreenTest {
 
         rule.onNodeWithTag(SettingsTags.LOADING).assertExists()
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_APP).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.THEME_CONTROL).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED).assertDoesNotExist()
@@ -637,7 +639,7 @@ class SettingsScreenTest {
         rule.onNodeWithText("daemon offline").assertExists()
         rule.onNodeWithText(text(R.string.settings_load_failed_title)).assertExists()
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_APP).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.THEME_CONTROL).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.settings_retry)).performClick()

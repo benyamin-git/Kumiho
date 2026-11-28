@@ -95,6 +95,7 @@ class SettingsScreenshotsTest {
                 snapshot = SETTINGS.copy(overridden = listOf("edge_address")),
             )
         }
+        rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.LIST)
             .performScrollToNode(hasTestTag(SettingsTags.row("kill_switch")))
         rule.waitForIdle()
@@ -102,6 +103,7 @@ class SettingsScreenshotsTest {
 
         // 3. The MTU editor, kept open by a client validation error.
         rule.runOnIdle { state = sceneState(expandedGroups = setOf(SettingsGroup.ADVANCED)) }
+        rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.LIST)
             .performScrollToNode(hasTestTag(SettingsTags.row("mtu")))
         rule.onNodeWithTag(SettingsTags.row("mtu")).performClick()
