@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
@@ -102,7 +103,11 @@ class SettingsScreenshotsTest {
         capture(output, "advanced")
 
         // 3. The MTU editor, kept open by a client validation error.
-        rule.runOnIdle { state = sceneState(expandedGroups = setOf(SettingsGroup.ADVANCED)) }
+        rule.runOnIdle { state = sceneState(expandedGroups = setOf(SettingsGroup.CONNECTION)) }
+        rule.waitForIdle()
+        // The previous scene left the lazy list near the bottom; start from
+        // the top so the Connection card is composed on the way to MTU.
+        rule.onNodeWithTag(SettingsTags.LIST).performScrollToIndex(0)
         rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.LIST)
             .performScrollToNode(hasTestTag(SettingsTags.row("mtu")))

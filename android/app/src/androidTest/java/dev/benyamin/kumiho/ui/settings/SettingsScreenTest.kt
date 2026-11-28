@@ -97,24 +97,34 @@ class SettingsScreenTest {
         )
 
         // The clickable group header merges its descendants; the stable
-        // group and summary tags are read from the unmerged tree.
+        // group and summary tags are read from the unmerged tree. The lazy
+        // list only composes the visible cards, so bring each header into
+        // view before reading its tags.
         rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT, useUnmergedTree = true).assertExists()
+
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_REGION, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APP), useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION), useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION), useUnmergedTree = true).assertExists()
+
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.ANDROID_VPN))
+        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN), useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED), useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.row("mtu")).assertDoesNotExist()
-        rule.onNodeWithTag(SettingsTags.row("relay_url")).assertDoesNotExist()
 
         scrollTo(SettingsTags.groupToggle(SettingsGroup.CONNECTION))
+        rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.row("mtu")).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.groupToggle(SettingsGroup.CONNECTION)).performClick()
         assertTrue(calls.contains("toggle-group-CONNECTION"))
+
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.REGION))
+        rule.onNodeWithTag(SettingsTags.GROUP_REGION, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.row("relay_url")).assertDoesNotExist()
+
+        scrollTo(SettingsTags.ADVANCED_TOGGLE)
+        rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED), useUnmergedTree = true).assertExists()
     }
 
     @Test
