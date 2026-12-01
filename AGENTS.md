@@ -156,7 +156,8 @@ them locally for any change under `android/`, `mobile/` or
   `v0.12.0` language and RTL release on 2026-11-11, the `v0.12.1` release on
   2026-11-12, the `v0.13.0` release on 2026-11-12, the `v1.0.0` release on
   2026-11-13, the `v1.1.0` release on 2026-11-15, the `v1.1.1` release on
-  2026-11-16 and the `v1.2.0` release on 2026-11-17; each release workflow
+  2026-11-16, the `v1.2.0` release on 2026-11-17, the `v1.3.0` release on
+  2026-11-27 and the `v1.4.0` release on 2026-12-01; each release workflow
   uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 

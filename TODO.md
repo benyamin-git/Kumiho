@@ -220,6 +220,16 @@ Android TV, Windows GUI and the TUI.
     **Try Prepare now** guide; the same run refreshed the dashboard and
     settings captures.
 
+- [ ] **C11 — Regenerate the remaining Android captures for v1.4.0**
+  - Problem: v1.4.0 changed the phone and TV Locations, Settings, Logs and
+    Diagnostics hierarchy, but the committed phone Locations/Settings and TV
+    Locations/Settings captures still show the pre-v1.4.0 layouts. The phone
+    Home images were refreshed for v1.4.0; the Persian phone Settings capture
+    still shows version 0.12.0.
+  - Next: run the phone and TV screenshot suites in
+    `scripts/screenshots/README.md` outside a T3 thread, then copy the matching
+    captures.
+
 ## Decisions captured on 2026-10-29
 
 - Target the next release, **v0.8.0**.
