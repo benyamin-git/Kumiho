@@ -172,30 +172,45 @@ fun DashboardScreen(
     actions: DashboardActions,
     modifier: Modifier = Modifier,
 ) {
-    // The normal connected dashboard fits the phone viewport; the scroll
-    // container is a safety net for notices, larger fonts and smaller screens.
+    // The header, rates and ledger scroll together; the two actions stay
+    // pinned at the bottom like the approved Ledger study. The normal
+    // connected screen fits the phone viewport; the scroll is the safety net
+    // for notices, larger fonts and smaller screens.
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.Space5, vertical = Dimens.Space4)
             .testTag(DashboardTags.SCREEN),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space5),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
     ) {
-        PowerHero(
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
+        ) {
+            LedgerHeader(
+                state = state,
+                onPower = actions.onPower,
+            )
+            if (state.phase.active && (state.showTrafficCards || state.status?.totals != null)) {
+                LedgerRates(state = state)
+            }
+            state.notice?.let { notice ->
+                NoticeRow(
+                    notice = notice,
+                    onAction = actions.onRetryNotice,
+                    onDismiss = actions.onDismissNotice,
+                )
+            }
+            LedgerFacts(state = state)
+        }
+        LedgerActions(
             state = state,
             onPower = actions.onPower,
             onOpenOptions = actions.onOpenOptions,
         )
-        state.notice?.let { notice ->
-            NoticeRow(
-                notice = notice,
-                onAction = actions.onRetryNotice,
-                onDismiss = actions.onDismissNotice,
-            )
-        }
-        SummaryCards(state = state, includeTrafficCards = false)
     }
 
     if (state.options.open) {

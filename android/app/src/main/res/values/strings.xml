@@ -189,6 +189,9 @@
     <string name="dashboard_proxy_only_chip">No VPN tunnel</string>
     <string name="dashboard_uptime">Up for %1$s</string>
     <string name="dashboard_connect_options">Connect options</string>
+    <string name="dashboard_change_location">Change location</string>
+    <string name="dashboard_connect_action">Connect</string>
+    <string name="dashboard_disconnect_action">Disconnect</string>
     <string name="dashboard_cancel_connect">Cancel</string>
     <string name="dashboard_connecting_cancel_hint">Press the power button to cancel.</string>
     <string name="dashboard_loading">Connecting to the local engine…</string>
@@ -201,16 +204,22 @@
     <string name="dashboard_location_country_city">%1$s · %2$s</string>
     <string name="dashboard_location_default_hint">Closest server chosen for you</string>
     <string name="dashboard_location_change">Change</string>
+    <string name="dashboard_down">Down</string>
+    <string name="dashboard_up">Up</string>
     <string name="dashboard_download_title">Download</string>
     <string name="dashboard_upload_title">Upload</string>
     <string name="dashboard_rate_value">%1$s/s</string>
     <string name="dashboard_tile_total">Total %1$s</string>
+    <string name="dashboard_server_title">Server</string>
     <string name="dashboard_exit_title">Exit IP</string>
     <string name="dashboard_session_title">Session</string>
+    <string name="dashboard_session_total">Session total</string>
     <string name="dashboard_session_uptime">Up for %1$s</string>
     <string name="dashboard_dns_title">DNS</string>
     <string name="dashboard_ipv6_title">IPv6</string>
     <string name="dashboard_ipv6_blackholed">Blackholed</string>
+    <string name="dashboard_quota_title">Quota</string>
+    <string name="dashboard_quota_left">%1$d%% left</string>
     <string name="dashboard_on">On</string>
     <string name="dashboard_off">Off</string>
 

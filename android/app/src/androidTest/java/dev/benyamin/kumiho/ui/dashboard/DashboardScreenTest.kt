@@ -1,9 +1,11 @@
 package dev.benyamin.kumiho.ui.dashboard
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,10 +30,10 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The dashboard as the user sees it: the real Compose hierarchy in the real
- * palette, with fake state. The power control, the live hero, the session and
- * network cards, the notice row, the permission phase, the options sheet and the
- * lockdown explanation are asserted through the stable dashboard tags, never
+ * The Ledger dashboard as the user sees it: the real Compose hierarchy in the
+ * real palette, with fake state. The status header, compact power control, live
+ * rates, fact panel, bottom actions, notice row, permission phase, options sheet
+ * and lockdown explanation are asserted through the stable dashboard tags, never
  * through a sentence that copy could change.
  *
  * Only the state and the callbacks are fake; there is no engine, no service and
@@ -56,7 +58,7 @@ class DashboardScreenTest {
     // ---- the connected dashboard ----------------------------------------
 
     @Test
-    fun theConnectedDashboardShowsEveryRealCard() {
+    fun theConnectedLedgerShowsEveryRealFact() {
         show(connectedState())
 
         rule.onNodeWithTag(DashboardTags.SCREEN).assertExists()
@@ -64,40 +66,48 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.STATE_WORD).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_state_connected)).assertExists()
 
+        rule.onNodeWithTag(DashboardTags.LEDGER).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertExists()
         rule.onNodeWithText("Details").assertDoesNotExist()
 
-        // The cards show the engine's numbers in the desktop's wording.
+        // The ledger shows the engine's numbers in the desktop's wording.
         rule.onNodeWithText("United States · New York").assertExists()
-        // The host is wrapped in bidi isolation on the deck; the invisible
-        // controls must not hide the visible host from the assertion.
-        rule.onNodeWithText("edge.example.net", substring = true).assertExists()
+        // The host and addresses are wrapped in bidi isolation; the invisible
+        // controls must not hide the visible value from the assertion.
+        rule.onNodeWithText("edge.example.net:443", substring = true).assertExists()
         rule.onNodeWithText("Netherlands").assertExists()
-        rule.onNodeWithText("203.0.113.7").assertExists()
-        rule.onNodeWithText("10.8.0.2").assertExists()
+        rule.onNodeWithText("203.0.113.7", substring = true).assertExists()
+        rule.onNodeWithText("10.8.0.2", substring = true).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_ipv6_blackholed)).assertExists()
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
-        rule.onNodeWithText("3.4 MiB/s").assertExists()
-        rule.onNodeWithText("1.2 MiB/s").assertExists()
+        rule.onNodeWithText("25% left").assertExists()
+        rule.onNodeWithText("3.4").assertExists()
+        rule.onNodeWithText("1.2").assertExists()
+        rule.onAllNodesWithText("MiB/s", substring = true).assertCountEquals(2)
     }
 
     @Test
-    fun thePowerControlSitsOnTheCentrelineAboveTheMidpoint() {
+    fun theCompactPowerControlSitsInTheStatusHeader() {
         show(connectedState())
 
         val screen = rule.onNodeWithTag(DashboardTags.SCREEN).fetchSemanticsNode().boundsInRoot
         val power = rule.onNodeWithTag(DashboardTags.POWER).fetchSemanticsNode().boundsInRoot
 
-        assertEquals(screen.center.x, power.center.x, 1f)
         assertTrue(
             "the power control must sit above the screen midpoint",
             power.center.y < screen.center.y,
+        )
+        assertTrue(
+            "the power control must sit on the trailing side of the header",
+            power.left > screen.center.x,
         )
     }
 
@@ -111,34 +121,62 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun aDisconnectedDashboardKeepsOnlyTheCardsItCanFill() {
+    fun theBottomActionsOfferLocationAndTheStateAction() {
+        show(connectedState())
+
+        rule.onNodeWithTag(DashboardTags.CONNECT_OPTIONS).performClick()
+        rule.onNodeWithTag(DashboardTags.STATE_ACTION).performClick()
+
+        assertEquals(listOf("open-options", "power"), calls)
+    }
+
+    @Test
+    fun aDisconnectedLedgerOffersConnectAtTheBottom() {
+        show(
+            DashboardState.fromService(snapshot(state = STATE_IDLE))
+                .copy(locations = LocationLoad.Ready(COUNTRIES)),
+        )
+
+        rule.onNodeWithTag(DashboardTags.STATE_ACTION).performClick()
+
+        assertEquals(listOf("power"), calls)
+    }
+
+    @Test
+    fun aDisconnectedLedgerKeepsOnlyTheFactsItCanFill() {
         show(
             DashboardState.fromService(snapshot(state = STATE_IDLE))
                 .copy(locations = LocationLoad.Ready(COUNTRIES)),
         )
 
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
-        rule.onNodeWithText(text(R.string.dashboard_location_recommended)).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertDoesNotExist()
+        rule.onAllNodesWithText(text(R.string.dashboard_location_recommended))
+            .assertCountEquals(2)
     }
 
     @Test
-    fun aLoadingDashboardShowsNoFakeCards() {
+    fun aLoadingDashboardShowsNoFakeFacts() {
         show(DashboardState(phase = DashboardPhase.LOADING))
 
         rule.onNodeWithText(text(R.string.dashboard_state_loading)).assertExists()
+        rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertDoesNotExist()
     }
 
     @Test

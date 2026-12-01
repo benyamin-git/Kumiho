@@ -124,9 +124,9 @@ default `system`) and the same DataStore mirror.
   there is no APK asset, or on a debug build, the Settings check opens the
   release page in an in-app WebView so a TV without a browser still shows the
   release notes and download link.
-- Home uses the same raised power deck and low **Download**, **Upload**,
-  **Session** and **Exit IP** tiles as the phone, laid out for ten-foot
-  reading. A missing live value removes its tile.
+- Home keeps its ten-foot raised power deck and low **Download**, **Upload**,
+  **Session** and **Exit IP** tiles; the phone home now uses the separate
+  Ledger layout. A missing live value removes its tile.
 - Logs adds the raised **Live log** strip with follow state, retained-buffer
   counts, **Problems only** and **Share** above the filters and search. Each
   line still copies, and Diagnostics keeps its **Re-run** and **Copy details**

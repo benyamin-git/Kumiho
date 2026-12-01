@@ -3,6 +3,7 @@ package dev.benyamin.kumiho.ui.dashboard
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.engine.ByteCounters
 import dev.benyamin.kumiho.engine.ByteRates
+import dev.benyamin.kumiho.engine.Quota
 import java.time.ZoneId
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -65,6 +66,26 @@ class DashboardFormatTest {
     @Test
     fun zeroTotalsAreRealAndStayVisible() {
         assertEquals("up 0 B / down 0 B", DashboardFormat.totalsLabel(ByteCounters(up = 0, down = 0)))
+    }
+
+    @Test
+    fun quotaUsesTheRoundedShareStillAvailable() {
+        assertEquals(
+            25,
+            DashboardFormat.quotaPercent(
+                Quota(limit = 50L * GIB, remaining = 13_207_024_436L, reset = 0L),
+            ),
+        )
+        assertEquals(0, DashboardFormat.quotaPercent(Quota(limit = GIB, remaining = 0L, reset = 0L)))
+        assertEquals(100, DashboardFormat.quotaPercent(Quota(limit = GIB, remaining = 2 * GIB, reset = 0L)))
+    }
+
+    @Test
+    fun quotaWithoutAUsableLimitOrRemainingIsNull() {
+        assertNull(DashboardFormat.quotaPercent(null))
+        assertNull(DashboardFormat.quotaPercent(Quota(limit = null, remaining = GIB, reset = 0L)))
+        assertNull(DashboardFormat.quotaPercent(Quota(limit = GIB, remaining = null, reset = 0L)))
+        assertNull(DashboardFormat.quotaPercent(Quota(limit = 0L, remaining = 0L, reset = 0L)))
     }
 
     // ---- uptime ----------------------------------------------------------
@@ -171,5 +192,6 @@ class DashboardFormatTest {
 
     private companion object {
         const val MIB = 1024.0 * 1024.0
+        const val GIB = 1024L * 1024L * 1024L
     }
 }

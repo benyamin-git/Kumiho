@@ -181,7 +181,7 @@ Then run:
 
 The phone job runs the full connected suite; the TV-only testcases skip by
 assumption on the phone AVD. The suite includes the AAR probe, setup, the
-dashboard deck and four tiles, the Locations sidecar/count/speed paths,
+phone Ledger, the TV dashboard deck and tiles, the Locations sidecar/count/speed paths,
 Settings groups and summaries, split tunneling, account, the Logs health
 strip, Diagnostics grouping, the stateless Blocked region guide, notification
 and tile reducers, and the screenshot capture tests. A connected run

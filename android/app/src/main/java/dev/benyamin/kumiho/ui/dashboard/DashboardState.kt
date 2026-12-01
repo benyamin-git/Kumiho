@@ -446,12 +446,17 @@ object DashboardTags {
     const val NOTICE_DISMISS = "dashboard_notice_dismiss"
 
     const val CARD_LOCATION = "dashboard_card_location"
+    const val CARD_SERVER = "dashboard_card_server"
     const val CARD_DOWNLOAD = "dashboard_card_download"
     const val CARD_UPLOAD = "dashboard_card_upload"
     const val CARD_EXIT = "dashboard_card_exit"
     const val CARD_SESSION = "dashboard_card_session"
     const val CARD_DNS = "dashboard_card_dns"
     const val CARD_IPV6 = "dashboard_card_ipv6"
+    const val CARD_QUOTA = "dashboard_card_quota"
+
+    const val LEDGER = "dashboard_ledger"
+    const val STATE_ACTION = "dashboard_state_action"
 
     const val SHEET = "dashboard_options_sheet"
     const val SHEET_CONTENT = "dashboard_options_content"

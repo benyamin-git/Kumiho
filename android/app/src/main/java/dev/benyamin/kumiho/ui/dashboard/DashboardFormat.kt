@@ -2,12 +2,14 @@ package dev.benyamin.kumiho.ui.dashboard
 
 import dev.benyamin.kumiho.engine.ByteCounters
 import dev.benyamin.kumiho.engine.ByteRates
+import dev.benyamin.kumiho.engine.Quota
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Byte, rate and date formatting with the desktop's wording
@@ -65,6 +67,19 @@ object DashboardFormat {
         } else {
             "up ${humanBytes(totals.up, language)} / down ${humanBytes(totals.down, language)}"
         }
+    }
+
+    /**
+     * The rounded percentage of proxy quota still available, or null when the
+     * engine did not report both a positive limit and a remaining amount.
+     */
+    fun quotaPercent(quota: Quota?): Int? {
+        val reported = quota ?: return null
+        val limit = reported.limit?.takeIf { it > 0L } ?: return null
+        val remaining = reported.remaining ?: return null
+        return ((remaining.toDouble() / limit.toDouble()) * 100)
+            .roundToInt()
+            .coerceIn(0, 100)
     }
 
     /**
