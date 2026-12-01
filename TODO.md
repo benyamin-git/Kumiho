@@ -220,15 +220,14 @@ Android TV, Windows GUI and the TUI.
     **Try Prepare now** guide; the same run refreshed the dashboard and
     settings captures.
 
-- [ ] **C11 — Regenerate the remaining Android captures for v1.4.0**
-  - Problem: v1.4.0 changed the phone and TV Locations, Settings, Logs and
-    Diagnostics hierarchy, but the committed phone Locations/Settings and TV
-    Locations/Settings captures still show the pre-v1.4.0 layouts. The phone
-    Home images were refreshed for v1.4.0; the Persian phone Settings capture
-    still shows version 0.12.0.
-  - Next: run the phone and TV screenshot suites in
-    `scripts/screenshots/README.md` outside a T3 thread, then copy the matching
-    captures.
+- [x] **C11 — Regenerate the remaining Android captures for v1.4.0**
+  - Done 2026-12-01: regenerated the phone Locations/Settings and TV
+    Home/Locations/Settings captures on the API 36 emulators; the TV
+    Locations/Settings captures were already current. The TV Home uses the
+    release `Kumiho` app name; the English phone Settings capture shows
+    v1.4.0; and the Persian screenshot test now reads
+    `BuildConfig.VERSION_NAME`, so its settings capture no longer shows
+    version 0.12.0.
 
 ## Decisions captured on 2026-10-29
 

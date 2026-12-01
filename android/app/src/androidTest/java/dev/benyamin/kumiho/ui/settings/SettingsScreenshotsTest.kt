@@ -17,7 +17,12 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.benyamin.kumiho.BuildConfig
+import dev.benyamin.kumiho.engine.Account
+import dev.benyamin.kumiho.engine.AccountSummary
+import dev.benyamin.kumiho.engine.Accounts
 import dev.benyamin.kumiho.engine.Settings
+import dev.benyamin.kumiho.ui.account.AccountSectionUi
+import dev.benyamin.kumiho.ui.account.AccountUiState
 import dev.benyamin.kumiho.ui.shell.AppShell
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.ShellNavState
@@ -35,10 +40,10 @@ import org.junit.Test
  * (scene, theme) pair to the app's external files directory, so the design
  * self-check looks at what the emulator actually drew.
  *
- * Scenes: the app section with an available update, the Android rows with
- * Advanced open and an overridden row, and the numeric editor holding an inline
- * validation error. This is an extra; it asserts no behaviour. Pull the files
- * with:
+ * Scenes: the account and app sections with a loaded sample account and an
+ * available update, the Android rows with Advanced open and an overridden row,
+ * and the numeric editor holding an inline validation error. This is an extra;
+ * it asserts no behaviour. Pull the files with:
  * `adb pull /sdcard/Android/data/dev.benyamin.kumiho.debug/files/settings-screenshots`
  */
 class SettingsScreenshotsTest {
@@ -69,7 +74,12 @@ class SettingsScreenshotsTest {
                     onOpenMoreRoute = {},
                     onBack = { false },
                     settings = {
-                        SettingsScreen(state = state, appState = app, actions = noOpActions())
+                        SettingsScreen(
+                            state = state,
+                            appState = app,
+                            actions = noOpActions(),
+                            account = accountSection(),
+                        )
                     },
                 )
             }
@@ -150,6 +160,15 @@ class SettingsScreenshotsTest {
         expandedGroups = expandedGroups,
     )
 
+    private fun accountSection() = AccountSectionUi(
+        state = AccountUiState(
+            loading = false,
+            account = ACCOUNT,
+            accounts = ACCOUNTS,
+            selectedID = "a",
+        ),
+    )
+
     private fun appState(theme: ThemeId) = SettingsAppState(
         theme = theme,
         accent = KumihoAccent.BLUE,
@@ -188,6 +207,38 @@ class SettingsScreenshotsTest {
     )
 
     private companion object {
+        val ACCOUNT = Account(
+            email = "user@example.com",
+            uid = "9f3c2a7d",
+            subscribed = true,
+            maxBytes = 50L * 1024L * 1024L * 1024L,
+            limitedBandwidth = false,
+            quotaRemaining = 12L * 1024L * 1024L * 1024L,
+            tokenExpires = 2_000_000_000L,
+            error = null,
+        )
+
+        val ACCOUNTS = Accounts(
+            accounts = listOf(
+                AccountSummary(
+                    id = "a",
+                    email = "user@example.com",
+                    label = "Home",
+                    method = "browser",
+                    active = true,
+                    reauthRequired = false,
+                    lastUsedAt = 1_761_086_400L,
+                    quota = null,
+                ),
+            ),
+            active = "a",
+            rotation = false,
+            threshold = 10,
+            lastMethod = "browser",
+            notice = null,
+            error = null,
+        )
+
         val SETTINGS = Settings(
             socksPort = 1080,
             mtu = 1500,

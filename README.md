@@ -61,7 +61,7 @@ Captured in the Dark theme with sample data.
 
 | Dashboard | Locations | Settings |
 | --- | --- | --- |
-| <img src="screenshots/android-phone/dashboard.png" width="260" alt="Android dashboard: Ledger home with connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/locations.png" width="260" alt="Android locations: search, Ping all and server list"> | <img src="screenshots/android-phone/settings.png" width="260" alt="Android settings: account, language and app cards"> |
+| <img src="screenshots/android-phone/dashboard.png" width="260" alt="Android dashboard: Ledger home with connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/locations.png" width="260" alt="Android locations: search, Ping all, a count/sort line and server cards"> | <img src="screenshots/android-phone/settings.png" width="260" alt="Android settings: grouped account, language, theme and app cards"> |
 
 ### Android TV
 

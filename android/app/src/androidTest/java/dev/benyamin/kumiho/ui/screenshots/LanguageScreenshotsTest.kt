@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.benyamin.kumiho.BuildConfig
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.diagnostics.AndroidFacts
 import dev.benyamin.kumiho.engine.Account
@@ -85,7 +86,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Persian phone captures for the v0.12.0 review gate and the Persian README.
+ * Persian phone captures for the review gate and the Persian README.
  * Every screen is rendered in the real shell with the real Go palette, a
  * localized Persian context and RTL. The files land in the app's external
  * files directory:
@@ -113,6 +114,8 @@ class LanguageScreenshotsTest {
             .targetContext
             .getExternalFilesDir("language-screenshots-phone")
             ?: error("the app has no external files directory")
+
+    private val releaseVersion = BuildConfig.VERSION_NAME.removeSuffix("-debug")
 
     @Test
     fun captureThePersianPhoneScreens() {
@@ -325,8 +328,8 @@ class LanguageScreenshotsTest {
         loading = false,
         loaded = true,
         snapshot = SETTINGS,
-        appVersion = "0.12.0",
-        engineVersion = "v0.12.0",
+        appVersion = releaseVersion,
+        engineVersion = "v$releaseVersion",
     )
 
     private fun appState() = SettingsAppState(
@@ -495,7 +498,7 @@ class LanguageScreenshotsTest {
         )
 
         val REPORT = DoctorReport(
-            version = "0.12.0",
+            version = BuildConfig.VERSION_NAME.removeSuffix("-debug"),
             host = "android",
             os = "android 16",
             time = "2026-11-10T12:00:00Z",
