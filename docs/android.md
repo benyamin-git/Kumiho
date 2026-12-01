@@ -7,7 +7,7 @@ separate service to install. A `VpnService` owns the tunnel and its
 foreground notification, and the UI is Jetpack Compose over that service.
 
 This guide describes the app as implemented for **v1.4.0**
-(`versionCode` 10100); the README carries the latest published release and
+(`versionCode` 10400); the README carries the latest published release and
 download links. Read the honesty note below before relying on it.
 
 > **Status.** The app and its unit/instrumented test suites are implemented and
@@ -227,26 +227,19 @@ it arrives.
 ## Dashboard
 
 The power control is the primary action: tap to connect or disconnect. The
-state word under it is the service's own state:
+state word beside it is the service's own state:
 
 - *Off*, *Connected*, *Proxy only*, *Connecting*, *Reconnecting*, *Waiting for
   network*, *Sign in required*, *Connection error*, *Service unavailable*,
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
-While connected the raised power deck shows the live down/up rates, the real
-location and server on its location line, and the session uptime. Up to four
-low cards appear below it while a session is active, in this order:
-
-- **Session** — uptime and up/down totals;
-- **Exit IP** — the public address the engine observed, with its country;
-- **DNS** — the in-tunnel resolver;
-- **IPv6** — the engine's IPv6 value, shown as **Blackholed** when the family is
-  blocked.
-
-The grid is two columns on a phone and four on a wide screen. A DNS or IPv6
-value the engine has not reported shows the em dash rather than a fake zero;
-Download and Upload stay in the deck instead of repeating below.
+While connected the Ledger home shows the live down/up rates and the session
+total between hairlines, then one fact panel. The panel lists the real
+location, server, exit IP with its country, DNS, IPv6 and quota; **Blackholed**
+marks the IPv6 family when it is blocked. A value the engine has not reported
+shows the em dash rather than a fake zero. **Change location** and
+**Connect**/**Disconnect** stay pinned at the bottom of the screen.
 
 The dashboard no longer shows Android's Always-on, lockdown and autoconnect
 rows, the Android VPN settings shortcut, or token and subscription expiry.
@@ -263,7 +256,7 @@ replaces a live tunnel with an error.
 
 ### Connect options
 
-The options sheet (from the power control's entry point) has:
+The options sheet (from the **Change location** action) has:
 
 - a **compact location picker** — Recommended, the saved location if there is
   one, and flagged countries expanding to cities;
@@ -981,9 +974,9 @@ sign-off has happened.
 | FxA browser sign-in (captcha, TOTP, unblock) and password fallback | Full-screen in-app **Mozilla account** WebView with redirect interception, plus paste and native Compose password/2FA with an inline image captcha and a same-attempt browser fallback over the same engine |
 | Multiple accounts and labels | Settings → Account list/add/rename/remove/re-auth; rotation stays in Settings → Connection |
 | Logout | Settings → Account confirmation, `logout`, clears every account; the signed-out group offers browser and password sign-in |
-| Connect/disconnect, saved/REC selection | Dashboard power control and connect options |
+| Connect/disconnect, saved/REC selection | Ledger power square, bottom actions and connect options |
 | Per-connect location, proxy-only, kill-switch choice | Location picker, proxy-only toggle, OS lockdown shortcut |
-| Status rows | Power deck and four live cards: Session, Exit IP, DNS and IPv6 |
+| Status rows | Ledger header and fact panel: location, server, exit IP, DNS, IPv6 and quota |
 | Locations flat server list, refresh, search and Ping all | Selection summary and Fastest sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
 | Control-plane relay, HTTP 451 handling and `allow_locked` | Region settings (URL, write-only token, Test relay) and the Locations locked footer |
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |

@@ -8,39 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
-## [1.4.2] - 2026-12-01
+## [1.4.0] - 2026-12-01
 
-An Android phone dashboard deck release on the v1.4.0 visual redesign. The
-engine, IPC and protocol v1 are unchanged.
-
-### Changed
-
-- **The Android phone dashboard raises the power control onto a deck.** The
-  144 dp control sits on the horizontal centreline with live rates above and
-  the state, location, host, uptime and actions below, all inside a raised
-  card. Session, Exit IP, DNS and IPv6 cards sit below the deck in a two-column
-  grid with 16 dp gaps and missing values shown as an em dash. The Details
-  block is gone; VPN settings stays in the options sheet. Light, Dark and OLED
-  themes and Persian RTL keep the same hierarchy.
-
-## [1.4.1] - 2026-12-01
-
-An Android phone dashboard polish release on the v1.4.0 visual redesign. The
-engine, IPC and protocol v1 are unchanged.
-
-### Changed
-
-- **The Android phone dashboard lifts the power control into an open hero.**
-  Live download and upload rates sit above the control, with the state,
-  location, host, uptime and actions below it. The control stays on the
-  horizontal centreline and above the vertical midpoint; the Session and Exit
-  IP cards remain below. Light, Dark and OLED themes and Persian RTL keep the
-  same hierarchy.
-
-## [1.4.0] - 2026-11-28
-
-A visual redesign of the Windows GUI, with matching Android phone and Android
-TV layouts. The engine, IPC and protocol v1 are unchanged.
+A visual redesign of the Windows GUI and Android TV, with the Android phone
+home now on the Ledger layout. The engine, IPC and protocol v1 are unchanged.
 
 ### Changed
 
@@ -52,12 +23,19 @@ TV layouts. The engine, IPC and protocol v1 are unchanged.
   separates failed and warning checks from passed and skipped checks; and the
   **Blocked region** guide leads with the **Option 1** hero before the network
   check and fallback routes.
-- **Android phones and Android TV share the same card hierarchy.** The phone
-  dashboard gains the raised power deck and four live tiles; Locations adds a
-  count/sort line and a wide-screen sidecar; Settings collapses into six groups
-  with live summaries; Logs gains the health strip and Problems shortcut; and
-  Diagnostics groups checks by attention. TV keeps its ten-foot focus and
-  layout rules.
+- **The Android phone home is now a Ledger.** The status header pairs a state
+  dot and word with a compact 56 dp power square; live down/up rates sit
+  between hairlines; one fact panel lists location, server, exit IP, DNS, IPv6
+  and quota; and Change location and Connect/Disconnect stay pinned at the
+  bottom. Disconnected, loading, connecting, proxy-only, error and permission
+  states keep honest empty states and notices, and missing values stay an em
+  dash. The Details block is gone; VPN settings stays in the options sheet.
+  Light, Dark and OLED themes and Persian RTL keep the same hierarchy.
+- **Android phones and Android TV keep the v1.4.0 card hierarchy outside the
+  home screen.** Locations adds a count/sort line and a wide-screen sidecar;
+  Settings collapses into six groups with live summaries; Logs gains the health
+  strip and Problems shortcut; and Diagnostics groups checks by attention. TV
+  keeps its ten-foot focus and layout rules.
 - **The Blocked region guide is consistent across platforms.** The prepared
   pass, Connect, Prepare again and Dashboard actions now appear together at the
   top, with the relay fallback marked optional and the browser caveat attached
@@ -1241,9 +1219,7 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.2...HEAD
-[1.4.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.2
-[1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.0...HEAD
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
 [1.2.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.2.0
