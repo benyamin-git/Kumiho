@@ -8,6 +8,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-01
+
+An Android phone dashboard deck release on the v1.4.0 visual redesign. The
+engine, IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **The Android phone dashboard raises the power control onto a deck.** The
+  144 dp control sits on the horizontal centreline with live rates above and
+  the state, location, host, uptime and actions below, all inside a raised
+  card. Session, Exit IP, DNS and IPv6 cards sit below the deck in a two-column
+  grid with 16 dp gaps and missing values shown as an em dash. The Details
+  block is gone; VPN settings stays in the options sheet. Light, Dark and OLED
+  themes and Persian RTL keep the same hierarchy.
+
 ## [1.4.1] - 2026-12-01
 
 An Android phone dashboard polish release on the v1.4.0 visual redesign. The
@@ -1226,7 +1241,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.2
 [1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
