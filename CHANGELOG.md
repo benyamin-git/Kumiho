@@ -8,6 +8,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-01
+
+An Android phone dashboard polish release on the v1.4.0 visual redesign. The
+engine, IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **The Android phone dashboard lifts the power control into an open hero.**
+  Live download and upload rates sit above the control, with the state,
+  location, host, uptime and actions below it. The control stays on the
+  horizontal centreline and above the vertical midpoint; the Session and Exit
+  IP cards remain below. Light, Dark and OLED themes and Persian RTL keep the
+  same hierarchy.
+
 ## [1.4.0] - 2026-11-28
 
 A visual redesign of the Windows GUI, with matching Android phone and Android
@@ -1212,7 +1226,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
 [1.2.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.2.0
