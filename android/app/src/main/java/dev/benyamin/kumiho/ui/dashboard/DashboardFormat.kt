@@ -13,7 +13,7 @@ import java.util.Locale
  * Byte, rate and date formatting with the desktop's wording
  * (`internal/gui/controller.go`): binary units, `%.1f %ciB`, and the same
  * rates/totals sentences. A missing value is null, never a fake zero;
- * callers hide the row or card instead of inventing data.
+ * callers hide the row or card, or show the em dash, instead of inventing data.
  *
  * The file is pure: no Android, no Compose, and its date output takes the zone
  * and locale from the caller so a JVM test is deterministic.
@@ -83,7 +83,7 @@ object DashboardFormat {
 
     /**
      * A date for an expiry or reset timestamp in Unix seconds, e.g.
-     * `12 Nov 2026`. Null for an absent (0) timestamp, so no row claims an
+     * `12 Nov 2026`. Null for an absent (0) timestamp, so no caller claims an
      * expiry the engine never reported.
      */
     fun dateLabel(
@@ -113,14 +113,14 @@ object DashboardFormat {
     }
 }
 
-/** How the IPv6 row presents the engine's `ipv6` value. */
+/** How the IPv6 card presents the engine's `ipv6` value. */
 sealed interface Ipv6Display {
     /** The engine reports the whole family blackholed (C1's only mode). */
     data object Blackholed : Ipv6Display
 
     data class Value(val text: String) : Ipv6Display
 
-    /** No value at all: the row shows an em dash, never a fake "none". */
+    /** No value at all: the card shows an em dash, never a fake "none". */
     data object Missing : Ipv6Display
 }
 

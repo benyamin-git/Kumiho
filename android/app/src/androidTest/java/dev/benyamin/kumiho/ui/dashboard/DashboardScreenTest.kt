@@ -29,10 +29,10 @@ import org.junit.Test
 
 /**
  * The dashboard as the user sees it: the real Compose hierarchy in the real
- * palette, with fake state. The power control, the four live tiles, the notice
- * row, the permission phase, the options sheet and the lockdown explanation are
- * asserted through the stable dashboard tags, never through a sentence that
- * copy could change.
+ * palette, with fake state. The power control, the live hero, the session and
+ * network cards, the notice row, the permission phase, the options sheet and the
+ * lockdown explanation are asserted through the stable dashboard tags, never
+ * through a sentence that copy could change.
  *
  * Only the state and the callbacks are fake; there is no engine, no service and
  * no gomobile call in this test.
@@ -69,7 +69,9 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
-        rule.onNodeWithTag(DashboardTags.DETAILS).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
+        rule.onNodeWithText("Details").assertDoesNotExist()
 
         // The cards show the engine's numbers in the desktop's wording.
         rule.onNodeWithText("United States · New York").assertExists()
@@ -78,6 +80,8 @@ class DashboardScreenTest {
         rule.onNodeWithText("edge.example.net", substring = true).assertExists()
         rule.onNodeWithText("Netherlands").assertExists()
         rule.onNodeWithText("203.0.113.7").assertExists()
+        rule.onNodeWithText("10.8.0.2").assertExists()
+        rule.onNodeWithText(text(R.string.dashboard_ipv6_blackholed)).assertExists()
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
         rule.onNodeWithText("3.4 MiB/s").assertExists()
         rule.onNodeWithText("1.2 MiB/s").assertExists()
@@ -118,6 +122,8 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.dashboard_location_recommended)).assertExists()
     }
 
@@ -131,6 +137,8 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
     }
 
     @Test
@@ -300,13 +308,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.LOCKDOWN_VPN_SETTINGS).performClick()
 
         assertEquals(listOf("vpn-settings"), calls)
-    }
-
-    @Test
-    fun alwaysOnSaysTheOsMayRestartTheTunnel() {
-        show(connectedState().copy(alwaysOn = true))
-
-        rule.onNodeWithText(text(R.string.dashboard_details_always_on_restart)).assertExists()
     }
 
     @Test

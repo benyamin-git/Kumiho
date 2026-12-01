@@ -162,7 +162,7 @@ data class DashboardActions(
 )
 
 /**
- * The stateless dashboard: hero, notice, cards and details, plus the options
+ * The stateless dashboard: control deck, notice and live cards, plus the options
  * sheet and the lockdown explanation when they are open. It makes no engine,
  * service or Android call, so a Compose test renders it from fake state.
  */
@@ -172,13 +172,15 @@ fun DashboardScreen(
     actions: DashboardActions,
     modifier: Modifier = Modifier,
 ) {
+    // The normal connected dashboard fits the phone viewport; the scroll
+    // container is a safety net for notices, larger fonts and smaller screens.
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space4)
+            .padding(horizontal = Dimens.Space5, vertical = Dimens.Space4)
             .testTag(DashboardTags.SCREEN),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space5),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         PowerHero(
@@ -194,7 +196,6 @@ fun DashboardScreen(
             )
         }
         SummaryCards(state = state, includeTrafficCards = false)
-        StatusDetails(state = state, onOpenVpnSettings = actions.onOpenVpnSettings)
     }
 
     if (state.options.open) {

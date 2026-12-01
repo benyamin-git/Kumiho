@@ -234,22 +234,25 @@ state word under it is the service's own state:
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
-While connected the raised power deck shows the real location and server on
-its location line, with the session uptime. Four low tiles appear below it
-only when their data exists, in this order:
+While connected the raised power deck shows the live down/up rates, the real
+location and server on its location line, and the session uptime. Up to four
+low cards appear below it while a session is active, in this order:
 
-- **Download** — current down rate and the session total;
-- **Upload** — current up rate and the session total;
 - **Session** — uptime and up/down totals;
-- **Exit IP** — the public address the engine observed.
+- **Exit IP** — the public address the engine observed, with its country;
+- **DNS** — the in-tunnel resolver;
+- **IPv6** — the engine's IPv6 value, shown as **Blackholed** when the family is
+  blocked.
 
-The grid is two columns on a phone and four on a wide screen; a missing value
-removes its tile rather than showing a placeholder.
+The grid is two columns on a phone and four on a wide screen. A DNS or IPv6
+value the engine has not reported shows the em dash rather than a fake zero;
+Download and Upload stay in the deck instead of repeating below.
 
-**Details** shows Always-on, lockdown, autoconnect, a shortcut to Android's
-VPN settings, token and subscription expiry, the in-tunnel DNS address, and
-IPv6 as **Blackholed**. The autoconnect row says *Follows Android's Always-on
-VPN*: the engine's desktop `autoconnect` setting is not used on Android.
+The dashboard no longer shows Android's Always-on, lockdown and autoconnect
+rows, the Android VPN settings shortcut, or token and subscription expiry.
+Always-on and autoconnect remain read-only in Settings; lockdown is also in the
+connect options sheet, and the Android VPN settings shortcut stays in both
+places. The autoconnect value still follows Android's Always-on VPN.
 
 A connection command is one-way: the UI follows the service and never invents
 a connection. The app allows one session at a time, so while a session is
@@ -651,7 +654,7 @@ or off, and there is no engine-side kill switch or autoconnect on Android.
 enabled, HTTP) proxy **without** creating a VPN interface. It needs a signed-in
 account but **no VPN permission**, because it never calls `establish()`. The
 service stays in the foreground with its notification, the dashboard shows
-**Proxy only** with the **No VPN tunnel** badge, and the Details row still says
+**Proxy only** with the **No VPN tunnel** badge, and the IPv6 card still says
 IPv6 is blackholed — but there is no tunnel to blackhole IPv6 in: apps that
 do not use the proxy are simply outside it.
 
@@ -980,7 +983,7 @@ sign-off has happened.
 | Logout | Settings → Account confirmation, `logout`, clears every account; the signed-out group offers browser and password sign-in |
 | Connect/disconnect, saved/REC selection | Dashboard power control and connect options |
 | Per-connect location, proxy-only, kill-switch choice | Location picker, proxy-only toggle, OS lockdown shortcut |
-| Status rows | Power hero, four live tiles and Details |
+| Status rows | Power deck and four live cards: Session, Exit IP, DNS and IPv6 |
 | Locations flat server list, refresh, search and Ping all | Selection summary and Fastest sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
 | Control-plane relay, HTTP 451 handling and `allow_locked` | Region settings (URL, write-only token, Test relay) and the Locations locked footer |
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |

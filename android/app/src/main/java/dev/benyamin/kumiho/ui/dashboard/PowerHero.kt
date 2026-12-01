@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.ByteRates
+import dev.benyamin.kumiho.ui.components.CardLevel
+import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoPowerButton
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
@@ -32,9 +35,9 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 
 /**
- * The connection hero: live rates, the power control on the screen centreline,
- * then the state word, location and the actions. The control is deliberately
- * above the vertical midpoint; the eye should land on it before the cards.
+ * The connection deck: live rates, the power control on the screen centreline,
+ * then the state word, location and the actions. The raised surface makes the
+ * control the first thing the eye lands on without an artificial top lift.
  */
 @Composable
 fun PowerHero(
@@ -71,114 +74,121 @@ fun PowerHero(
     }
     val rates = if (state.showTrafficCards) status?.rates else null
 
-    Column(
+    KumihoCard(
         modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        contentPadding = PaddingValues(DeckPadding),
+        level = CardLevel.Raised,
     ) {
-        if (rates != null) {
-            HeroTraffic(rates)
-        } else {
-            // Keep the control at the same height while the engine has no
-            // rates sample yet; an empty slot is honest, a fake zero is not.
-            Spacer(modifier = Modifier.height(HeroTrafficHeight))
-        }
-        Spacer(modifier = Modifier.height(HeroLift))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (rates != null) {
+                HeroTraffic(rates)
+            } else {
+                // Keep the control at the same height while the engine has no
+                // rates sample yet; an empty slot is honest, a fake zero is not.
+                Spacer(modifier = Modifier.height(HeroTrafficHeight))
+            }
+            Spacer(modifier = Modifier.height(DeckGap))
 
-        KumihoPowerButton(
-            stateLabel = label,
-            connected = state.powerConnected,
-            onToggle = onPower,
-            busy = state.powerBusy,
-            enabled = state.powerEnabled,
-            size = HeroButtonSize,
-            modifier = Modifier.testTag(DashboardTags.POWER),
-        )
-
-        Spacer(modifier = Modifier.height(Dimens.Space5))
-
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag(DashboardTags.STATE_WORD),
-        )
-        if (state.phase == DashboardPhase.PROXY_ONLY) {
-            Spacer(modifier = Modifier.height(Dimens.Space1))
-            KumihoStatusChip(
-                tone = StatusTone.Neutral,
-                label = stringResource(R.string.dashboard_proxy_only_chip),
+            KumihoPowerButton(
+                stateLabel = label,
+                connected = state.powerConnected,
+                onToggle = onPower,
+                busy = state.powerBusy,
+                enabled = state.powerEnabled,
+                size = HeroButtonSize,
+                modifier = Modifier.testTag(DashboardTags.POWER),
             )
-        }
-        if (location != null) {
-            Spacer(modifier = Modifier.height(Dimens.Space2))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CountryFlags.Flag(
-                    code = status?.location,
-                    recommended = state.locationIsRecommended,
-                    width = 24.dp,
-                    height = 18.dp,
-                )
-                Spacer(modifier = Modifier.width(Dimens.Space2))
-                Text(
-                    text = location,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag(DashboardTags.CARD_LOCATION),
+
+            Spacer(modifier = Modifier.height(DeckGap))
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag(DashboardTags.STATE_WORD),
+            )
+            if (state.phase == DashboardPhase.PROXY_ONLY) {
+                Spacer(modifier = Modifier.height(Dimens.Space2))
+                KumihoStatusChip(
+                    tone = StatusTone.Neutral,
+                    label = stringResource(R.string.dashboard_proxy_only_chip),
                 )
             }
-        }
-        if (server != null) {
-            Text(
-                text = BidiText.isolateLtr(server),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = Dimens.Space1),
-            )
-        }
-        if (uptime != null) {
-            Text(
-                text = stringResource(R.string.dashboard_uptime, uptime),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = Dimens.Space1),
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (state.phase == DashboardPhase.CONNECTING) {
-                TextButton(
-                    onClick = onPower,
-                    enabled = state.powerEnabled,
-                    modifier = Modifier
-                        .heightIn(min = Dimens.TouchTarget)
-                        .testTag(DashboardTags.CANCEL_CONNECT),
+            if (location != null) {
+                Spacer(modifier = Modifier.height(Dimens.Space2))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    CountryFlags.Flag(
+                        code = status?.location,
+                        recommended = state.locationIsRecommended,
+                        width = 24.dp,
+                        height = 18.dp,
+                    )
+                    Spacer(modifier = Modifier.width(Dimens.Space2))
                     Text(
-                        text = stringResource(R.string.dashboard_cancel_connect),
-                        style = MaterialTheme.typography.labelLarge,
+                        text = location,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag(DashboardTags.CARD_LOCATION),
                     )
                 }
             }
-            TextButton(
-                onClick = onOpenOptions,
-                modifier = Modifier
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DashboardTags.CONNECT_OPTIONS),
-            ) {
+            if (server != null) {
                 Text(
-                    text = stringResource(R.string.dashboard_connect_options),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = BidiText.isolateLtr(server),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = Dimens.Space1),
                 )
+            }
+            if (uptime != null) {
+                Text(
+                    text = stringResource(R.string.dashboard_uptime, uptime),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = Dimens.Space1),
+                )
+            }
+            Spacer(modifier = Modifier.height(DeckActionGap))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                if (state.phase == DashboardPhase.CONNECTING) {
+                    TextButton(
+                        onClick = onPower,
+                        enabled = state.powerEnabled,
+                        modifier = Modifier
+                            .heightIn(min = Dimens.TouchTarget)
+                            .testTag(DashboardTags.CANCEL_CONNECT),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.dashboard_cancel_connect),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = onOpenOptions,
+                    modifier = Modifier
+                        .heightIn(min = Dimens.TouchTarget)
+                        .testTag(DashboardTags.CONNECT_OPTIONS),
+                ) {
+                    Text(
+                        text = stringResource(R.string.dashboard_connect_options),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
         }
     }
@@ -260,8 +270,11 @@ fun phaseLabel(phase: DashboardPhase): String = stringResource(
     },
 )
 
-// 56 dp of rates + this lift + half the 180 dp control puts its centre near
-// 44% of an 844 dp phone, the height picked from option 2.
-private val HeroButtonSize = 180.dp
+// The approved deck: a 144 dp control on the centreline, generous 20 dp
+// internal padding, and no artificial top lift. The connected deck and four
+// cards stay inside the 700 dp content viewport at 412 x 844.
+private val HeroButtonSize = 144.dp
 private val HeroTrafficHeight = 56.dp
-private val HeroLift = 120.dp
+private val DeckPadding = 20.dp
+private val DeckGap = 20.dp
+private val DeckActionGap = 16.dp

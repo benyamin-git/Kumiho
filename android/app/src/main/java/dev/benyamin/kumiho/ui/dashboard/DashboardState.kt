@@ -450,9 +450,8 @@ object DashboardTags {
     const val CARD_UPLOAD = "dashboard_card_upload"
     const val CARD_EXIT = "dashboard_card_exit"
     const val CARD_SESSION = "dashboard_card_session"
-
-    const val DETAILS = "dashboard_details"
-    const val DETAILS_VPN_SETTINGS = "dashboard_details_vpn_settings"
+    const val CARD_DNS = "dashboard_card_dns"
+    const val CARD_IPV6 = "dashboard_card_ipv6"
 
     const val SHEET = "dashboard_options_sheet"
     const val SHEET_CONTENT = "dashboard_options_content"

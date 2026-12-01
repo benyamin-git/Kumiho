@@ -208,20 +208,8 @@
     <string name="dashboard_exit_title">Exit IP</string>
     <string name="dashboard_session_title">Session</string>
     <string name="dashboard_session_uptime">Up for %1$s</string>
-
-    <!-- Dashboard details. -->
-    <string name="dashboard_details_title">Details</string>
-    <string name="dashboard_details_always_on">Always-on VPN</string>
-    <string name="dashboard_details_always_on_restart">Android may start Kumiho after a reboot</string>
-    <string name="dashboard_details_lockdown">Lockdown</string>
-    <string name="dashboard_details_autoconnect">Autoconnect</string>
-    <string name="dashboard_details_autoconnect_follows">Follows Android\'s Always-on VPN</string>
-    <string name="dashboard_details_open_vpn_settings">Open Android VPN settings</string>
-    <string name="dashboard_details_token">Account token</string>
-    <string name="dashboard_details_pass">Subscription</string>
-    <string name="dashboard_details_expires">Expires %1$s</string>
-    <string name="dashboard_details_dns">DNS</string>
-    <string name="dashboard_details_ipv6">IPv6</string>
+    <string name="dashboard_dns_title">DNS</string>
+    <string name="dashboard_ipv6_title">IPv6</string>
     <string name="dashboard_ipv6_blackholed">Blackholed</string>
     <string name="dashboard_on">On</string>
     <string name="dashboard_off">Off</string>

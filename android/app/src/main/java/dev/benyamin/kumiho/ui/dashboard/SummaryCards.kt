@@ -26,11 +26,12 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 
 /**
- * The live dashboard tiles: Download, Upload, Session and Exit IP. A tile
- * exists only when the engine reports its data; there is never a fake zero.
- * Values never split mid-number, so the phone grid is two equal columns and a
- * wider screen fits four. The phone hero can own the two traffic tiles; the
- * Session and Exit IP tiles then stay below it.
+ * The live dashboard tiles: Download, Upload, Session, Exit IP, DNS and IPv6.
+ * A tile appears only when its phase can fill it; a missing sub-value uses the
+ * em dash, never a fake zero. Values never split mid-number, so the phone grid
+ * is two equal columns and a wider screen fits four. The phone deck can own the
+ * two traffic tiles; the Session, Exit IP, DNS and IPv6 tiles then stay below
+ * it.
  */
 @Composable
 fun SummaryCards(
@@ -94,17 +95,36 @@ fun SummaryCards(
             tag = DashboardTags.CARD_EXIT,
         )
     }
+    if (state.phase.active) {
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_dns_title),
+            value = status?.dns?.takeIf { it.isNotBlank() } ?: DashboardFormat.DASH,
+            note = null,
+            tag = DashboardTags.CARD_DNS,
+        )
+        val ipv6 = when (val display = ipv6Display(status?.ipv6)) {
+            Ipv6Display.Blackholed -> stringResource(R.string.dashboard_ipv6_blackholed)
+            is Ipv6Display.Value -> display.text
+            Ipv6Display.Missing -> DashboardFormat.DASH
+        }
+        tiles += Tile(
+            title = stringResource(R.string.dashboard_ipv6_title),
+            value = ipv6,
+            note = null,
+            tag = DashboardTags.CARD_IPV6,
+        )
+    }
     if (tiles.isEmpty()) return
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= WIDE_BREAKPOINT) minOf(4, tiles.size) else minOf(2, tiles.size)
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space4)) {
             tiles.chunked(columns).forEach { rowTiles ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
                 ) {
                     rowTiles.forEach { tile ->
                         Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
