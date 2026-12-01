@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho home — five studies</title>
+<link rel="icon" href="data:,">
+<style>
+  /* ---- House palette, copied from internal/gui/theme/palette.go ---- */
+  :root,
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --k-background: #fffbfe;
+    --k-on-surface: #1c1b1f;
+    --k-muted: #5f5b63;
+    --k-outline: #79747e;
+    --k-outline-soft: #d8d2da;
+    --k-surface-1: #ffffff;
+    --k-surface-2: #f9f7f9;
+    --k-surface-3: #f2eff4;
+    --k-surface-4: #ece8ee;
+    --k-surface-5: #e6e0e9;
+    --k-primary: #35639c;
+    --k-on-primary: #ffffff;
+    --k-primary-container: #d4e6fd;
+    --k-on-primary-container: #0b2039;
+    --k-profit: #146c2e;
+    --k-loss: #b3261e;
+    --k-warning: #7a5900;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --k-background: #1c1b1f;
+    --k-on-surface: #e6e1e5;
+    --k-muted: #b8b3ba;
+    --k-outline: #938f99;
+    --k-outline-soft: #3b383f;
+    --k-surface-1: #0f0d13;
+    --k-surface-2: #18161c;
+    --k-surface-3: #222026;
+    --k-surface-4: #2c2a30;
+    --k-surface-5: #36343b;
+    --k-primary: #7daeec;
+    --k-on-primary: #203550;
+    --k-primary-container: #1b4a83;
+    --k-on-primary-container: #d4e6fd;
+    --k-profit: #6dd58c;
+    --k-loss: #f2b8b5;
+    --k-warning: #ffdf9e;
+  }
+  :root[data-theme="oled"] {
+    color-scheme: dark;
+    --k-background: #000000;
+    --k-on-surface: #e8e6ea;
+    --k-muted: #b8b6bd;
+    --k-outline: #6f6a74;
+    --k-outline-soft: #2a292e;
+    --k-surface-1: #000000;
+    --k-surface-2: #0a0a0b;
+    --k-surface-3: #101012;
+    --k-surface-4: #17171a;
+    --k-surface-5: #1f1f23;
+    --k-primary: #7daeec;
+    --k-on-primary: #203550;
+    --k-primary-container: #1b4a83;
+    --k-on-primary-container: #d4e6fd;
+    --k-profit: #6dd58c;
+    --k-loss: #ffb4ab;
+    --k-warning: #ffdf9e;
+  }
+
+  /* ---- Review page ---- */
+  :root {
+    --g-bg: #ebe8ed;
+    --g-panel: #fffdfd;
+    --g-ink: #1c1b1f;
+    --g-muted: #5e5a63;
+    --g-line: #d3ced6;
+    --g-device: #17161a;
+    --g-device-edge: #39363e;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--g-bg); }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--g-bg);
+    color: var(--g-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .gallery {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 48px 32px 72px;
+  }
+  .gallery-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px;
+    align-items: end;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--g-line);
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--g-muted);
+  }
+  .gallery h1 {
+    margin: 8px 0 12px;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 650;
+    letter-spacing: -.03em;
+  }
+  .gallery-lede {
+    max-width: 68ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--g-muted);
+  }
+  .gallery-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .tool-label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--g-muted);
+  }
+  .theme-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+  }
+  .theme-switch button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--g-muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .theme-switch button[aria-pressed="true"] {
+    background: var(--g-ink);
+    color: var(--g-panel);
+  }
+  .theme-switch button:hover:not([aria-pressed="true"]) {
+    background: var(--g-bg);
+    color: var(--g-ink);
+  }
+  .theme-switch button:focus-visible {
+    outline: 2px solid var(--g-ink);
+    outline-offset: 2px;
+  }
+  .constraints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .constraint {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 8px;
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+    color: var(--g-muted);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .studies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+    gap: 56px 40px;
+    align-items: start;
+    margin-top: 48px;
+  }
+  .study { min-width: 0; }
+  .study-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--g-line);
+  }
+  .study h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+  .study-tag {
+    flex: none;
+    padding: 2px 6px;
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+    color: var(--g-muted);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .study-copy {
+    min-height: 40px;
+    margin: 4px 0 20px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--g-muted);
+  }
+  .device-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+  .device {
+    width: 410px;
+    padding: 10px;
+    border-radius: 48px;
+    background: var(--g-device);
+    box-shadow: 0 24px 56px rgba(23, 22, 26, .18);
+    outline: 1px solid var(--g-device-edge);
+  }
+  .study-notes {
+    display: grid;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 46ch;
+    color: var(--g-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .study-notes strong {
+    color: var(--g-ink);
+    font-weight: 600;
+  }
+  .gallery-foot {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--g-line);
+    color: var(--g-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* ---- Phone shell shared by every study ---- */
+  .screen {
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    border-radius: 38px;
+    background: var(--k-background);
+    color: var(--k-on-surface);
+    color-scheme: light;
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-theme="dark"] .screen,
+  :root[data-theme="oled"] .screen { color-scheme: dark; }
+  .statusbar {
+    flex: none;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--k-background);
+    color: var(--k-on-surface);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .signal {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    height: 12px;
+  }
+  .signal i {
+    display: block;
+    width: 2.5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .signal i:nth-child(1) { height: 4px; }
+  .signal i:nth-child(2) { height: 6px; }
+  .signal i:nth-child(3) { height: 9px; }
+  .signal i:nth-child(4) { height: 12px; }
+  .status-icon { width: 16px; height: 12px; display: block; }
+  .battery-icon { width: 20px; height: 12px; display: block; }
+
+  .appbar {
+    flex: none;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 24px;
+    background: var(--k-background);
+  }
+  .appbar-title {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .appbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-end: -8px;
+  }
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .appnav {
+    flex: none;
+    height: 72px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-inline: 8px;
+    background: var(--k-surface-3);
+    border-top: 1px solid var(--k-outline-soft);
+  }
+  .nav-item {
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    background: transparent;
+    color: var(--k-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .nav-icon {
+    width: 48px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+  }
+  .nav-item.active { color: var(--k-on-surface); }
+  .nav-item.active .nav-icon {
+    background: var(--k-primary-container);
+    color: var(--k-on-primary-container);
+  }
+  .nav-label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .nav-item.active .nav-label { font-weight: 600; }
+  .systembar {
+    flex: none;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--k-background);
+  }
+  .system-pill {
+    width: 96px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--k-on-surface);
+    opacity: .5;
+  }
+
+  /* ---- Shared atoms ---- */
+  .icon {
+    width: 24px;
+    height: 24px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon--fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  .icon--small { width: 18px; height: 18px; }
+  .icon--large { width: 28px; height: 28px; }
+  .icon-button {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--k-on-surface);
+    cursor: pointer;
+  }
+  .icon-button:hover { background: var(--k-surface-4); }
+  .icon-button:focus-visible,
+  .nav-item:focus-visible,
+  .power-circle:focus-visible,
+  .power-square:focus-visible,
+  .power-ring:focus-visible,
+  .quiet-power:focus-visible,
+  .text-button:focus-visible,
+  .filled-button:focus-visible,
+  .tonal-button:focus-visible,
+  .outlined-button:focus-visible {
+    outline: 2px solid var(--k-primary);
+    outline-offset: 2px;
+  }
+  .text-button {
+    min-height: 48px;
+    padding-inline: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--k-primary);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .text-button:hover { background: var(--k-surface-4); }
+  .filled-button {
+    min-height: 48px;
+    padding-inline: 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tonal-button {
+    min-height: 48px;
+    padding-inline: 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--k-primary-container);
+    color: var(--k-on-primary-container);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .outlined-button {
+    min-height: 48px;
+    padding-inline: 16px;
+    border: 1px solid var(--k-outline);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--k-on-surface);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filled-button:hover { background: color-mix(in srgb, var(--k-primary) 88%, var(--k-on-primary)); }
+  .tonal-button:hover { background: color-mix(in srgb, var(--k-primary-container) 86%, var(--k-primary)); }
+  .outlined-button:hover { background: var(--k-surface-4); }
+  .label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    color: var(--k-muted);
+  }
+  .muted { color: var(--k-muted); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--k-profit);
+  }
+  .flag {
+    width: 40px;
+    height: 28px;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 4px;
+  }
+  .flag svg { display: block; width: 100%; height: 100%; }
+
+  /* ---- Study 1: Quiet ---- */
+  .quiet-body { gap: 0; }
+  .quiet-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  .quiet-status .muted { margin-inline-start: auto; font-weight: 400; font-size: 12px; }
+  .quiet-intro { margin-top: 20px; }
+  .quiet-intro h3 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 650;
+    letter-spacing: -.03em;
+  }
+  .quiet-intro p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--k-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .quiet-power {
+    width: 100%;
+    min-height: 72px;
+    margin-top: 24px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-3);
+    color: var(--k-on-surface);
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+  }
+  .quiet-power:hover { background: var(--k-surface-4); }
+  .quiet-power-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+  }
+  .quiet-power-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .quiet-power-copy strong { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .quiet-power-copy small { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--k-muted); }
+  .quiet-power-action { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--k-primary); }
+  .quiet-rates {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .quiet-rates .label { display: block; margin-bottom: 4px; }
+  .quiet-rate-value { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; }
+  .quiet-rate-value small { margin-inline-start: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .quiet-session { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--k-muted); }
+  .quiet-location {
+    margin-top: 24px;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--k-outline-soft);
+    border-bottom: 1px solid var(--k-outline-soft);
+  }
+  .quiet-location-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--k-surface-4);
+  }
+  .quiet-location-copy { flex: 1; min-width: 0; }
+  .quiet-location-copy .label { display: block; }
+  .quiet-location-copy strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .quiet-location .text-button { margin-inline-end: -8px; }
+  .quiet-facts {
+    margin: 24px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    row-gap: 16px;
+  }
+  .quiet-facts div { min-width: 0; }
+  .quiet-facts dt { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .quiet-facts dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Study 2: Console ---- */
+  .console-body { gap: 16px; }
+  .console-deck {
+    min-height: 128px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-4);
+  }
+  .power-circle {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+    cursor: pointer;
+  }
+  .console-copy { min-width: 0; }
+  .console-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .console-location {
+    margin: 2px 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--k-muted);
+  }
+  .console-server {
+    margin: 1px 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--k-muted);
+  }
+  .console-time { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--k-muted); }
+  .console-rates {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-2);
+  }
+  .console-rate .label { display: block; }
+  .console-rate-value {
+    margin-top: 2px;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .console-rate-value small { margin-inline-start: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .console-meter {
+    height: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--k-surface-5);
+  }
+  .console-meter span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--k-primary);
+  }
+  .console-total {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--k-outline-soft);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--k-muted);
+  }
+  .console-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .console-fact {
+    min-height: 76px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-3);
+  }
+  .console-fact strong {
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .console-action { width: 100%; margin-top: auto; }
+
+  /* ---- Study 3: Atlas ---- */
+  .atlas-body { gap: 20px; }
+  .atlas-place {
+    padding: 20px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-3);
+  }
+  .atlas-place-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .atlas-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--k-surface-5);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  .atlas-place h3 {
+    margin: 16px 0 0;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 650;
+    letter-spacing: -.03em;
+  }
+  .atlas-country { margin: 0; font-size: 16px; line-height: 24px; color: var(--k-muted); }
+  .atlas-server {
+    margin: 4px 0 16px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--k-muted);
+  }
+  .atlas-place .tonal-button { width: 100%; }
+  .atlas-live {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 12px 0;
+    border-top: 1px solid var(--k-outline-soft);
+    border-bottom: 1px solid var(--k-outline-soft);
+  }
+  .atlas-live > div { min-width: 0; padding-inline: 12px; border-inline-start: 1px solid var(--k-outline-soft); }
+  .atlas-live > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+  .atlas-live > div:last-child { padding-inline-end: 0; }
+  .atlas-live .label { display: block; }
+  .atlas-live strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .atlas-list { margin: 0; }
+  .atlas-list > div {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--k-outline-soft);
+  }
+  .atlas-list > div:first-child { border-top: 1px solid var(--k-outline-soft); }
+  .atlas-list dt { margin: 0; font-size: 14px; line-height: 20px; color: var(--k-muted); }
+  .atlas-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .power-ring {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--k-primary);
+    border-radius: 50%;
+    background: var(--k-primary-container);
+    color: var(--k-primary);
+    cursor: pointer;
+  }
+
+  /* ---- Study 4: Session ---- */
+  .session-body { gap: 20px; }
+  .session-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .session-head h3 {
+    margin: 4px 0 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+  }
+  .session-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--k-surface-4);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  .session-card {
+    padding: 20px;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-3);
+  }
+  .session-clock .label { display: block; }
+  .session-clock strong {
+    display: block;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 650;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .session-rates {
+    margin: 16px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .session-rates dt { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .session-rates dd {
+    margin: 2px 0 0;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .session-rates dd small { margin-inline-start: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .session-rule {
+    margin: 20px 0 12px;
+    border-top: 1px dashed var(--k-outline-soft);
+  }
+  .route { margin: 0; padding: 0; list-style: none; }
+  .route li {
+    position: relative;
+    min-height: 40px;
+    padding-bottom: 12px;
+    display: flex;
+    gap: 12px;
+  }
+  .route li:last-child { min-height: 32px; padding-bottom: 0; }
+  .route li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 3px;
+    top: 14px;
+    bottom: 0;
+    width: 1px;
+    background: var(--k-outline);
+  }
+  .route-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    position: relative;
+    z-index: 1;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--k-primary);
+  }
+  .route-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .route-copy .label { line-height: 16px; }
+  .route-copy strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .session-disconnect { width: 100%; margin-top: 16px; }
+  .session-facts {
+    margin: 0;
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    border-top: 1px solid var(--k-outline-soft);
+  }
+  .session-facts dt { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .session-facts dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Study 5: Ledger ---- */
+  .ledger-body { gap: 16px; }
+  .ledger-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .ledger-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+  }
+  .ledger-meta { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--k-muted); font-variant-numeric: tabular-nums; }
+  .power-square {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+    cursor: pointer;
+  }
+  .ledger-rates {
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    border-top: 1px solid var(--k-outline-soft);
+    border-bottom: 1px solid var(--k-outline-soft);
+  }
+  .ledger-rates .label { display: block; }
+  .ledger-rate-value { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; }
+  .ledger-rate-value small { margin-inline-start: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .ledger-total {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--k-muted);
+  }
+  .ledger-total strong { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-on-surface); font-variant-numeric: tabular-nums; }
+  .ledger-panel {
+    overflow: hidden;
+    border: 1px solid var(--k-outline-soft);
+    border-radius: 12px;
+    background: var(--k-surface-3);
+  }
+  .ledger-list { margin: 0; }
+  .ledger-row {
+    min-height: 48px;
+    padding-inline: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid var(--k-outline-soft);
+  }
+  .ledger-row:first-child { border-top: 0; }
+  .ledger-row dt { margin: 0; flex: none; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--k-muted); }
+  .ledger-row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* ---- Responsive review page ---- */
+  @media (max-width: 1100px) {
+    .studies { grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); }
+  }
+  @media (max-width: 780px) {
+    .gallery { padding: 32px 16px 56px; }
+    .gallery-head { grid-template-columns: 1fr; align-items: start; gap: 24px; }
+    .gallery-tools { align-items: flex-start; }
+    .studies { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 480px) {
+    .device { zoom: .82; }
+    .theme-switch button { min-height: 48px; }
+  }
+  @media (max-width: 400px) {
+    .device { zoom: .74; }
+  }
+  @media (max-width: 340px) {
+    .device { zoom: .68; }
+  }
+</style>
+<script>
+  (() => {
+    try {
+      const stored = localStorage.getItem("kumiho-home-study-theme");
+      const theme = stored === "light" || stored === "dark" || stored === "oled"
+        ? stored
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    } catch (_) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <symbol id="i-power" viewBox="0 0 24 24">
+    <path d="M12 3v8"/>
+    <path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>
+  </symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24">
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+    <circle cx="15" cy="7" r="2"/>
+    <circle cx="9" cy="17" r="2"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z"/>
+    <circle cx="12" cy="10" r="2.2"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5S9.5 5.9 12 3.5Z"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.5 19 6v5.2c0 4.4-2.9 7.6-7 9.3-4.1-1.7-7-4.9-7-9.3V6l7-2.5Z"/>
+    <path d="m9 12 2 2 4-4"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <path d="m4 10 8-6 8 6v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9Z"/>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="1.4"/>
+    <circle cx="12" cy="12" r="1.4"/>
+    <circle cx="19" cy="12" r="1.4"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24">
+    <path d="m9 18 6-6-6-6"/>
+  </symbol>
+</svg>
+
+<div class="gallery">
+  <header class="gallery-head">
+    <div>
+      <p class="eyebrow">Android home · five studies</p>
+      <h1>Home, five ways.</h1>
+      <p class="gallery-lede">
+        The current screen is out of the comparison. These five start from different structures,
+        not five skins. Each is a connected phone at 390 × 844 with the real shell: a 64px top bar,
+        a three-tab bottom navigation, and the same sample session. Sample data only.
+      </p>
+      <div class="constraints" aria-label="Shared constraints">
+        <span class="constraint">One blue accent</span>
+        <span class="constraint">48px touch targets</span>
+        <span class="constraint">12px cards</span>
+        <span class="constraint">No gradients</span>
+        <span class="constraint">All content fits the viewport</span>
+      </div>
+    </div>
+    <div class="gallery-tools">
+      <span class="tool-label" id="theme-label">App theme</span>
+      <div class="theme-switch" role="group" aria-labelledby="theme-label">
+        <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-set-theme="oled" aria-pressed="false">OLED</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studies">
+    <article class="study">
+      <div class="study-head">
+        <h2>Quiet</h2>
+        <span class="study-tag">Cardless</span>
+      </div>
+      <p class="study-copy">A calm, type-led screen with one clearly pressable connection row.</p>
+      <div class="device-wrap">
+        <div class="device">
+          <div class="screen" role="group" aria-label="Quiet home screen preview">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <span class="signal"><i></i><i></i><i></i><i></i></span>
+                <svg class="status-icon" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7a6.5 6.5 0 0 1 9 0M6.2 9.4a3 3 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>
+                <svg class="battery-icon" viewBox="0 0 20 12"><rect x="1" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="11" height="6" rx="1" fill="currentColor"/><rect x="18" y="4" width="1.5" height="4" rx=".7" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <header class="appbar">
+              <span class="appbar-title">Home</span>
+              <div class="appbar-actions">
+                <button class="icon-button" type="button" aria-label="Home options"><svg class="icon"><use href="#i-tune"></use></svg></button>
+              </div>
+            </header>
+            <div class="screen-body quiet-body">
+              <div class="quiet-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Connected</span>
+                <span class="muted">42 min</span>
+              </div>
+              <div class="quiet-intro">
+                <h3>You're protected.</h3>
+                <p>Amsterdam, Netherlands · edge.example.net</p>
+              </div>
+              <button class="quiet-power" type="button" aria-label="Disconnect">
+                <span class="quiet-power-icon"><svg class="icon icon--large"><use href="#i-power"></use></svg></span>
+                <span class="quiet-power-copy"><strong>Connected</strong><small>Tap to disconnect</small></span>
+                <span class="quiet-power-action">Disconnect</span>
+              </button>
+              <div class="quiet-rates">
+                <div><span class="label">Down</span><span class="quiet-rate-value">3.4 <small>MiB/s</small></span></div>
+                <div><span class="label">Up</span><span class="quiet-rate-value">1.2 <small>MiB/s</small></span></div>
+              </div>
+              <p class="quiet-session">45.6 MiB down · 12.3 MiB up this session</p>
+              <div class="quiet-location">
+                <span class="quiet-location-icon"><svg class="icon icon--small"><use href="#i-pin"></use></svg></span>
+                <span class="quiet-location-copy"><span class="label">Location</span><strong>Amsterdam, Netherlands</strong></span>
+                <button class="text-button" type="button" aria-label="Change location">Change</button>
+              </div>
+              <dl class="quiet-facts">
+                <div><dt>Exit IP</dt><dd>203.0.113.7</dd></div>
+                <div><dt>DNS</dt><dd>10.8.0.2</dd></div>
+                <div><dt>IPv6</dt><dd>Blackholed</dd></div>
+                <div><dt>Quota</dt><dd>82% left</dd></div>
+              </dl>
+            </div>
+            <nav class="appnav" aria-label="Primary">
+              <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav-label">Home</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon"><use href="#i-pin"></use></svg></span><span class="nav-label">Locations</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon icon--fill"><use href="#i-more"></use></svg></span><span class="nav-label">More</span></button>
+            </nav>
+            <div class="systembar"><span class="system-pill"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="study-notes">
+        <li><strong>Good for:</strong> everyday use; almost no visual weight above the fold.</li>
+        <li><strong>Watch:</strong> the connection row must read as a control, not a list item.</li>
+      </ul>
+    </article>
+
+    <article class="study">
+      <div class="study-head">
+        <h2>Console</h2>
+        <span class="study-tag">Instrument</span>
+      </div>
+      <p class="study-copy">A compact control panel with live-rate bars and a factual 2 × 2 grid.</p>
+      <div class="device-wrap">
+        <div class="device">
+          <div class="screen" role="group" aria-label="Console home screen preview">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <span class="signal"><i></i><i></i><i></i><i></i></span>
+                <svg class="status-icon" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7a6.5 6.5 0 0 1 9 0M6.2 9.4a3 3 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>
+                <svg class="battery-icon" viewBox="0 0 20 12"><rect x="1" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="11" height="6" rx="1" fill="currentColor"/><rect x="18" y="4" width="1.5" height="4" rx=".7" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <header class="appbar">
+              <span class="appbar-title">Home</span>
+              <div class="appbar-actions">
+                <button class="icon-button" type="button" aria-label="Home options"><svg class="icon"><use href="#i-tune"></use></svg></button>
+              </div>
+            </header>
+            <div class="screen-body console-body">
+              <div class="console-deck">
+                <button class="power-circle" type="button" aria-label="Disconnect"><svg class="icon icon--large"><use href="#i-power"></use></svg></button>
+                <div class="console-copy">
+                  <div class="console-state"><span class="status-dot" aria-hidden="true"></span>Connected</div>
+                  <p class="console-location">Amsterdam, NL</p>
+                  <p class="console-server">edge.example.net:443</p>
+                  <span class="console-time">00:42:18</span>
+                </div>
+              </div>
+              <div class="console-rates">
+                <div class="console-rate">
+                  <span class="label">Download</span>
+                  <div class="console-rate-value">3.4 <small>MiB/s</small></div>
+                  <div class="console-meter" aria-hidden="true"><span style="width:76%"></span></div>
+                </div>
+                <div class="console-rate">
+                  <span class="label">Upload</span>
+                  <div class="console-rate-value">1.2 <small>MiB/s</small></div>
+                  <div class="console-meter" aria-hidden="true"><span style="width:32%"></span></div>
+                </div>
+                <p class="console-total">Session 45.6 MiB down · 12.3 MiB up</p>
+              </div>
+              <div class="console-grid">
+                <div class="console-fact"><span class="label">Session</span><strong>00:42:18</strong></div>
+                <div class="console-fact"><span class="label">Exit IP</span><strong>203.0.113.7</strong></div>
+                <div class="console-fact"><span class="label">DNS</span><strong>10.8.0.2</strong></div>
+                <div class="console-fact"><span class="label">IPv6</span><strong>Blackholed</strong></div>
+              </div>
+              <button class="tonal-button console-action" type="button" aria-label="Change location">Change location</button>
+            </div>
+            <nav class="appnav" aria-label="Primary">
+              <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav-label">Home</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon"><use href="#i-pin"></use></svg></span><span class="nav-label">Locations</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon icon--fill"><use href="#i-more"></use></svg></span><span class="nav-label">More</span></button>
+            </nav>
+            <div class="systembar"><span class="system-pill"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="study-notes">
+        <li><strong>Good for:</strong> seeing throughput and facts in one scan.</li>
+        <li><strong>Watch:</strong> four cards can start to feel like a dashboard again.</li>
+      </ul>
+    </article>
+
+    <article class="study">
+      <div class="study-head">
+        <h2>Atlas</h2>
+        <span class="study-tag">Location-first</span>
+      </div>
+      <p class="study-copy">Location leads; the power control moves to a quiet ring in the top bar.</p>
+      <div class="device-wrap">
+        <div class="device">
+          <div class="screen" role="group" aria-label="Atlas home screen preview">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <span class="signal"><i></i><i></i><i></i><i></i></span>
+                <svg class="status-icon" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7a6.5 6.5 0 0 1 9 0M6.2 9.4a3 3 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>
+                <svg class="battery-icon" viewBox="0 0 20 12"><rect x="1" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="11" height="6" rx="1" fill="currentColor"/><rect x="18" y="4" width="1.5" height="4" rx=".7" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <header class="appbar">
+              <span class="appbar-title">Home</span>
+              <div class="appbar-actions">
+                <button class="power-ring" type="button" aria-label="Disconnect"><svg class="icon"><use href="#i-power"></use></svg></button>
+                <button class="icon-button" type="button" aria-label="Home options"><svg class="icon"><use href="#i-tune"></use></svg></button>
+              </div>
+            </header>
+            <div class="screen-body atlas-body">
+              <section class="atlas-place" aria-labelledby="atlas-place-title">
+                <div class="atlas-place-top">
+                  <span class="flag" role="img" aria-label="Netherlands flag">
+                    <svg viewBox="0 0 30 20" preserveAspectRatio="none"><rect width="30" height="6.67" fill="#ae1c28"/><rect y="6.67" width="30" height="6.66" fill="#ffffff"/><rect y="13.33" width="30" height="6.67" fill="#21468b"/></svg>
+                  </span>
+                  <span class="atlas-status"><span class="status-dot" aria-hidden="true"></span>Connected</span>
+                </div>
+                <h3 id="atlas-place-title">Amsterdam</h3>
+                <p class="atlas-country">Netherlands</p>
+                <p class="atlas-server">edge.example.net:443</p>
+                <button class="tonal-button" type="button" aria-label="Change location">Change location</button>
+              </section>
+              <div class="atlas-live">
+                <div><span class="label">Down</span><strong>3.4 MiB/s</strong></div>
+                <div><span class="label">Up</span><strong>1.2 MiB/s</strong></div>
+                <div><span class="label">Session</span><strong>00:42:18</strong></div>
+              </div>
+              <dl class="atlas-list">
+                <div><dt>Exit IP</dt><dd>203.0.113.7</dd></div>
+                <div><dt>DNS</dt><dd>10.8.0.2</dd></div>
+                <div><dt>IPv6</dt><dd>Blackholed</dd></div>
+                <div><dt>Quota</dt><dd>82% left</dd></div>
+              </dl>
+            </div>
+            <nav class="appnav" aria-label="Primary">
+              <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav-label">Home</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon"><use href="#i-pin"></use></svg></span><span class="nav-label">Locations</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon icon--fill"><use href="#i-more"></use></svg></span><span class="nav-label">More</span></button>
+            </nav>
+            <div class="systembar"><span class="system-pill"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="study-notes">
+        <li><strong>Good for:</strong> people who change location often; the route is the story.</li>
+        <li><strong>Watch:</strong> the small top-bar power control is a deliberate trade-off.</li>
+      </ul>
+    </article>
+
+    <article class="study">
+      <div class="study-head">
+        <h2>Session</h2>
+        <span class="study-tag">Session-first</span>
+      </div>
+      <p class="study-copy">Uptime, route, and throughput become one readable session record.</p>
+      <div class="device-wrap">
+        <div class="device">
+          <div class="screen" role="group" aria-label="Session home screen preview">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <span class="signal"><i></i><i></i><i></i><i></i></span>
+                <svg class="status-icon" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7a6.5 6.5 0 0 1 9 0M6.2 9.4a3 3 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>
+                <svg class="battery-icon" viewBox="0 0 20 12"><rect x="1" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="11" height="6" rx="1" fill="currentColor"/><rect x="18" y="4" width="1.5" height="4" rx=".7" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <header class="appbar">
+              <span class="appbar-title">Home</span>
+              <div class="appbar-actions">
+                <button class="icon-button" type="button" aria-label="Home options"><svg class="icon"><use href="#i-tune"></use></svg></button>
+              </div>
+            </header>
+            <div class="screen-body session-body">
+              <div class="session-head">
+                <div><span class="label">This session</span><h3>Connected</h3></div>
+                <span class="session-live"><span class="status-dot" aria-hidden="true"></span>Live</span>
+              </div>
+              <section class="session-card" aria-label="Current session">
+                <div class="session-clock"><span class="label">Uptime</span><strong>00:42:18</strong></div>
+                <dl class="session-rates">
+                  <div><dt>Down</dt><dd>3.4 <small>MiB/s</small></dd></div>
+                  <div><dt>Up</dt><dd>1.2 <small>MiB/s</small></dd></div>
+                </dl>
+                <div class="session-rule" aria-hidden="true"></div>
+                <ol class="route" aria-label="Session route">
+                  <li><span class="route-dot" aria-hidden="true"></span><span class="route-copy"><span class="label">Location</span><strong>Amsterdam, NL</strong></span></li>
+                  <li><span class="route-dot" aria-hidden="true"></span><span class="route-copy"><span class="label">Server</span><strong>edge.example.net:443</strong></span></li>
+                  <li><span class="route-dot" aria-hidden="true"></span><span class="route-copy"><span class="label">Exit IP</span><strong>203.0.113.7</strong></span></li>
+                </ol>
+                <button class="outlined-button session-disconnect" type="button" aria-label="Disconnect"><svg class="icon icon--small" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-inline-end:6px"><use href="#i-power"></use></svg>Disconnect</button>
+              </section>
+              <dl class="session-facts">
+                <div><dt>DNS</dt><dd>10.8.0.2</dd></div>
+                <div><dt>IPv6</dt><dd>Blackholed</dd></div>
+                <div><dt>Session total</dt><dd>45.6 / 12.3 MiB</dd></div>
+                <div><dt>Quota</dt><dd>82% left</dd></div>
+              </dl>
+            </div>
+            <nav class="appnav" aria-label="Primary">
+              <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav-label">Home</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon"><use href="#i-pin"></use></svg></span><span class="nav-label">Locations</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon icon--fill"><use href="#i-more"></use></svg></span><span class="nav-label">More</span></button>
+            </nav>
+            <div class="systembar"><span class="system-pill"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="study-notes">
+        <li><strong>Good for:</strong> making the live session the main object on the screen.</li>
+        <li><strong>Watch:</strong> one large card; keep the route from becoming a report.</li>
+      </ul>
+    </article>
+
+    <article class="study">
+      <div class="study-head">
+        <h2>Ledger</h2>
+        <span class="study-tag">Data-dense</span>
+      </div>
+      <p class="study-copy">An operational readout: status, rates, then every fact in one list.</p>
+      <div class="device-wrap">
+        <div class="device">
+          <div class="screen" role="group" aria-label="Ledger home screen preview">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="status-icons" aria-hidden="true">
+                <span class="signal"><i></i><i></i><i></i><i></i></span>
+                <svg class="status-icon" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7a6.5 6.5 0 0 1 9 0M6.2 9.4a3 3 0 0 1 3.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".9" fill="currentColor"/></svg>
+                <svg class="battery-icon" viewBox="0 0 20 12"><rect x="1" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3" width="11" height="6" rx="1" fill="currentColor"/><rect x="18" y="4" width="1.5" height="4" rx=".7" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <header class="appbar">
+              <span class="appbar-title">Home</span>
+              <div class="appbar-actions">
+                <button class="icon-button" type="button" aria-label="Home options"><svg class="icon"><use href="#i-tune"></use></svg></button>
+              </div>
+            </header>
+            <div class="screen-body ledger-body">
+              <div class="ledger-top">
+                <div>
+                  <div class="ledger-state"><span class="status-dot" aria-hidden="true"></span>Connected</div>
+                  <p class="ledger-meta">00:42:18 · Amsterdam, Netherlands</p>
+                </div>
+                <button class="power-square" type="button" aria-label="Disconnect"><svg class="icon"><use href="#i-power"></use></svg></button>
+              </div>
+              <div class="ledger-rates">
+                <div><span class="label">Down</span><div class="ledger-rate-value">3.4 <small>MiB/s</small></div></div>
+                <div><span class="label">Up</span><div class="ledger-rate-value">1.2 <small>MiB/s</small></div></div>
+                <div class="ledger-total"><span>Session total</span><strong>45.6 / 12.3 MiB</strong></div>
+              </div>
+              <div class="ledger-panel">
+                <dl class="ledger-list">
+                  <div class="ledger-row"><dt>Location</dt><dd>Amsterdam, Netherlands</dd></div>
+                  <div class="ledger-row"><dt>Server</dt><dd>edge.example.net:443</dd></div>
+                  <div class="ledger-row"><dt>Exit IP</dt><dd>203.0.113.7</dd></div>
+                  <div class="ledger-row"><dt>DNS</dt><dd>10.8.0.2</dd></div>
+                  <div class="ledger-row"><dt>IPv6</dt><dd>Blackholed</dd></div>
+                  <div class="ledger-row"><dt>Quota</dt><dd>82% left</dd></div>
+                </dl>
+              </div>
+              <div class="ledger-actions">
+                <button class="tonal-button" type="button" aria-label="Change location">Change location</button>
+                <button class="outlined-button" type="button" aria-label="Disconnect">Disconnect</button>
+              </div>
+            </div>
+            <nav class="appnav" aria-label="Primary">
+              <button class="nav-item active" type="button" aria-current="page"><span class="nav-icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav-label">Home</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon"><use href="#i-pin"></use></svg></span><span class="nav-label">Locations</span></button>
+              <button class="nav-item" type="button"><span class="nav-icon"><svg class="icon icon--fill"><use href="#i-more"></use></svg></span><span class="nav-label">More</span></button>
+            </nav>
+            <div class="systembar"><span class="system-pill"></span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="study-notes">
+        <li><strong>Good for:</strong> people who want the network facts without hunting.</li>
+        <li><strong>Watch:</strong> it is the least warm of the five and the most table-like.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="gallery-foot">
+    Static studies only; no engine, service, or production screen was changed. The sample data uses
+    documentation-only IP ranges. Pick a direction and I will implement that one — not a blend of all five.
+  </footer>
+</div>
+
+<script>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll("[data-set-theme]"));
+    const themes = new Set(["light", "dark", "oled"]);
+    const setTheme = (theme, persist) => {
+      if (!themes.has(theme)) return;
+      document.documentElement.dataset.theme = theme;
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
+      }
+      if (persist) {
+        try { localStorage.setItem("kumiho-home-study-theme", theme); } catch (_) {}
+      }
+    };
+    for (const button of buttons) {
+      button.addEventListener("click", () => setTheme(button.dataset.setTheme, true));
+    }
+    setTheme(document.documentElement.dataset.theme || "light", false);
+  })();
+</script>
+</body>
+</html>
