@@ -23,6 +23,7 @@ import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.ServiceState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -80,8 +81,20 @@ class DashboardScreenTest {
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
         rule.onNodeWithText("3.4 MiB/s").assertExists()
         rule.onNodeWithText("1.2 MiB/s").assertExists()
-        rule.onNodeWithText("Total 45.6 MiB").assertExists()
-        rule.onNodeWithText("Total 12.3 MiB").assertExists()
+    }
+
+    @Test
+    fun thePowerControlSitsOnTheCentrelineAboveTheMidpoint() {
+        show(connectedState())
+
+        val screen = rule.onNodeWithTag(DashboardTags.SCREEN).fetchSemanticsNode().boundsInRoot
+        val power = rule.onNodeWithTag(DashboardTags.POWER).fetchSemanticsNode().boundsInRoot
+
+        assertEquals(screen.center.x, power.center.x, 1f)
+        assertTrue(
+            "the power control must sit above the screen midpoint",
+            power.center.y < screen.center.y,
+        )
     }
 
     @Test

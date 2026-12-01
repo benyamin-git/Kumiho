@@ -26,15 +26,17 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 
 /**
- * The four live dashboard tiles: Download, Upload, Session and Exit IP. A
- * tile exists only when the engine reports its data; there is never a fake
- * zero. Values never split mid-number, so the phone grid is two equal columns
- * and a wider screen fits four.
+ * The live dashboard tiles: Download, Upload, Session and Exit IP. A tile
+ * exists only when the engine reports its data; there is never a fake zero.
+ * Values never split mid-number, so the phone grid is two equal columns and a
+ * wider screen fits four. The phone hero can own the two traffic tiles; the
+ * Session and Exit IP tiles then stay below it.
  */
 @Composable
 fun SummaryCards(
     state: DashboardState,
     modifier: Modifier = Modifier,
+    includeTrafficCards: Boolean = true,
 ) {
     val status = state.status
     val language = LocalAppLanguage.current
@@ -52,7 +54,7 @@ fun SummaryCards(
     }
     val totalsLabel = DashboardFormat.totalsLabel(totals, language)
     val tiles = mutableListOf<Tile>()
-    if (showTraffic) {
+    if (includeTrafficCards && showTraffic) {
         tiles += Tile(
             title = stringResource(R.string.dashboard_download_title),
             value = rateValue(rates?.down ?: 0.0),
@@ -155,15 +157,6 @@ private fun TileCard(tile: Tile, modifier: Modifier = Modifier) {
         }
     }
 }
-
-@Composable
-private fun rateValue(bytesPerSecond: Double): String = stringResource(
-    R.string.dashboard_rate_value,
-    DashboardFormat.humanBytes(
-        bytesPerSecond.toLong(),
-        LocalAppLanguage.current,
-    ),
-)
 
 /** The shell's rail breakpoint; below it the tiles stay two per row. */
 private val WIDE_BREAKPOINT = 600.dp
