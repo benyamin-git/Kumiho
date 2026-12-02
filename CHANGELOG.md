@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
+A documentation and screenshot refresh on the v1.4.0 release. The engine,
+IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **The committed Android captures match the v1.4.0 layouts.** The phone
+  Locations and Settings, TV Home, and Persian phone Settings and TV Home
+  screenshots were regenerated. The English Settings capture shows a loaded
+  sample account, and the Persian Settings capture reports the current version.
+
 ## [1.4.0] - 2026-12-01
 
 A visual redesign of the Windows GUI and Android TV, with the Android phone
@@ -1219,7 +1231,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
 [1.2.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.2.0
