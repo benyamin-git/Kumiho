@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-03
+
+A new house icon on every surface. The engine, IPC and protocol v1 are
+unchanged.
+
 ### Changed
 
 - **The Kumiho icon is now the two-sign house mark.** The Android adaptive,
@@ -1239,7 +1244,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.3
 [1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
