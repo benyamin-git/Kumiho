@@ -37,7 +37,7 @@ user-visible string** (mind the `...` vs `…` differences — they are real).
 ## Shell (always-visible frame)
 
 **Reached:** the app starts with the shell. Window title `Kumiho`; taskbar and
-tray icon is the Kumiho two-sign artwork.
+tray icon is the Kumiho fox artwork.
 
 **Layout, top to bottom:**
 
@@ -770,8 +770,8 @@ local error → health running → health summary → the view-model's login err
 
 # Tray
 
-**Icon:** a single static two-sign Kumiho icon in the notification area while
-the app runs (no per-state icon variants; state lives in the tooltip and menu).
+**Icon:** a single static fox icon in the notification area while the app
+runs (no per-state icon variants; state lives in the tooltip and menu).
 
 **Tooltip:** `Kumiho — <state word>` where the state word is exactly the
 header's word (`Loading...`, `Status unavailable`, `Daemon unreachable`,

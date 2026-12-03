@@ -10,8 +10,8 @@
     <color name="kumiho_on_surface">#1c1b1f</color>
 
     <!--
-      The adaptive icon background: the pure black tile of the house mark,
-      named so the adaptive XML never carries a component hex.
+      The adaptive icon background: the house blue light primary, named so the
+      adaptive XML never carries a component hex.
     -->
-    <color name="ic_launcher_background">#000000</color>
+    <color name="ic_launcher_background">#35639c</color>
 </resources>
