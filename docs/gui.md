@@ -88,7 +88,7 @@ The installer is idempotent. Beyond installing the service, the CLI and
 `wintun.dll` (see [install.md](install.md#windows-11)), it also:
 
 - installs `kumiho-gui.exe` into `%ProgramFiles%\Kumiho`,
-- creates a **Start Menu** shortcut named `Kumiho` with the fox icon and the
+- creates a **Start Menu** shortcut named `Kumiho` with the Kumiho icon and the
   description `Kumiho VPN`,
 - adds a **login entry** so the app starts in the tray when you sign in (a
   `Kumiho GUI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`

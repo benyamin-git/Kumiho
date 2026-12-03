@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Adaptive launcher icon. Background is the house blue light primary as a
-     named colour; the artwork fills the 72dp visible viewport of the 108dp
-     foreground so launcher masks never clip the fox. The monochrome layer
-     feeds Android 13+ themed icons. -->
+<!-- Adaptive launcher icon. Background is the pure black tile as a named
+     colour; the two-sign artwork maps the approved 1024 tile to the central
+     72dp visible area of the 108dp foreground, matching the approved master. The
+     monochrome layer feeds Android 13+ themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />

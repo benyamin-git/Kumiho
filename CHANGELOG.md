@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **The Kumiho icon is now the two-sign house mark.** The Android adaptive,
+  monochrome and TV launcher icons, the Windows executable and tray icon, and
+  the embedded Windows resource use the approved `ku` + `mi` Old Persian
+  cuneiform pair, white on a pure black tile. The adaptive foreground maps the
+  tile to the central 72 dp viewport.
+
 ## [1.4.1] - 2026-12-02
 
 A documentation and screenshot refresh on the v1.4.0 release. The engine,
