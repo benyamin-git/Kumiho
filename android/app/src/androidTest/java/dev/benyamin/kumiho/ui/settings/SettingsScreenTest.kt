@@ -365,6 +365,7 @@ class SettingsScreenTest {
 
         scrollTo(SettingsTags.UPDATE_INSTALL)
         rule.onNodeWithTag(SettingsTags.UPDATE_INSTALL).performClick()
+        scrollTo(SettingsTags.UPDATE_OPEN)
         rule.onNodeWithTag(SettingsTags.UPDATE_OPEN).performClick()
 
         assertEquals(
@@ -399,6 +400,7 @@ class SettingsScreenTest {
     fun theAndroidStateRowsOpenTheirSystemPages() {
         show()
 
+        scrollTo(SettingsTags.NOTIFICATIONS_OPEN)
         rule.onNodeWithTag(SettingsTags.NOTIFICATIONS_OPEN).performClick()
         scrollTo(SettingsTags.BATTERY_OPEN)
         rule.onNodeWithTag(SettingsTags.BATTERY_OPEN).performClick()
