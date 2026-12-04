@@ -8,6 +8,54 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+
+A design-system release across the Windows GUI and the Android phone and TV
+apps, including a new typeface. The engine, IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **JetBrains Mono is now the Latin and UI typeface on every surface.** The
+  Windows GUI and the phone and TV apps ship the variable JetBrains Mono face
+  (SIL OFL) and keep Vazirmatn for Persian, on the closed 12/14/16/20/24/32
+  scale with tabular figures, uppercase micro-labels and no synthetic tracking
+  or uppercasing in Persian.
+- **The three themes share one set of neutral rungs and outline roles.** Light,
+  Dark and OLED use fixed surface-container rungs and borderless tables. The
+  new `outline-variant`, `outline-soft`, `primary-surface` and `primary-line`
+  roles drive card hairlines, row dividers and accent panels, with contrast
+  guardrails in the Go and Android theme tests.
+- **One accent feature panel per screen.** The Windows dashboard deck,
+  locations selection, diagnostics summary, account strip, logs health strip
+  and guide hero, and the Android dashboard, locations selection, diagnostics
+  summary, logs health strip and guide hero, now share the same tinted panel
+  with a primary hairline. Actions inside stay tonal or text.
+- **Controls follow one shape and selected-state grammar.** Buttons are 8 dp,
+  chips are 6 dp with an `outline-variant` hairline, cards use rung-2 fills,
+  and a selected segmented choice or filter chip is rung 2 with a primary line
+  and primary text. The TV rail and buttons use the same selected state.
+- **The Windows GUI adopts the house system.** The account strip, logs health
+  strip, guide hero and diagnostics summary are accent panels; sign-out is a
+  quiet loss outline until its confirmation; the selected options, dividers
+  and tables use the new roles; and the stray monospace stacks now resolve to
+  JetBrains Mono.
+- **The Android phone app adopts the house system.** Dashboard, guide,
+  diagnostics and logs gain their accent panels; locations keep the selected
+  summary above rung-2 server cards; the segmented Language and Theme controls
+  use the house selected state; every Material button call site uses the 8 dp
+  shape; and the guide keeps Connect, Prepare again and Dashboard on separate
+  lines.
+- **The Android TV app adopts the house system and drops the redundant shell
+  top bar.** Pages no longer repeat their title or clip the Home screen. Logs
+  are reflowed around the accent health strip with a filter row and
+  search/Clear/Share line, Setup is a stable two-pane layout, Locations focuses
+  the Fastest card on entry, and the rail and buttons use the house selected
+  state.
+- **Docs and capture coverage match the new system.** The Android and Android
+  TV guides, the design notes and the font notices are updated, and the
+  instrumented capture suites now cover the guide, TV Logs, Diagnostics and
+  Setup, plus an OLED first-run sign-in.
+
 ## [1.4.1] - 2026-12-02
 
 A documentation and screenshot refresh on the v1.4.0 release. The engine,
@@ -1231,7 +1279,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.0
 [1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
 [1.3.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.3.0
