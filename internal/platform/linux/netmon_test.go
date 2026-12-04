@@ -42,6 +42,11 @@ func TestCoalesceCollapsesBurst(t *testing.T) {
 	for i := 0; i < 3; i++ {
 		src <- struct{}{}
 	}
+	// Close the source so the burst is fixed. The coalescer finishes the
+	// third event's pending send before it observes the close; letting that
+	// settle keeps an in-flight wake-up from looking like a second burst.
+	close(src)
+	time.Sleep(20 * time.Millisecond)
 
 	select {
 	case <-events:
