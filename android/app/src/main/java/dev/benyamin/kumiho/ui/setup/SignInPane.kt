@@ -169,6 +169,7 @@ fun SignInPane(
             SignInPhase.EMAIL -> {
                 if (onBrowser != null) {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = onBrowser,
                         enabled = !state.busy,
                         modifier = Modifier
@@ -209,6 +210,7 @@ fun SignInPane(
                         .testTag(SetupTags.SIGN_IN_EMAIL),
                 )
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = { onSubmitEmail(email) },
                     enabled = !state.busy,
                     modifier = Modifier
@@ -265,6 +267,7 @@ fun SignInPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         val value = password
                         password = ""
@@ -340,6 +343,7 @@ fun SignInPane(
                         .testTag(SetupTags.SIGN_IN_CODE),
                 )
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         val value = code
                         code = ""
@@ -416,6 +420,7 @@ fun SignInPane(
                         .testTag(SetupTags.SIGN_IN_CAPTCHA),
                 )
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         val value = captcha
                         captcha = ""
@@ -486,6 +491,7 @@ fun SignInPane(
                     )
                 }
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onRecheck,
                     enabled = !state.busy,
                     modifier = Modifier

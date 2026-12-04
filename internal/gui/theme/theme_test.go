@@ -8,11 +8,11 @@ import (
 
 // The values pinned in this file are the house-style reference's documented
 // palette (design skill, references/house-style.md): the twelve table
-// primaries, the neutral table including both ladder endpoints and the fixed
-// OLED ladder, and the status table. Values the reference leaves implicit
-// (secondary/tertiary families, interpolated light/dark ladder middle steps)
-// were produced by the same documented factors in an independent reference
-// implementation and are pinned so factor drift fails here.
+// primaries, the neutral table with the fixed five-rung ladder and the two
+// outline roles, the accent feature panel and the status table. Values the
+// reference leaves implicit (secondary/tertiary families) were produced by
+// the same documented factors in an independent reference implementation and
+// are pinned so factor drift fails here.
 
 func TestThemeConstants(t *testing.T) {
 	if Light != "light" || Dark != "dark" || OLED != "oled" {
@@ -70,40 +70,66 @@ func TestDocumentedPrimaries(t *testing.T) {
 }
 
 // TestNeutralsAndContainers checks the neutral table (background, on-surface,
-// outline) and the full five-step container ladder for each theme. The
-// light/dark middle steps are the OKLCH interpolation of the table's
-// endpoints; OLED's ladder is the fixed house ladder.
+// outline, outline-variant, outline-soft) and the fixed five-step container
+// ladder for each theme.
 func TestNeutralsAndContainers(t *testing.T) {
 	cases := []struct {
 		theme    Theme
 		bg       string
 		onS      string
 		outline  string
+		variant  string
+		soft     string
 		containr [5]string
 	}{
-		{Light, "#fffbfe", "#1c1b1f", "#79747e",
-			[5]string{"#ffffff", "#f9f7f9", "#f2eff4", "#ece8ee", "#e6e0e9"}},
-		{Dark, "#1c1b1f", "#e6e1e5", "#938f99",
-			[5]string{"#0f0d13", "#18161c", "#222026", "#2c2a30", "#36343b"}},
-		{OLED, "#000000", "#e8e6ea", "#6f6a74",
-			[5]string{"#000000", "#0a0a0b", "#101012", "#17171a", "#1f1f23"}},
+		{Light, "#fffbfe", "#1c1b1f", "#79747e", "#cac4d0", "#ece6ea",
+			[5]string{"#ffffff", "#f8f4f6", "#f2ecef", "#ece5e9", "#e6e0e9"}},
+		{Dark, "#141318", "#e6e1e5", "#938f99", "#35333b", "#242229",
+			[5]string{"#17161b", "#1a191e", "#1d1c21", "#211f25", "#242228"}},
+		{OLED, "#000000", "#e8e6ea", "#6f6a74", "#232328", "#17171a",
+			[5]string{"#060608", "#0a0a0b", "#0e0e10", "#121214", "#161618"}},
 	}
 	for _, tc := range cases {
 		vars := cssVars(t, tc.theme, "blue")
-		if got := vars["--background"]; got != tc.bg {
-			t.Errorf("CSS(%s, blue) --background = %s; want %s", tc.theme, got, tc.bg)
-		}
-		if got := vars["--on-surface"]; got != tc.onS {
-			t.Errorf("CSS(%s, blue) --on-surface = %s; want %s", tc.theme, got, tc.onS)
-		}
-		if got := vars["--outline"]; got != tc.outline {
-			t.Errorf("CSS(%s, blue) --outline = %s; want %s", tc.theme, got, tc.outline)
+		for name, want := range map[string]string{
+			"--background":      tc.bg,
+			"--on-surface":      tc.onS,
+			"--outline":         tc.outline,
+			"--outline-variant": tc.variant,
+			"--outline-soft":    tc.soft,
+		} {
+			if got := vars[name]; got != want {
+				t.Errorf("CSS(%s, blue) %s = %s; want %s", tc.theme, name, got, want)
+			}
 		}
 		for i, want := range tc.containr {
 			name := fmt.Sprintf("--surface-container-%d", i+1)
 			if got := vars[name]; got != want {
 				t.Errorf("CSS(%s, blue) %s = %s; want %s", tc.theme, name, got, want)
 			}
+		}
+	}
+}
+
+// TestAccentFeaturePanel checks the documented blue accent panel values: the
+// light surface uses the boundary clip the reference table is based on.
+func TestAccentFeaturePanel(t *testing.T) {
+	cases := []struct {
+		theme Theme
+		surf  string
+		line  string
+	}{
+		{Light, "#ecf4ff", "#b0c6e4"},
+		{Dark, "#161d27", "#2c3e56"},
+		{OLED, "#0a1019", "#25384f"},
+	}
+	for _, tc := range cases {
+		vars := cssVars(t, tc.theme, "blue")
+		if got := vars["--primary-surface"]; got != tc.surf {
+			t.Errorf("CSS(%s, blue) --primary-surface = %s; want %s", tc.theme, got, tc.surf)
+		}
+		if got := vars["--primary-line"]; got != tc.line {
+			t.Errorf("CSS(%s, blue) --primary-line = %s; want %s", tc.theme, got, tc.line)
 		}
 	}
 }
@@ -142,9 +168,9 @@ func TestCSSBlock(t *testing.T) {
 		theme Theme
 		want  string
 	}{
-		{Light, ":root{color-scheme:light;--primary:#35639c;--on-primary:#ffffff;--primary-container:#d4e6fd;--on-primary-container:#0b2039;--surface-tint:#35639c;--inverse-primary:#a8ccfa;--secondary:#486180;--on-secondary:#ffffff;--secondary-container:#d6e5f8;--on-secondary-container:#071c36;--tertiary:#754f86;--on-tertiary:#ffffff;--tertiary-container:#eeddf5;--on-tertiary-container:#2c0c39;--background:#fffbfe;--on-surface:#1c1b1f;--outline:#79747e;--surface-container-1:#ffffff;--surface-container-2:#f9f7f9;--surface-container-3:#f2eff4;--surface-container-4:#ece8ee;--surface-container-5:#e6e0e9;--profit:#146c2e;--loss:#b3261e;--warning:#7a5900}"},
-		{Dark, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#1c1b1f;--on-surface:#e6e1e5;--outline:#938f99;--surface-container-1:#0f0d13;--surface-container-2:#18161c;--surface-container-3:#222026;--surface-container-4:#2c2a30;--surface-container-5:#36343b;--profit:#6dd58c;--loss:#f2b8b5;--warning:#ffdf9e}"},
-		{OLED, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#000000;--on-surface:#e8e6ea;--outline:#6f6a74;--surface-container-1:#000000;--surface-container-2:#0a0a0b;--surface-container-3:#101012;--surface-container-4:#17171a;--surface-container-5:#1f1f23;--profit:#6dd58c;--loss:#ffb4ab;--warning:#ffdf9e}"},
+		{Light, ":root{color-scheme:light;--primary:#35639c;--on-primary:#ffffff;--primary-container:#d4e6fd;--on-primary-container:#0b2039;--surface-tint:#35639c;--inverse-primary:#a8ccfa;--primary-surface:#ecf4ff;--primary-line:#b0c6e4;--secondary:#486180;--on-secondary:#ffffff;--secondary-container:#d6e5f8;--on-secondary-container:#071c36;--tertiary:#754f86;--on-tertiary:#ffffff;--tertiary-container:#eeddf5;--on-tertiary-container:#2c0c39;--background:#fffbfe;--on-surface:#1c1b1f;--outline:#79747e;--outline-variant:#cac4d0;--outline-soft:#ece6ea;--surface-container-1:#ffffff;--surface-container-2:#f8f4f6;--surface-container-3:#f2ecef;--surface-container-4:#ece5e9;--surface-container-5:#e6e0e9;--profit:#146c2e;--loss:#b3261e;--warning:#7a5900}"},
+		{Dark, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#161d27;--primary-line:#2c3e56;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#141318;--on-surface:#e6e1e5;--outline:#938f99;--outline-variant:#35333b;--outline-soft:#242229;--surface-container-1:#17161b;--surface-container-2:#1a191e;--surface-container-3:#1d1c21;--surface-container-4:#211f25;--surface-container-5:#242228;--profit:#6dd58c;--loss:#f2b8b5;--warning:#ffdf9e}"},
+		{OLED, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#0a1019;--primary-line:#25384f;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#000000;--on-surface:#e8e6ea;--outline:#6f6a74;--outline-variant:#232328;--outline-soft:#17171a;--surface-container-1:#060608;--surface-container-2:#0a0a0b;--surface-container-3:#0e0e10;--surface-container-4:#121214;--surface-container-5:#161618;--profit:#6dd58c;--loss:#ffb4ab;--warning:#ffdf9e}"},
 	}
 	for _, tc := range cases {
 		got, err := CSS(tc.theme, "blue")

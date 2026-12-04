@@ -50,6 +50,9 @@
 
 .onb__title {
   font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  line-height: 30px;
 }
 
 .onb__progress {
@@ -309,7 +312,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding-block-end: var(--space-4);
-  border-block-end: 1px solid var(--hairline);
+  border-block-end: 1px solid var(--row-divider);
 }
 
 .onb__language-label {
@@ -328,9 +331,9 @@
 }
 
 .onb__language-option[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 0 0 var(--focus-ring-w) var(--primary);
+  border-color: var(--primary-line);
+  background: var(--surface-container-2);
+  color: var(--primary);
 }
 
 .onb__language-note {
@@ -344,7 +347,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-sm);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);
@@ -381,7 +384,7 @@
   padding: var(--space-4);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  background: var(--surface-container-1);
+  background: var(--surface-container-2);
 }
 
 .onb__browser-url {

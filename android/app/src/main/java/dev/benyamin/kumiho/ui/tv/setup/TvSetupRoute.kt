@@ -140,47 +140,47 @@ internal fun TvSetupScreen(
         stepScroll.scrollTo(0)
     }
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = TvDimens.OverscanHorizontal, vertical = TvDimens.OverscanVertical),
-        horizontalArrangement = Arrangement.spacedBy(TvDimens.Space4),
+        verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TvDimens.Space2),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(TvDimens.Space2),
-            ) {
-                if (state.step != SetupStep.CONSENT) {
-                    TvButton(
-                        label = stringResource(R.string.setup_back),
-                        onClick = actions.onBack,
-                        modifier = Modifier.testTag(SetupTags.BACK),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.setup_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = colors.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.setup_step_position, state.step.number),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.testTag(SetupTags.TOP_BAR),
+            if (state.step != SetupStep.CONSENT) {
+                TvButton(
+                    label = stringResource(R.string.setup_back),
+                    onClick = actions.onBack,
+                    modifier = Modifier.testTag(SetupTags.BACK),
                 )
             }
-            StepLine(current = state.step)
+            Text(
+                text = stringResource(R.string.setup_title),
+                style = MaterialTheme.typography.displaySmall,
+                color = colors.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.setup_step_position, state.step.number),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.testTag(SetupTags.TOP_BAR),
+            )
+        }
+        // The numbered trail spans both panes; inside the half-width content
+        // pane the four labels wrap at ten-foot type sizes.
+        StepLine(current = state.step)
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(TvDimens.Space4),
+        ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .weight(1f)
+                    .fillMaxSize()
                     .verticalScroll(stepScroll),
                 verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
             ) {
@@ -207,82 +207,82 @@ internal fun TvSetupScreen(
                     )
                 }
             }
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
-        ) {
-            state.error?.let { failure ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(colors.errorContainer)
-                        .border(1.dp, colors.error, MaterialTheme.shapes.small)
-                        .padding(TvDimens.Space2)
-                        .testTag(SetupTags.ERROR),
-                    verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
-                ) {
-                    Text(
-                        text = stringResource(R.string.setup_error_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = colors.onErrorContainer,
-                    )
-                    Text(
-                        text = failure,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onErrorContainer,
-                    )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
+            ) {
+                state.error?.let { failure ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.errorContainer)
+                            .border(1.dp, colors.error, MaterialTheme.shapes.small)
+                            .padding(TvDimens.Space2)
+                            .testTag(SetupTags.ERROR),
+                        verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.setup_error_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onErrorContainer,
+                        )
+                        Text(
+                            text = failure,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onErrorContainer,
+                        )
+                    }
                 }
-            }
-            if (state.step == SetupStep.ALWAYS_ON) {
-                if (state.canConnectNow) {
-                    TvButton(
-                        label = stringResource(R.string.setup_finish_connect),
-                        onClick = actions.onFinishAndConnect,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(SetupTags.CONNECT_NOW),
-                        enabled = !state.finishing,
-                        primary = true,
-                    )
-                    TvButton(
-                        label = stringResource(R.string.setup_finish_without_connect),
-                        onClick = actions.onFinish,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(SetupTags.FINISH),
-                        enabled = !state.finishing,
-                    )
+                if (state.step == SetupStep.ALWAYS_ON) {
+                    if (state.canConnectNow) {
+                        TvButton(
+                            label = stringResource(R.string.setup_finish_connect),
+                            onClick = actions.onFinishAndConnect,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(SetupTags.CONNECT_NOW),
+                            enabled = !state.finishing,
+                            primary = true,
+                        )
+                        TvButton(
+                            label = stringResource(R.string.setup_finish_without_connect),
+                            onClick = actions.onFinish,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(SetupTags.FINISH),
+                            enabled = !state.finishing,
+                        )
+                    } else {
+                        TvButton(
+                            label = stringResource(R.string.setup_finish),
+                            onClick = actions.onFinish,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(SetupTags.FINISH),
+                            enabled = !state.finishing,
+                            primary = true,
+                        )
+                    }
                 } else {
                     TvButton(
-                        label = stringResource(R.string.setup_finish),
-                        onClick = actions.onFinish,
+                        label = stringResource(R.string.setup_continue),
+                        onClick = actions.onContinue,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(SetupTags.FINISH),
-                        enabled = !state.finishing,
+                            .testTag(SetupTags.CONTINUE),
+                        enabled = state.canContinue && !state.finishing,
                         primary = true,
                     )
                 }
-            } else {
-                TvButton(
-                    label = stringResource(R.string.setup_continue),
-                    onClick = actions.onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(SetupTags.CONTINUE),
-                    enabled = state.canContinue && !state.finishing,
-                    primary = true,
+                Text(
+                    text = stringResource(R.string.always_on_finish_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
                 )
             }
-            Text(
-                text = stringResource(R.string.always_on_finish_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
         }
     }
 }
@@ -298,22 +298,13 @@ private fun StepLine(current: SetupStep) {
     ) {
         SetupStep.entries.forEach { step ->
             val isCurrent = step == current
-            Column(
+            Text(
+                text = stringResource(setupStepLabel(step)),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (isCurrent) colors.primary else colors.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.setup_step_position, step.number),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isCurrent) colors.primary else colors.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(setupStepLabel(step)),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (isCurrent) colors.onSurface else colors.onSurfaceVariant,
-                )
-            }
+            )
         }
     }
 }
@@ -337,7 +328,7 @@ private fun ConsentStep(state: SetupState, actions: SetupActions, focus: FocusRe
                 label = languageLabel(option),
                 onClick = { actions.onLanguageSelected(option) },
                 enabled = !state.languageBusy,
-                primary = state.languagePreference == option,
+                selected = state.languagePreference == option,
             )
         }
     }

@@ -30,8 +30,11 @@ import dev.benyamin.kumiho.engine.Accounts
 import dev.benyamin.kumiho.engine.DoctorCheck
 import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
+import dev.benyamin.kumiho.engine.EngineStatus
 import dev.benyamin.kumiho.engine.LogEntry
 import dev.benyamin.kumiho.engine.LogLevel
+import dev.benyamin.kumiho.engine.RegionCheck
+import dev.benyamin.kumiho.engine.RegionHost
 import dev.benyamin.kumiho.ui.account.AccountActions
 import dev.benyamin.kumiho.ui.account.AccountSection
 import dev.benyamin.kumiho.ui.account.AccountSectionDialogs
@@ -45,6 +48,9 @@ import dev.benyamin.kumiho.ui.logs.LogsActions
 import dev.benyamin.kumiho.ui.logs.LogsHealth
 import dev.benyamin.kumiho.ui.logs.LogsScreen
 import dev.benyamin.kumiho.ui.logs.LogsUiState
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideActions
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideContent
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideState
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.MoreSheet
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -71,6 +77,7 @@ class T15ScreenshotsTest {
         ACCOUNT_SIGNED_OUT,
         LOGS,
         DIAGNOSTICS,
+        GUIDE,
         MORE,
     }
 
@@ -124,6 +131,10 @@ class T15ScreenshotsTest {
                             ),
                             actions = logsActions(),
                         )
+                        Scene.GUIDE -> BlockedRegionGuideContent(
+                            state = guideState(),
+                            actions = guideActions(),
+                        )
                         Scene.DIAGNOSTICS -> DiagnosticsScreen(
                             state = DiagnosticsUiState(
                                 loading = false,
@@ -155,6 +166,13 @@ class T15ScreenshotsTest {
                 }
                 rule.waitForIdle()
                 if (entry == Scene.DIAGNOSTICS) {
+                    // The design review needs the top of the page (header and
+                    // the accent summary), then the scrolled check list.
+                    for (themeEntry in ThemeId.entries) {
+                        rule.runOnIdle { theme = themeEntry }
+                        rule.waitForIdle()
+                        write("t15-diagnostics-top-${themeEntry.id}")
+                    }
                     rule.onNodeWithTag(DiagnosticsTags.LIST)
                         .performScrollToNode(hasTestTag(DiagnosticsTags.CHECKS))
                     rule.waitForIdle()
@@ -222,8 +240,60 @@ class T15ScreenshotsTest {
         Scene.ACCOUNT_SIGNED_OUT -> "account-signed-out"
         Scene.LOGS -> "logs-warn"
         Scene.DIAGNOSTICS -> "diagnostics"
+        Scene.GUIDE -> "guide"
         Scene.MORE -> "more"
     }
+
+    /** The blocked-region guide in its prepared state, the way the app shows it. */
+    private fun guideState() = BlockedRegionGuideState(
+        check = RegionCheck(
+            hosts = listOf(
+                RegionHost("accounts.firefox.com", "blocked", null),
+                RegionHost("api.accounts.firefox.com", "reachable", null),
+                RegionHost("oauth.accounts.firefox.com", "blocked", null),
+                RegionHost("profile.accounts.firefox.com", "reachable", null),
+                RegionHost("guardian.prod.mozaws.net", "unknown", null),
+                RegionHost("fpn.firefox.com", "reachable", null),
+            ),
+            blocked = listOf("accounts.firefox.com", "oauth.accounts.firefox.com"),
+            browserBlocked = true,
+            relayConfigured = false,
+        ),
+        checking = false,
+        status = EngineStatus(
+            state = "IDLE",
+            authenticated = true,
+            email = "user@example.com",
+            since = 0,
+            tokenExpires = 0,
+            passExpires = 1_900_000_000L,
+            killSwitch = false,
+            autoconnect = false,
+            location = null,
+            server = null,
+            proxyOnly = false,
+            quota = null,
+            dns = null,
+            ipv6 = null,
+            exitIp = null,
+            exitCountry = null,
+            totals = null,
+            rates = null,
+        ),
+        remainingSeconds = 300,
+    )
+
+    private fun guideActions() = BlockedRegionGuideActions(
+        onClose = {},
+        onRecheck = {},
+        onPrepare = {},
+        onConnect = {},
+        onRelayUrlChange = {},
+        onSaveRelayUrl = {},
+        onRelayTokenChange = {},
+        onSaveRelayToken = {},
+        onTestRelay = {},
+    )
 
     /**
      * The Account section now lives inside Settings, so the T15 captures frame

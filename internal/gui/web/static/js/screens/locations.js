@@ -290,7 +290,7 @@ function build(host) {
   listPanel.append(listHead, list, empty);
 
   const sidecar = el("aside", "loc__sidecar");
-  const currentCard = el("section", "card card--raised loc__sidecard");
+  const currentCard = el("section", "card card--accent loc__sidecard");
   const currentTitle = el("h2", "loc__side-title", t("locations.sidecar.current"));
   const currentMain = el("div", "loc__current");
   const currentFlag = el("span", "loc__current-flag icon--keep");

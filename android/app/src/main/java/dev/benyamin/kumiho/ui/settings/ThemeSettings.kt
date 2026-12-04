@@ -36,8 +36,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.ThemeId
 
 /**
@@ -83,6 +85,7 @@ fun ThemeSetting(
                         selected = option == theme,
                         onClick = { onThemeSelected(option) },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = ThemeId.entries.size),
+                        colors = kumihoSegmentColors(),
                         label = {
                             Text(
                                 text = themeLabel(option),
@@ -162,8 +165,9 @@ private fun AccentChoice(
     onSelect: (KumihoAccent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val house = LocalKumihoColors.current
     val border = if (selected) {
-        MaterialTheme.colorScheme.primary
+        house.primaryLine
     } else {
         MaterialTheme.colorScheme.outlineVariant
     }
@@ -173,12 +177,8 @@ private fun AccentChoice(
             .testTag(SettingsTags.accentOption(accent.id))
             .semantics { this.selected = selected },
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        border = BorderStroke(if (selected) 2.dp else 1.dp, border),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, border),
     ) {
         Row(
             modifier = Modifier

@@ -356,6 +356,18 @@ const STATES = [
     waitAfter: "#onb-method-alt",
   },
   {
+    // The OLED palette's first-run sign-in: the design review needs the
+    // third house theme for every screen, not just the default sweep.
+    name: "login",
+    screen: "onboarding",
+    hint: "login",
+    theme: "oled",
+    scenario: "signed-out",
+    prefs: { onboarded: false },
+    action: { name: "login_email", payload: { email: "" } },
+    waitAfter: "#onb-method-alt",
+  },
+  {
     name: "health-check",
     screen: "onboarding",
     hint: "health-check",

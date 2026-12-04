@@ -338,6 +338,7 @@ private fun Toolbar(
         }
         Spacer(modifier = Modifier.weight(1f))
         OutlinedButton(
+            shape = MaterialTheme.shapes.small,
             onClick = actions.onPingAll,
             enabled = state.canPingAll,
             modifier = Modifier
@@ -374,13 +375,14 @@ private fun SelectionSummary(
     selection: LocationSelection?,
     modifier: Modifier = Modifier,
 ) {
+    val house = LocalKumihoColors.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .testTag(LocationsTags.SUMMARY),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = house.primarySurface,
+        border = BorderStroke(1.dp, house.primaryLine),
     ) {
         Column(modifier = Modifier.padding(horizontal = Dimens.Space4, vertical = Dimens.Space3)) {
             Text(
@@ -403,7 +405,7 @@ private fun SelectionSummary(
                 Text(
                     text = selectionText(selection),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = house.primary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -631,11 +633,7 @@ private fun FastestRow(
     val shape = MaterialTheme.shapes.medium
     Surface(
         shape = shape,
-        color = if (fastest != null) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
@@ -755,17 +753,14 @@ private fun ServerRow(
 ) {
     val server = row.server
     val title = locationTitle(row)
+    val house = LocalKumihoColors.current
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
             1.dp,
             if (selected) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                house.primaryLine
             } else {
                 MaterialTheme.colorScheme.outlineVariant
             },

@@ -499,6 +499,7 @@ private fun SystemShortcuts(actions: DiagnosticsActions) {
 @Composable
 private fun ShortcutButton(label: String, onClick: () -> Unit, tag: String) {
     OutlinedButton(
+        shape = MaterialTheme.shapes.small,
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
@@ -566,6 +567,7 @@ private fun DiagnosticsButtons(
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
         Button(
+            shape = MaterialTheme.shapes.small,
             onClick = actions.onRerun,
             enabled = !state.loading,
             modifier = Modifier
@@ -582,6 +584,7 @@ private fun DiagnosticsButtons(
             )
         }
         OutlinedButton(
+            shape = MaterialTheme.shapes.small,
             onClick = {
                 actions.onCopyReport(DiagnosticsReducer.reportText(report, facts))
             },

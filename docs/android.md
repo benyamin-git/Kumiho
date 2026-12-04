@@ -210,9 +210,9 @@ it arrives.
   bottom bar order, navigation rail, tabs, dialogs, lists, progress and
   directional icons mirror; flags, the Kumiho logo and the power glyph stay
   unmirrored. TV focus and D-pad directions follow the same rule.
-- **Typography.** Persian uses the bundled Vazirmatn 33.003 TTF family
-  (regular, medium, semibold and bold) with more line height. English keeps
-  the system font; no font is downloaded.
+- **Typography.** Latin and UI text use the bundled JetBrains Mono variable
+  TTF; Persian uses the bundled Vazirmatn 33.003 TTF family (regular, medium,
+  semibold and bold) with more line height. No font is downloaded.
 - **Mixed text.** Persian digits and Jalali dates are used for user-facing
   values. IP addresses, ports, versions, hostnames, emails, log lines,
   diagnostic facts and engine messages stay Latin, isolated with

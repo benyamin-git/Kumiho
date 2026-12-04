@@ -206,17 +206,17 @@ const devPageHTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kumiho web harness</title>
 <style nonce="{{NONCE}}">{{THEME}}
-body{margin:0;padding:24px;background:var(--background);color:var(--on-surface);font:14px/1.5 system-ui,sans-serif}
+body{margin:0;padding:24px;background:var(--background);color:var(--on-surface);font:14px/20px "JetBrains Mono",monospace}
 h1{font-size:20px;margin:0 0 4px}
 p{margin:0 0 16px;color:var(--outline)}
 a{color:var(--primary)}
-section{max-width:760px;background:var(--surface-container-1);border:1px solid var(--outline);border-radius:8px;padding:12px 16px;margin:0 0 12px}
+section{max-width:760px;background:var(--surface-container-2);border:1px solid var(--outline-variant);border-radius:8px;padding:12px 16px;margin:0 0 12px}
 h2{font-size:13px;margin:0 0 8px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--outline)}
 button{min-height:32px;margin:0 8px 8px 0;padding:0 12px;border:1px solid var(--outline);border-radius:6px;background:var(--primary-container);color:var(--on-primary-container);font:inherit;cursor:pointer}
 button:hover{background:var(--secondary-container)}
 button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 input{min-height:30px;margin:0 8px 8px 0;padding:0 8px;border:1px solid var(--outline);border-radius:6px;background:var(--background);color:var(--on-surface);font:inherit}
-pre{max-width:760px;margin:0;padding:10px 12px;background:var(--surface-container-1);border:1px solid var(--outline);border-radius:8px;white-space:pre-wrap}
+pre{max-width:760px;margin:0;padding:10px 12px;background:var(--surface-container-2);border:1px solid var(--outline-variant);border-radius:8px;white-space:pre-wrap}
 </style>
 </head>
 <body>

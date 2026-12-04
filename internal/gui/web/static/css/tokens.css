@@ -12,14 +12,23 @@
  * these tokens plus the injected colour roles.
  */
 :root {
-  /* Type: one family (ban 12); closed scale 12/14/16/20/24/32 (D21). */
-  --font-sans: system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  /* Type: one family per script (ban 12), closed scale 12/14/16/20/24/32
+     (D21). JetBrains Mono is Latin/UI, Vazirmatn is Persian. */
+  --font-latin: "JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+  --font-persian: "Vazirmatn", "JetBrains Mono", Tahoma, sans-serif;
+  --font-sans: var(--font-latin);
   --text-xs: 12px;
   --text-sm: 14px;
   --text-md: 16px;
   --text-lg: 20px;
   --text-xl: 24px;
   --text-2xl: 32px;
+
+  /* Role tracking: label is uppercase Latin only; titles tighten slightly. */
+  --tracking-label: 0.14em;
+  --tracking-title: -0.01em;
+  --tracking-heading: -0.02em;
 
   /* Spacing: the 4px grid, nothing improvised. */
   --space-1: 4px;

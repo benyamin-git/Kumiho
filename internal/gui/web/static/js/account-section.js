@@ -161,9 +161,9 @@ function build(host) {
   // Header actions: Add account and the session-wide Sign out. Settings'
   // page-level Refresh reloads the account projection too, so the section
   // does not repeat it.
-  const add = el("button", "button button--filled acct__add", t("account.add"));
+  const add = el("button", "button button--tonal acct__add", t("account.add"));
   add.type = "button";
-  const signout = el("button", "button button--tonal acct__signout", t("account.signout"));
+  const signout = el("button", "button button--outline button--loss acct__signout", t("account.signout"));
   signout.type = "button";
   signout.hidden = true;
   const actions = el("div", "acct__actions");
@@ -171,7 +171,7 @@ function build(host) {
 
   // The compact strip that keeps the active identity visible while the
   // management surface stays behind one disclosure.
-  const strip = el("section", "card card--raised acct__strip");
+  const strip = el("section", "card card--accent acct__strip");
   const stripLabel = el("p", "eyebrow acct__strip-label", t("account.strip.label"));
   const stripName = el("p", "acct__strip-name");
   const stripDetail = el("p", "acct__strip-detail");
@@ -305,7 +305,7 @@ function build(host) {
   addCancel.type = "button";
   const addPassword = el("button", "button button--tonal acct__add-password", t("account.add.use_password"));
   addPassword.type = "button";
-  const addBrowser = el("button", "button button--filled acct__add-browser", t("account.add.browser"));
+  const addBrowser = el("button", "button button--tonal acct__add-browser", t("account.add.browser"));
   addBrowser.type = "button";
   const addActions = el("div", "dialog__actions");
   addActions.append(addCancel, addPassword, addBrowser);

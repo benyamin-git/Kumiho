@@ -27,6 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.tv.theme.TvDimens
 
 /** A non-interactive TV panel with the house card border. */
@@ -61,16 +62,20 @@ fun TvButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     primary: Boolean = false,
+    selected: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val house = LocalKumihoColors.current
     val container = when {
         !enabled -> colors.surfaceVariant
         primary -> colors.primary
+        selected -> house.surfaceContainerLow
         else -> colors.surfaceVariant
     }
     val content = when {
         !enabled -> colors.onSurfaceVariant
         primary -> colors.onPrimary
+        selected -> colors.primary
         else -> colors.onSurface
     }
     TvFocusableSurface(
@@ -80,6 +85,7 @@ fun TvButton(
         shape = MaterialTheme.shapes.small,
         containerColor = container,
         focusRingColor = if (primary) colors.onPrimary else Color.Unspecified,
+        restingBorderColor = if (selected) house.primaryLine else Color.Unspecified,
     ) {
         Box(
             modifier = Modifier.padding(horizontal = TvDimens.Space2, vertical = TvDimens.Space1),

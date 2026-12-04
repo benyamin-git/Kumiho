@@ -92,6 +92,7 @@ fun AlwaysOnStep(
         }
 
         OutlinedButton(
+            shape = MaterialTheme.shapes.small,
             onClick = onOpenVpnSettings,
             modifier = Modifier
                 .fillMaxWidth()

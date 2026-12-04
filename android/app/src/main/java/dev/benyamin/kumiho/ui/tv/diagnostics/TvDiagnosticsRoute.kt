@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
@@ -241,13 +242,15 @@ private fun SummaryCard(
     actions: DiagnosticsActions,
 ) {
     val colors = MaterialTheme.colorScheme
+    val house = LocalKumihoColors.current
     val language = LocalAppLanguage.current
     val counts = DiagnosticsReducer.statusCounts(checks)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceVariant)
-            .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.medium)
+            .background(house.primarySurface)
+            .border(1.dp, house.primaryLine, MaterialTheme.shapes.medium)
             .padding(TvDimens.Space2)
             .testTag(DiagnosticsTags.HEADER),
         verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
@@ -279,7 +282,6 @@ private fun SummaryCard(
                 label = stringResource(R.string.diagnostics_rerun),
                 onClick = actions.onRerun,
                 modifier = Modifier.testTag(DiagnosticsTags.RERUN),
-                primary = true,
                 enabled = !state.loading,
             )
             TvButton(

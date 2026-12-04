@@ -84,7 +84,15 @@
 .loc__side-title {
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+html[lang="fa"] .loc__side-title {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .loc__side-hint {
@@ -125,6 +133,7 @@
 
 .loc__current-name {
   overflow: hidden;
+  color: var(--primary);
   font-size: var(--text-md);
   font-weight: 600;
   text-overflow: ellipsis;
@@ -170,7 +179,15 @@
 .loc__fastest-title {
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+html[lang="fa"] .loc__fastest-title {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .loc__fastest-name {
@@ -260,10 +277,12 @@
   background: var(--surface-container-3);
 }
 
-/* The selected server keeps a quiet primary tint, so the check and the
-   aria-selected state never rely on colour alone. */
+/* The selected server is rung 2 with the primary-line outline; the check
+   keeps the state readable without colour. The inset ring avoids a layout
+   shift on a table row and is a border role, not a drop shadow. */
 .loc__row[aria-selected="true"] {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: var(--surface-container-2);
+  box-shadow: inset 0 0 0 1px var(--primary-line);
 }
 
 .loc__row--disabled {
@@ -393,7 +412,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

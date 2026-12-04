@@ -84,7 +84,8 @@ function build(host, ctx) {
   const primary = el("button", "button button--filled dash__primary", t("dashboard.connect"));
   primary.type = "button";
 
-  const deck = el("section", "card card--raised dash__deck");
+  const deck = el("section", "dash__deck");
+  const panel = el("div", "card card--accent dash__panel");
   const copy = el("div", "dash__copy");
   const stateLine = el("p", "eyebrow dash__state");
   stateLine.setAttribute("aria-hidden", "true");
@@ -171,7 +172,8 @@ function build(host, ctx) {
 
   const power = el("div", "dash__power");
   power.append(primary);
-  deck.append(copy, power);
+  panel.append(copy);
+  deck.append(panel, power);
 
   const tiles = el("div", "dash__tiles");
   const tile = function (key, labelKey) {

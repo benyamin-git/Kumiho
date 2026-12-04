@@ -299,6 +299,7 @@ fun AccountSection(
         if (state.signedIn || state.hasAccounts) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space1)) {
                 OutlinedButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = actions.onSignOut,
                     enabled = !state.signingOut,
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -403,7 +404,7 @@ private fun AccountsSection(state: AccountUiState, actions: AccountActions) {
             if (index > 0) {
                 HorizontalDivider(
                     modifier = Modifier.padding(top = Dimens.Space2),
-                    color = MaterialTheme.colorScheme.outlineVariant,
+                    color = LocalKumihoColors.current.outlineSoft,
                 )
             }
             AccountListRow(
@@ -614,6 +615,7 @@ private fun AddAccountDialog(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onBrowser,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -623,6 +625,7 @@ private fun AddAccountDialog(
                     Text(stringResource(R.string.account_add_browser))
                 }
                 OutlinedButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onPassword,
                     modifier = Modifier
                         .fillMaxWidth()

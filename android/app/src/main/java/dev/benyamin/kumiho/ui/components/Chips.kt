@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,7 +25,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
-import dev.benyamin.kumiho.ui.theme.PillShape
 
 /** A selectable chip, for filters and multi-choice rows. */
 @Composable
@@ -34,12 +34,25 @@ fun KumihoChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val house = LocalKumihoColors.current
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },
         modifier = modifier,
         shape = MaterialTheme.shapes.extraSmall,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Color.Transparent,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            selectedLabelColor = MaterialTheme.colorScheme.primary,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = house.primaryLine,
+        ),
     )
 }
 
@@ -47,7 +60,7 @@ fun KumihoChip(
 enum class StatusTone { Profit, Loss, Warning, Neutral }
 
 /**
- * A status chip: a tinted pill with an icon and text, so meaning survives
+ * A status chip: a 6dp chip with an icon and text, so meaning survives
  * without colour. Used for connectivity and diagnostics results.
  */
 @Composable
@@ -71,9 +84,9 @@ fun KumihoStatusChip(
     }
     Surface(
         modifier = modifier,
-        shape = PillShape,
-        color = accent.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.extraSmall,
+        color = accent.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier

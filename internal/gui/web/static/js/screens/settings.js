@@ -483,7 +483,7 @@ function choiceGroup(labelText, options, onChoose) {
   group.setAttribute("aria-label", labelText);
   const buttons = new Map();
   for (const [value, text] of options) {
-    const button = el("button", "button button--tonal set__choice", text);
+    const button = el("button", "button button--outline set__choice", text);
     button.type = "button";
     button.dataset.value = value;
     button.setAttribute("aria-label", labelText + ": " + text);

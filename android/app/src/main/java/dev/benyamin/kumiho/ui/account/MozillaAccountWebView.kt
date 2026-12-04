@@ -503,6 +503,7 @@ private fun MozillaAccountWebViewError(
                 textAlign = TextAlign.Center,
             )
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = onClose,
                 modifier = Modifier
                     .heightIn(min = Dimens.ControlHeight)

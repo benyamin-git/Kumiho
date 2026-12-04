@@ -18,8 +18,9 @@ func TestPaletteReturnsJSONObject(t *testing.T) {
 	hex := regexp.MustCompile(`^#[0-9a-f]{6}$`)
 	for _, key := range []string{
 		"primary", "on-primary", "primary-container", "secondary", "tertiary",
-		"background", "on-surface", "outline", "surface-container-1",
-		"surface-container-5", "profit", "loss", "warning",
+		"primary-surface", "primary-line",
+		"background", "on-surface", "outline", "outline-variant", "outline-soft",
+		"surface-container-1", "surface-container-5", "profit", "loss", "warning",
 	} {
 		v, ok := roles[key]
 		if !ok {

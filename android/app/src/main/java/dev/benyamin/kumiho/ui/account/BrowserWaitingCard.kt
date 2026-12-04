@@ -141,6 +141,7 @@ fun BrowserWaitingCard(
         }
 
         Button(
+            shape = MaterialTheme.shapes.small,
             onClick = onOpen,
             enabled = !submitting,
             modifier = Modifier
@@ -201,6 +202,7 @@ fun BrowserWaitingCard(
                 )
             }
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = onPasteSubmit,
                 enabled = !submitting,
                 modifier = Modifier
@@ -217,6 +219,7 @@ fun BrowserWaitingCard(
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onUsePassword,
                 enabled = !submitting,
                 modifier = Modifier

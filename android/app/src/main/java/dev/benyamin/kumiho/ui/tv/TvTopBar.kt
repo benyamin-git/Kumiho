@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.shell.Destination
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.tv.components.TvButton
 import dev.benyamin.kumiho.ui.tv.components.TvFocusableSurface
 import dev.benyamin.kumiho.ui.tv.components.TvPageHeader
@@ -34,7 +34,6 @@ object TvShellTags {
     const val MORE = "tv_more_page"
     const val MORE_LOGS = "tv_more_logs"
     const val MORE_DIAGNOSTICS = "tv_more_diagnostics"
-    const val TOP_BAR = "tv_top_bar"
 }
 
 fun tvRailTag(destination: Destination): String = TvShellTags.RAIL_PREFIX + destination.route.ifEmpty { "more" }
@@ -48,6 +47,7 @@ fun TvRail(
     focusRequesters: Map<Destination, FocusRequester> = emptyMap(),
 ) {
     val colors = MaterialTheme.colorScheme
+    val house = LocalKumihoColors.current
     Column(
         modifier = modifier
             .width(TvDimens.RailWidth)
@@ -64,8 +64,10 @@ fun TvRail(
         Destination.tabs.forEach { destination ->
             val isSelected = destination == selected ||
                 (selected == Destination.More && destination == Destination.More)
-            val container = if (isSelected) colors.primaryContainer else Color.Transparent
-            val content = if (isSelected) colors.onPrimaryContainer else colors.onSurface
+            // House selected state: rung-2 fill, primary line and primary
+            // text, rather than Material's primaryContainer fill.
+            val container = if (isSelected) house.surfaceContainerLow else Color.Transparent
+            val content = if (isSelected) colors.primary else colors.onSurface
             TvFocusableSurface(
                 onClick = { onSelect(destination) },
                 modifier = Modifier
@@ -76,6 +78,7 @@ fun TvRail(
                         focusRequesters[destination]?.let { Modifier.focusRequester(it) } ?: Modifier,
                     ),
                 containerColor = container,
+                restingBorderColor = if (isSelected) house.primaryLine else Color.Unspecified,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -90,21 +93,6 @@ fun TvRail(
                 }
             }
         }
-    }
-}
-
-/** The TV top bar: the app wordmark and, on More, a Back affordance. */
-@Composable
-fun TvTopBar(title: String, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(TvDimens.MinTarget)
-            .testTag(TvShellTags.TOP_BAR),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
     }
 }
 

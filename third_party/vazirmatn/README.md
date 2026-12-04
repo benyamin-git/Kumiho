@@ -2,7 +2,8 @@
 
 Vazirmatn v33.003, redistributed unmodified under the SIL Open Font License
 1.1 (`OFL.txt`). Kumiho uses the four static weights to render Persian UI text
-in the Windows GUI and the Android app; English keeps the system font.
+in the Windows GUI and the Android app; Latin/UI text uses JetBrains Mono
+(third_party/jetbrains-mono).
 
 - Project: <https://github.com/rastikerdar/vazirmatn>
 - Release: <https://github.com/rastikerdar/vazirmatn/releases/tag/v33.003>

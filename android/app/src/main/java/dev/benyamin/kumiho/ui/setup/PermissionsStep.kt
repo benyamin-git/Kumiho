@@ -71,6 +71,7 @@ fun PermissionsStep(
             )
             if (!permissions.vpnConsentGranted) {
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onRequestVpn,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -112,6 +113,7 @@ fun PermissionsStep(
             if (!permissions.notificationsGranted) {
                 if (permissions.notificationsRuntimeRequired) {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = onRequestNotifications,
                         modifier = Modifier
                             .fillMaxWidth()

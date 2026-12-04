@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.theme.Dimens
 
@@ -84,6 +85,7 @@ fun LanguageSetting(
                             index = index,
                             count = LANGUAGE_OPTIONS.size,
                         ),
+                        colors = kumihoSegmentColors(),
                         label = {
                             Text(
                                 text = languageLabel(option),

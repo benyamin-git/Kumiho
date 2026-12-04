@@ -62,16 +62,16 @@ function build(host) {
   // Option 1 leads: a dynamic prepared-pass surface with one clear primary
   // action, the secondary handoff action, and the preserved guidance inside a
   // collapsed disclosure.
-  const handoff = el("section", "card card--raised region__handoff region__hero");
+  const handoff = el("section", "card card--accent region__handoff region__hero");
   const eyebrow = el("p", "region__eyebrow", t("region.hero.eyebrow"));
   const handoffTitle = el("h2", "card__title", t("region.hero.no_pass_title"));
   const handoffBody = el("p", "region__summary region__handoff-body");
   const handoffActions = el("div", "region__actions");
-  const prepare = el("button", "button button--filled", t("region.handoff.prepare"));
+  const prepare = el("button", "button button--tonal", t("region.handoff.prepare"));
   prepare.type = "button";
-  const connect = el("button", "button button--filled", t("region.handoff.connect"));
+  const connect = el("button", "button button--tonal", t("region.handoff.connect"));
   connect.type = "button";
-  const signIn = el("button", "button button--filled", t("region.check.sign_in"));
+  const signIn = el("button", "button button--tonal", t("region.check.sign_in"));
   signIn.type = "button";
   const dashboard = el("button", "button button--text", t("region.handoff.dashboard"));
   dashboard.type = "button";
@@ -297,20 +297,20 @@ export default {
       ui.dashboard.hidden = false;
       ui.prepare.disabled = view.busy;
       setVariant(ui.dashboard, "button--text");
-      setVariant(ui.connect, "button--filled");
-      setVariant(ui.signIn, "button--filled");
+      setVariant(ui.connect, "button--tonal");
+      setVariant(ui.signIn, "button--tonal");
       delete ui.handoffBody.dataset.tone;
 
       if (!authed) {
         ui.handoff.dataset.state = "signed-out";
         ui.handoffTitle.textContent = t("region.hero.signed_out_title");
         ui.handoffBody.textContent = t("region.hero.signed_out_body");
-        setVariant(ui.prepare, "button--filled");
+        setVariant(ui.prepare, "button--tonal");
       } else if (view.busy) {
         ui.handoff.dataset.state = "preparing";
         ui.handoffTitle.textContent = t("region.hero.no_pass_title");
         ui.handoffBody.textContent = t("region.handoff.preparing");
-        setVariant(ui.prepare, "button--filled");
+        setVariant(ui.prepare, "button--tonal");
       } else if (ready) {
         ui.handoff.dataset.state = "ready";
         ui.handoffTitle.textContent = t("region.hero.ready_title");
@@ -324,12 +324,12 @@ export default {
         ui.handoffTitle.textContent = t("region.hero.expired_title");
         ui.handoffBody.textContent = t("region.handoff.expired");
         ui.handoffBody.dataset.tone = "warn";
-        setVariant(ui.prepare, "button--filled");
+        setVariant(ui.prepare, "button--tonal");
       } else {
         ui.handoff.dataset.state = "no-pass";
         ui.handoffTitle.textContent = t("region.hero.no_pass_title");
         ui.handoffBody.textContent = t("region.hero.no_pass_body");
-        setVariant(ui.prepare, "button--filled");
+        setVariant(ui.prepare, "button--tonal");
       }
       ui.prepare.textContent = view.busy
         ? t("region.handoff.preparing")

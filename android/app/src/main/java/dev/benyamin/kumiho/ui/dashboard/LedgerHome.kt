@@ -71,7 +71,11 @@ internal fun LedgerHeader(
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        KumihoCard(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(Dimens.Space4),
+            level = CardLevel.Accent,
+        ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                 verticalAlignment = Alignment.CenterVertically,
@@ -84,7 +88,7 @@ internal fun LedgerHeader(
                 Text(
                     text = phaseLabel(state.phase),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalKumihoColors.current.primary,
                     modifier = Modifier.testTag(DashboardTags.STATE_WORD),
                 )
             }
@@ -319,7 +323,7 @@ internal fun LedgerFacts(
     ) {
         facts.forEachIndexed { index, fact ->
             if (index > 0) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
             }
             LedgerRow(fact)
         }

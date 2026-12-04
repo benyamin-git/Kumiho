@@ -303,7 +303,7 @@ function build(host) {
   const languageOptions = el("div", "onb__language-options");
   const languageButtons = {};
   for (const value of ["system", "en", "fa"]) {
-    const button = el("button", "button button--tonal onb__language-option", t(LANGUAGE_OPTION_KEYS[value]));
+    const button = el("button", "button button--outline onb__language-option", t(LANGUAGE_OPTION_KEYS[value]));
     button.type = "button";
     button.dataset.value = value;
     button.setAttribute("aria-pressed", "false");

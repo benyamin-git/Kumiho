@@ -623,7 +623,7 @@ private fun SettingsCard(
     ) {
         header?.invoke()
         if (header != null && divider) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
         }
         content()
     }

@@ -57,7 +57,7 @@ internal fun ReportSummary(
             .fillMaxWidth()
             .padding(Dimens.ScreenPadding)
             .testTag(DiagnosticsTags.HEADER),
-        level = CardLevel.Raised,
+        level = CardLevel.Accent,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -127,6 +127,7 @@ internal fun ReportSummary(
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = actions.onRerun,
                 enabled = !state.loading,
                 modifier = Modifier
@@ -143,6 +144,7 @@ internal fun ReportSummary(
                 )
             }
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = { actions.onCopyReport(DiagnosticsReducer.reportText(report, facts)) },
                 modifier = Modifier
                     .weight(1f)

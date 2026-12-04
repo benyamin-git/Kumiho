@@ -37,6 +37,11 @@ flag-icons (https://github.com/lipis/flag-icons)
     rasterized into the Android app's WebP flag assets. Source, checksums and
     the full license are in third_party/flag-icons.
 
+JetBrains Mono (https://github.com/JetBrains/JetBrainsMono)
+    SIL Open Font License 1.1. Latin and UI font, v2.304 variable. Bundled as
+    WOFF2 for the Windows GUI and TTF for the Android app. The full license
+    text is in third_party/jetbrains-mono/OFL.txt.
+
 Vazirmatn (https://github.com/rastikerdar/vazirmatn)
     SIL Open Font License 1.1. Persian UI font, v33.003. Four static weights
     (Regular, Medium, SemiBold, Bold) are bundled as WOFF2 for the Windows

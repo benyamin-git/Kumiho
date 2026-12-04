@@ -39,7 +39,7 @@ internal fun LogsHealthStrip(state: LogsUiState, actions: LogsActions) {
             .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = Dimens.Space3)
             .testTag(LogsTags.HEALTH),
         contentPadding = PaddingValues(Dimens.Space3),
-        level = CardLevel.Raised,
+        level = CardLevel.Accent,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -129,6 +129,7 @@ internal fun LogsHealthStrip(state: LogsUiState, actions: LogsActions) {
                     .testTag(LogsTags.PROBLEMS_ONLY),
             )
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = actions.onShare,
                 enabled = state.health.entries > 0,
                 modifier = Modifier

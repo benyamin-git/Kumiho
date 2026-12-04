@@ -45,8 +45,8 @@ enum class KumihoAccent(val id: String, val label: String) {
  *
  * Only roles the Go palette emits are constructor parameters; MD3 roles the
  * house map has no standalone token for are derived from those roles
- * ([errorContainer], [outlineVariant], the container ladder) rather than
- * invented. No raw hex lives outside [PaletteMapping].
+ * ([errorContainer], [surface]), never invented. No raw hex lives outside
+ * [PaletteMapping].
  */
 @Immutable
 data class KumihoColors(
@@ -59,6 +59,9 @@ data class KumihoColors(
     val onPrimaryContainer: Color,
     val surfaceTint: Color,
     val inversePrimary: Color,
+    // The one accent feature treatment, reserved for the primary object.
+    val primarySurface: Color,
+    val primaryLine: Color,
     // Secondary family.
     val secondary: Color,
     val onSecondary: Color,
@@ -73,6 +76,8 @@ data class KumihoColors(
     val background: Color,
     val onSurface: Color,
     val outline: Color,
+    val outlineVariant: Color,
+    val outlineSoft: Color,
     // The five-step surface-container ladder, lowest to highest.
     val surfaceContainerLowest: Color,
     val surfaceContainerLow: Color,
@@ -95,9 +100,6 @@ data class KumihoColors(
 
     /** Secondary text; the house map has no muted on-surface token. */
     val onSurfaceVariant: Color get() = onSurface
-
-    /** A faint outline for dividers and card borders. */
-    val outlineVariant: Color get() = outline.copy(alpha = 0.5f)
 
     /** Material error is the house loss colour. */
     val error: Color get() = loss
@@ -199,9 +201,10 @@ object PaletteMapping {
     val roleNames: List<String> = listOf(
         "primary", "on-primary", "primary-container", "on-primary-container",
         "surface-tint", "inverse-primary",
+        "primary-surface", "primary-line",
         "secondary", "on-secondary", "secondary-container", "on-secondary-container",
         "tertiary", "on-tertiary", "tertiary-container", "on-tertiary-container",
-        "background", "on-surface", "outline",
+        "background", "on-surface", "outline", "outline-variant", "outline-soft",
         "surface-container-1", "surface-container-2", "surface-container-3",
         "surface-container-4", "surface-container-5",
         "profit", "loss", "warning",
@@ -223,6 +226,8 @@ object PaletteMapping {
             onPrimaryContainer = role("on-primary-container"),
             surfaceTint = role("surface-tint"),
             inversePrimary = role("inverse-primary"),
+            primarySurface = role("primary-surface"),
+            primaryLine = role("primary-line"),
             secondary = role("secondary"),
             onSecondary = role("on-secondary"),
             secondaryContainer = role("secondary-container"),
@@ -234,6 +239,8 @@ object PaletteMapping {
             background = role("background"),
             onSurface = role("on-surface"),
             outline = role("outline"),
+            outlineVariant = role("outline-variant"),
+            outlineSoft = role("outline-soft"),
             surfaceContainerLowest = role("surface-container-1"),
             surfaceContainerLow = role("surface-container-2"),
             surfaceContainer = role("surface-container-3"),

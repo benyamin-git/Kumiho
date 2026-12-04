@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.benyamin.kumiho.BuildConfig
+import dev.benyamin.kumiho.diagnostics.AndroidFacts
 import dev.benyamin.kumiho.engine.Account
 import dev.benyamin.kumiho.engine.AccountSummary
 import dev.benyamin.kumiho.engine.Accounts
@@ -22,9 +23,16 @@ import dev.benyamin.kumiho.engine.ByteCounters
 import dev.benyamin.kumiho.engine.ByteRates
 import dev.benyamin.kumiho.engine.City
 import dev.benyamin.kumiho.engine.Country
+import dev.benyamin.kumiho.engine.DoctorCheck
+import dev.benyamin.kumiho.engine.DoctorReport
+import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.engine.EngineStatus
+import dev.benyamin.kumiho.engine.LogEntry
+import dev.benyamin.kumiho.engine.LogLevel
 import dev.benyamin.kumiho.engine.Protocol
 import dev.benyamin.kumiho.engine.Quota
+import dev.benyamin.kumiho.engine.RegionCheck
+import dev.benyamin.kumiho.engine.RegionHost
 import dev.benyamin.kumiho.engine.Server
 import dev.benyamin.kumiho.engine.Settings
 import dev.benyamin.kumiho.go.mobile.Mobile
@@ -37,7 +45,16 @@ import dev.benyamin.kumiho.ui.dashboard.DashboardPhase
 import dev.benyamin.kumiho.ui.dashboard.DashboardState
 import dev.benyamin.kumiho.ui.dashboard.LocationChoice
 import dev.benyamin.kumiho.ui.dashboard.LocationLoad
+import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsActions
+import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsUiState
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideActions
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideContent
+import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideState
 import dev.benyamin.kumiho.ui.locations.LatencyState
+import dev.benyamin.kumiho.ui.logs.LogFilterLevel
+import dev.benyamin.kumiho.ui.logs.LogsActions
+import dev.benyamin.kumiho.ui.logs.LogsHealth
+import dev.benyamin.kumiho.ui.logs.LogsUiState
 import dev.benyamin.kumiho.ui.locations.LocationTree
 import dev.benyamin.kumiho.ui.locations.LocationsActions
 import dev.benyamin.kumiho.ui.locations.LocationsState
@@ -46,16 +63,20 @@ import dev.benyamin.kumiho.ui.settings.SettingsAppState
 import dev.benyamin.kumiho.ui.settings.BatteryOptimization
 import dev.benyamin.kumiho.ui.settings.SettingsState
 import dev.benyamin.kumiho.ui.shell.Destination
+import dev.benyamin.kumiho.ui.shell.MoreRoute
 import dev.benyamin.kumiho.ui.shell.ShellNavigation
 import dev.benyamin.kumiho.ui.setup.SetupActions
 import dev.benyamin.kumiho.ui.setup.SetupState
 import dev.benyamin.kumiho.ui.setup.SetupStep
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
+import dev.benyamin.kumiho.ui.theme.KumihoTheme
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.ui.tv.TvAppShell
 import dev.benyamin.kumiho.ui.tv.dashboard.TvDashboardScreen
+import dev.benyamin.kumiho.ui.tv.diagnostics.TvDiagnosticsScreen
 import dev.benyamin.kumiho.ui.tv.locations.TvLocationsScreen
+import dev.benyamin.kumiho.ui.tv.logs.TvLogsScreen
 import dev.benyamin.kumiho.ui.tv.settings.TvSettingsScreen
 import dev.benyamin.kumiho.ui.tv.setup.TvSetupScreen
 import dev.benyamin.kumiho.ui.tv.theme.TvKumihoTheme
@@ -92,6 +113,12 @@ class TvScreenshotsTest : TvTestBase() {
         capture(output, "locations")
         show(Screen.Settings)
         capture(output, "settings")
+        show(Screen.Logs)
+        capture(output, "logs")
+        show(Screen.Diagnostics)
+        capture(output, "diagnostics")
+        show(Screen.Guide)
+        capture(output, "guide")
     }
 
     private var screen by mutableStateOf(Screen.Home)
@@ -101,6 +128,7 @@ class TvScreenshotsTest : TvTestBase() {
     private fun show(next: Screen) {
         rule.runOnIdle {
             screen = next
+            next.moreRoute?.let(nav::openMoreRoute)
             next.destination?.let(nav::selectTab)
         }
         rule.waitForIdle()
@@ -114,6 +142,20 @@ class TvScreenshotsTest : TvTestBase() {
 
     @androidx.compose.runtime.Composable
     private fun CaptureFrame() {
+        if (screen == Screen.Guide) {
+            // The guide is phone-styled on every surface; the app wraps it in
+            // the phone theme even over the TV shell.
+            KumihoTheme(
+                colors = PaletteMapping.fromJson(
+                    Mobile.palette(theme.id, KumihoAccent.BLUE.id),
+                    theme,
+                    KumihoAccent.BLUE,
+                ),
+            ) {
+                BlockedRegionGuideContent(state = guideState(), actions = guideActions())
+            }
+            return
+        }
         TvKumihoTheme(palette(theme)) {
             if (screen == Screen.Setup) {
                 Surface(
@@ -123,8 +165,8 @@ class TvScreenshotsTest : TvTestBase() {
                     TvSetupScreen(state = SetupState(step = SetupStep.CONSENT), actions = setupActions())
                 }
             } else {
-                // The real shell, so the capture shows the rail, the top bar and
-                // the overscan frame the app draws.
+                // The real shell, so the capture shows the rail and the
+                // overscan frame the app draws.
                 TvAppShell(
                     nav = nav,
                     home = {
@@ -145,8 +187,16 @@ class TvScreenshotsTest : TvTestBase() {
                             account = accountSection(),
                         )
                     },
-                    logs = {},
-                    diagnostics = {},
+                    logs = { TvLogsScreen(state = logsState(), actions = logsActions()) },
+                    diagnostics = {
+                        TvDiagnosticsScreen(
+                            state = diagnosticsState(),
+                            serviceBound = true,
+                            splitMode = SplitMode.EXCLUDE,
+                            splitAppCount = 2,
+                            actions = diagnosticsActions(),
+                        )
+                    },
                 )
             }
         }
@@ -370,13 +420,100 @@ class TvScreenshotsTest : TvTestBase() {
         ),
     )
 
-    private enum class Screen(val destination: Destination?, val railFocus: Boolean = true) {
+    private enum class Screen(
+        val destination: Destination?,
+        val railFocus: Boolean = true,
+        val moreRoute: MoreRoute? = null,
+    ) {
         Home(Destination.Home),
         Options(Destination.Home, railFocus = false),
         Setup(null, railFocus = false),
         Locations(Destination.Locations, railFocus = false),
         Settings(Destination.Settings),
+        Logs(null, railFocus = false, moreRoute = MoreRoute.Logs),
+        Diagnostics(null, railFocus = false, moreRoute = MoreRoute.Diagnostics),
+        Guide(null, railFocus = false),
     }
+
+    private fun logsState() = LogsUiState(
+        loading = false,
+        // The engine filters before the screen; the Warn capture shows only
+        // warnings so the follow scroll does not clip an error row.
+        entries = LOG_ENTRIES.filter { it.level == LogLevel.WARN },
+        health = LogsHealth(
+            errors = LOG_ENTRIES.count { it.level == LogLevel.ERROR },
+            warnings = LOG_ENTRIES.count { it.level == LogLevel.WARN },
+            entries = LOG_ENTRIES.size,
+        ),
+        level = LogFilterLevel.WARN,
+    )
+
+    private fun logsActions() = LogsActions(
+        onLevelSelected = {},
+        onSearchChange = {},
+        onClearSearch = {},
+        onFollowChange = {},
+        onClear = {},
+        onCopyLine = {},
+        onShare = {},
+        onDismissMessage = {},
+        onRetry = {},
+    )
+
+    private fun diagnosticsState() = DiagnosticsUiState(
+        loading = false,
+        report = REPORT,
+        facts = FACTS,
+    )
+
+    private fun diagnosticsActions() = DiagnosticsActions(
+        onRerun = {},
+        onCopyReport = {},
+        onDismissMessage = {},
+        onOpenVpnSettings = {},
+        onOpenNotificationSettings = {},
+        onOpenBatterySettings = {},
+        onRequestReset = {},
+        onDismissReset = {},
+        onConfirmReset = {},
+    )
+
+    private fun guideState() = BlockedRegionGuideState(
+        check = RegionCheck(
+            hosts = listOf(
+                RegionHost("accounts.firefox.com", "blocked", null),
+                RegionHost("api.accounts.firefox.com", "reachable", null),
+                RegionHost("oauth.accounts.firefox.com", "blocked", null),
+                RegionHost("profile.accounts.firefox.com", "reachable", null),
+                RegionHost("guardian.prod.mozaws.net", "unknown", null),
+                RegionHost("fpn.firefox.com", "reachable", null),
+            ),
+            blocked = listOf("accounts.firefox.com", "oauth.accounts.firefox.com"),
+            browserBlocked = true,
+            relayConfigured = false,
+        ),
+        checking = false,
+        status = dashboardState().status?.copy(
+            state = "IDLE",
+            since = 0,
+            server = null,
+            exitIp = null,
+            exitCountry = null,
+        ),
+        remainingSeconds = 300,
+    )
+
+    private fun guideActions() = BlockedRegionGuideActions(
+        onClose = {},
+        onRecheck = {},
+        onPrepare = {},
+        onConnect = {},
+        onRelayUrlChange = {},
+        onSaveRelayUrl = {},
+        onRelayTokenChange = {},
+        onSaveRelayToken = {},
+        onTestRelay = {},
+    )
 
     private companion object {
         const val GIB = 1024L * 1024L * 1024L
@@ -409,5 +546,84 @@ class TvScreenshotsTest : TvTestBase() {
             cities = listOf(City("fra", "Frankfurt", listOf(server("fra1.example.net", 443)))),
         )
         val COUNTRIES = listOf(REC, GB, DE)
+
+        val LOG_ENTRIES = listOf(
+            LogEntry(
+                time = java.time.Instant.parse("2026-10-22T12:00:01Z"),
+                level = LogLevel.WARN,
+                tag = "net",
+                message = "the edge answered with a challenge",
+            ),
+            LogEntry(
+                time = java.time.Instant.parse("2026-10-22T12:00:09Z"),
+                level = LogLevel.ERROR,
+                tag = "auth",
+                message = "the account token could not be refreshed; retrying",
+            ),
+            LogEntry(
+                time = java.time.Instant.parse("2026-10-22T12:00:14Z"),
+                level = LogLevel.WARN,
+                tag = "dns",
+                message = "private DNS blocked the tunnel resolver",
+            ),
+        )
+
+        val REPORT = DoctorReport(
+            version = "1.5.0",
+            host = "android",
+            os = "android 16",
+            time = "2026-10-22T12:00:00Z",
+            checks = listOf(
+                DoctorCheck(
+                    name = "vpn-permission",
+                    status = DoctorStatus.OK,
+                    detail = "Kumiho may use the VPN.",
+                    remediation = null,
+                ),
+                DoctorCheck(
+                    name = "always-on",
+                    status = DoctorStatus.OK,
+                    detail = "Always-on VPN is on.",
+                    remediation = null,
+                ),
+                DoctorCheck(
+                    name = "notifications",
+                    status = DoctorStatus.WARN,
+                    detail = "Notifications are blocked.",
+                    remediation = "Allow notifications for Kumiho.",
+                ),
+                DoctorCheck(
+                    name = "battery-optimization",
+                    status = DoctorStatus.FAIL,
+                    detail = "Battery optimization may stop the tunnel.",
+                    remediation = "Set Kumiho to unrestricted.",
+                ),
+                DoctorCheck(
+                    name = "dns",
+                    status = DoctorStatus.OK,
+                    detail = "The tunnel resolver answers.",
+                    remediation = null,
+                ),
+            ),
+            failed = 1,
+            warned = 1,
+            skipped = 0,
+        )
+
+        val FACTS = AndroidFacts(
+            device = "Google TV Streamer",
+            sdk = 36,
+            vpnPermission = true,
+            alwaysOn = true,
+            notifications = false,
+            batteryOptimized = true,
+            network = true,
+            dnsServers = listOf("10.8.0.2"),
+            privateDnsMode = AndroidFacts.PRIVATE_DNS_OFF,
+            socksPortListening = true,
+            httpProxyPortListening = false,
+            serviceRunning = true,
+            engineState = "connected",
+        )
     }
 }

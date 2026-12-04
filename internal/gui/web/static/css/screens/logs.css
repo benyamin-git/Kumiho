@@ -27,15 +27,17 @@
 
 /* ------------------------------------------------------------- health strip */
 
+/* The screen's one accent panel: the live buffer's health is the object the
+   Logs page is about. Ordinary cards stay on rung 2. */
 .logs__health {
   display: grid;
   grid-template-columns: minmax(160px, auto) minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--primary-line);
   border-radius: var(--radius-card);
-  background: var(--surface-container-3);
+  background: var(--primary-surface);
 }
 
 .logs__health-main {
@@ -126,9 +128,9 @@
 }
 
 .logs__chip[aria-pressed="true"] {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
+  border-color: var(--primary-line);
+  background: var(--surface-container-2);
+  color: var(--primary);
 }
 
 .logs__controls {
@@ -179,11 +181,11 @@
    severity readable without colour. The debug tint mixes the outline role
    toward on-surface so it stays visibly dim while clearing accessibility
    floor 1 in every theme: the mix (60% outline, Oklab) resolves to #514e56
-   (8.16:1 on #ffffff), #b3afb7 (8.95:1 on #0f0d13) and #9d9aa1 (7.57:1 on
-   #000000) over the card's surface-container-1; the raw outline fails OLED
+   (7.48:1 on #f8f4f6), #b3afb7 (8.10:1 on #1a191e) and #9d9aa1 (7.13:1 on
+   #0a0a0b) over the card's surface-container-2; the raw outline fails OLED
    at 3.99:1 (Light 4.55:1). Ratios = WCAG 2 relative luminance over the
    Oklab mix, verified against the browser's computed color-mix output,
-   2026-10-16 (the T3.2 review fix). */
+   2026-12-04 (rung 2 refresh of the 2026-10-16 check). */
 .logs__line[data-level="warn"] {
   color: var(--warning);
 }
@@ -252,7 +254,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

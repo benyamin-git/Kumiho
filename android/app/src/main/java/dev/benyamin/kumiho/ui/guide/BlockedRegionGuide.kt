@@ -21,8 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +61,7 @@ import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -324,7 +325,7 @@ fun BlockedRegionGuideContent(
                         .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
                 ) {
-                    GuideCard(level = CardLevel.Raised, tag = "guide_hero") {
+                    GuideCard(level = CardLevel.Accent, tag = "guide_hero") {
                         Text(
                             text = stringResource(R.string.guide_hero_eyebrow),
                             style = MaterialTheme.typography.labelMedium,
@@ -387,50 +388,61 @@ fun BlockedRegionGuideContent(
                             )
                         }
 
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
                         ) {
-                            if (hasPass) {
-                                Button(
-                                    onClick = actions.onConnect,
-                                    enabled = !state.busy,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = Dimens.ControlHeight)
-                                        .testTag("guide_connect"),
-                                ) {
-                                    Text(stringResource(R.string.guide_connect))
-                                }
-                                OutlinedButton(
-                                    onClick = actions.onPrepare,
-                                    enabled = !state.busy,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = Dimens.ControlHeight)
-                                        .testTag("guide_prepare"),
-                                ) {
-                                    Text(stringResource(R.string.guide_prepare_again))
-                                }
-                            } else {
-                                Button(
-                                    onClick = actions.onPrepare,
-                                    enabled = authenticated && !state.busy,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = Dimens.ControlHeight)
-                                        .testTag("guide_prepare"),
-                                ) {
-                                    Text(
-                                        if (state.busy) {
-                                            stringResource(R.string.guide_preparing)
-                                        } else {
-                                            stringResource(R.string.guide_prepare)
-                                        },
-                                    )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (hasPass) {
+                                    FilledTonalButton(
+                                        shape = MaterialTheme.shapes.small,
+                                        onClick = actions.onConnect,
+                                        enabled = !state.busy,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = Dimens.ControlHeight)
+                                            .testTag("guide_connect"),
+                                    ) {
+                                        Text(stringResource(R.string.guide_connect))
+                                    }
+                                    OutlinedButton(
+                                        shape = MaterialTheme.shapes.small,
+                                        onClick = actions.onPrepare,
+                                        enabled = !state.busy,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = Dimens.ControlHeight)
+                                            .testTag("guide_prepare"),
+                                    ) {
+                                        Text(stringResource(R.string.guide_prepare_again))
+                                    }
+                                } else {
+                                    FilledTonalButton(
+                                        shape = MaterialTheme.shapes.small,
+                                        onClick = actions.onPrepare,
+                                        enabled = authenticated && !state.busy,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = Dimens.ControlHeight)
+                                            .testTag("guide_prepare"),
+                                    ) {
+                                        Text(
+                                            if (state.busy) {
+                                                stringResource(R.string.guide_preparing)
+                                            } else {
+                                                stringResource(R.string.guide_prepare)
+                                            },
+                                        )
+                                    }
                                 }
                             }
+                            // A navigation link, not a third action: on a phone
+                            // a three-button row squeezes Prepare again onto two
+                            // lines, so the link sits on its own quiet line.
                             TextButton(
                                 onClick = actions.onClose,
                                 modifier = Modifier
@@ -442,7 +454,7 @@ fun BlockedRegionGuideContent(
                         }
                     }
 
-                    GuideCard(level = CardLevel.Raised, tag = "guide_network") {
+                    GuideCard(level = CardLevel.Base, tag = "guide_network") {
                         Text(
                             text = stringResource(R.string.guide_network_title),
                             style = MaterialTheme.typography.titleMedium,
@@ -488,6 +500,7 @@ fun BlockedRegionGuideContent(
                             modifier = Modifier.testTag("guide_browser_caveat"),
                         )
                         OutlinedButton(
+                            shape = MaterialTheme.shapes.small,
                             onClick = actions.onRecheck,
                             enabled = !state.checking,
                             modifier = Modifier
@@ -498,7 +511,7 @@ fun BlockedRegionGuideContent(
                         }
                     }
 
-                    GuideCard(level = CardLevel.Low, tag = "guide_option_two") {
+                    GuideCard(level = CardLevel.Base, tag = "guide_option_two") {
                         CollapsibleHeader(
                             title = stringResource(R.string.guide_option_two),
                             expanded = optionTwoOpen,
@@ -527,7 +540,7 @@ fun BlockedRegionGuideContent(
                         }
                     }
 
-                    GuideCard(level = CardLevel.Low, tag = "guide_option_three") {
+                    GuideCard(level = CardLevel.Base, tag = "guide_option_three") {
                         CollapsibleHeader(
                             title = stringResource(R.string.guide_option_three),
                             expanded = optionThreeOpen,
@@ -549,6 +562,7 @@ fun BlockedRegionGuideContent(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             OutlinedButton(
+                                shape = MaterialTheme.shapes.small,
                                 onClick = actions.onSaveRelayUrl,
                                 enabled = !state.relayBusy,
                                 modifier = Modifier.heightIn(min = Dimens.TouchTarget),
@@ -564,6 +578,7 @@ fun BlockedRegionGuideContent(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             OutlinedButton(
+                                shape = MaterialTheme.shapes.small,
                                 onClick = actions.onSaveRelayToken,
                                 enabled = !state.relayBusy,
                                 modifier = Modifier.heightIn(min = Dimens.TouchTarget),
@@ -575,6 +590,7 @@ fun BlockedRegionGuideContent(
                                 horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                             ) {
                                 OutlinedButton(
+                                    shape = MaterialTheme.shapes.small,
                                     onClick = actions.onTestRelay,
                                     enabled = !state.relayBusy,
                                     modifier = Modifier.heightIn(min = Dimens.TouchTarget),
@@ -675,10 +691,14 @@ private fun GuideCard(
     tag: String,
     content: @Composable () -> Unit,
 ) {
+    val house = LocalKumihoColors.current
     val color = when (level) {
-        CardLevel.Base -> MaterialTheme.colorScheme.surfaceContainer
-        CardLevel.Raised -> MaterialTheme.colorScheme.surfaceContainerHigh
-        CardLevel.Low -> MaterialTheme.colorScheme.surfaceContainerLow
+        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.surfaceContainerLow
+        CardLevel.Accent -> house.primarySurface
+    }
+    val border = when (level) {
+        CardLevel.Accent -> house.primaryLine
+        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.outlineVariant
     }
     Surface(
         modifier = Modifier
@@ -686,7 +706,7 @@ private fun GuideCard(
             .testTag(tag),
         shape = MaterialTheme.shapes.medium,
         color = color,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, border),
     ) {
         Column(
             modifier = Modifier.padding(Dimens.Space4),

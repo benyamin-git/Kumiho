@@ -569,6 +569,7 @@ private fun SetupActions(
             if (state.step == SetupStep.ALWAYS_ON) {
                 if (state.canConnectNow) {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = onConnectNow,
                         enabled = !state.finishing,
                         modifier = Modifier
@@ -590,6 +591,7 @@ private fun SetupActions(
                     }
                 } else {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = onFinish,
                         enabled = !state.finishing,
                         modifier = Modifier
@@ -602,6 +604,7 @@ private fun SetupActions(
                 }
             } else {
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onContinue,
                     enabled = state.canContinue && !state.finishing,
                     modifier = Modifier

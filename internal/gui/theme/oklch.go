@@ -3,7 +3,6 @@ package theme
 import (
 	"fmt"
 	"math"
-	"strconv"
 )
 
 // This file holds the OKLCH colour math: the standard OKLab formulas
@@ -49,6 +48,29 @@ func (c oklch) clip() oklch {
 	return c
 }
 
+// clipBoundary returns the largest in-gamut chroma at the colour's lightness
+// and hue. The accent feature panel's documented light-blue value (#ecf4ff)
+// is this boundary value; the palette's halving rule would wash it out.
+func (c oklch) clipBoundary() oklch {
+	if c.inGamut() {
+		return c
+	}
+	lo, hi := 0.0, c.C
+	for i := 0; i < 24; i++ {
+		mid := (lo + hi) / 2
+		if (oklch{L: c.L, C: mid, H: c.H}).inGamut() {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	c.C = lo
+	return c
+}
+
+// hexBoundary renders the accent panel roles, which use the boundary clip.
+func (c oklch) hexBoundary() string { return c.clipBoundary().hex() }
+
 // hex renders the colour as a lowercase "#rrggbb" literal: clipped per the
 // house rule, gamma-encoded to sRGB and rounded to the nearest 8-bit value
 // per channel.
@@ -61,39 +83,6 @@ func (c oklch) hex() string {
 		return uint8(math.Round(v * 255))
 	}
 	return fmt.Sprintf("#%02x%02x%02x", q(r), q(g), q(b))
-}
-
-// hexToOKLCH converts a "#rrggbb" literal to OKLCH. The only inputs are the
-// package's fixed house-table endpoints, so a malformed value is a
-// programming error.
-func hexToOKLCH(hex string) oklch {
-	if len(hex) != 7 || hex[0] != '#' {
-		panic("theme: malformed colour literal " + hex)
-	}
-	channel := func(s string) float64 {
-		v, err := strconv.ParseUint(s, 16, 8)
-		if err != nil {
-			panic("theme: malformed colour literal " + hex)
-		}
-		return srgbToLinear(float64(v) / 255)
-	}
-	r := channel(hex[1:3])
-	g := channel(hex[3:5])
-	b := channel(hex[5:7])
-
-	l := 0.4122214708*r + 0.5363325363*g + 0.0514459929*b
-	m := 0.2119034982*r + 0.6806995451*g + 0.1073969566*b
-	s := 0.0883024619*r + 0.2817188376*g + 0.6299787005*b
-	l3, m3, s3 := math.Cbrt(l), math.Cbrt(m), math.Cbrt(s)
-	L := 0.2104542553*l3 + 0.7936177850*m3 - 0.0040720468*s3
-	oa := 1.9779984951*l3 - 2.4285922050*m3 + 0.4505937099*s3
-	ob := 0.0259040371*l3 + 0.7827717662*m3 - 0.8086757660*s3
-	C := math.Hypot(oa, ob)
-	H := math.Atan2(ob, oa) * 180 / math.Pi
-	if H < 0 {
-		H += 360
-	}
-	return oklch{L: L, C: C, H: H}
 }
 
 // srgbToLinear is the standard sRGB transfer function, encoded to linear.

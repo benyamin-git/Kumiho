@@ -275,6 +275,11 @@ fun TvLocationsScreen(
                         saving = state.savingFastest,
                         enabled = state.canSelectFastest,
                         onSelect = actions.onSelectFastest,
+                        modifier = if (state.canSelectFastest) {
+                            Modifier.focusRequester(firstFocus)
+                        } else {
+                            Modifier
+                        },
                     )
                     TvSectionHeading(stringResource(R.string.locations_full_list))
                     sections.rows.forEachIndexed { index, row ->
@@ -284,7 +289,7 @@ fun TvLocationsScreen(
                             selected = state.isSelected(row.country, row.city, row.server),
                             saving = state.isSaving(row.server),
                             onSelect = actions.onSelect,
-                            modifier = if (index == 0) {
+                            modifier = if (index == 0 && !state.canSelectFastest) {
                                 Modifier.focusRequester(firstFocus)
                             } else {
                                 Modifier
@@ -355,13 +360,14 @@ private fun SearchField(
 @Composable
 private fun SelectionSummary(state: LocationsState) {
     val colors = MaterialTheme.colorScheme
+    val house = LocalKumihoColors.current
     val selection = state.selection
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(colors.surface)
-            .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
+            .background(house.primarySurface)
+            .border(1.dp, house.primaryLine, MaterialTheme.shapes.medium)
             .padding(horizontal = TvDimens.Space2, vertical = TvDimens.Space1)
             .testTag(LocationsTags.SUMMARY),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -386,7 +392,7 @@ private fun SelectionSummary(state: LocationsState) {
             Text(
                 text = selectionText(selection),
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.onSurface,
+                color = house.primary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -412,13 +418,15 @@ private fun FastestRow(
     saving: Boolean,
     enabled: Boolean,
     onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val house = LocalKumihoColors.current
     TvFocusableSurface(
         onClick = onSelect,
         enabled = enabled && !saving,
-        containerColor = if (fastest != null) colors.primary.copy(alpha = 0.10f) else colors.surface,
-        modifier = Modifier
+        containerColor = house.surfaceContainerLow,
+        modifier = modifier
             .fillMaxWidth()
             .testTag(LocationsTags.FASTEST),
     ) {

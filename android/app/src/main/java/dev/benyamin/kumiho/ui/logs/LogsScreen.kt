@@ -316,6 +316,7 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                     .testTag(LogsTags.FOLLOW),
             )
             OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = actions.onClear,
                 enabled = !state.clearing,
                 modifier = Modifier
@@ -357,7 +358,7 @@ private fun LogConsole(
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LogRow(entry = entry, index = index, onCopy = onCopy)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
         }
         if (entries.size >= LogFilter.MAX_ENTRIES) {
             item(key = "cap") {

@@ -245,7 +245,7 @@ function build(host) {
   // The run summary: the last completion time above four status counts and
   // the action row. It stays visible before the first run so Re-run and the
   // other actions are never unavailable.
-  const summary = el("section", "card card--raised diag__summary");
+  const summary = el("section", "card card--accent diag__summary");
   const summaryHead = el("div", "diag__summary-head");
   const summaryLabel = el("p", "eyebrow", t("diagnostics.summary.title"));
   const summaryTime = el("p", "diag__summary-time");

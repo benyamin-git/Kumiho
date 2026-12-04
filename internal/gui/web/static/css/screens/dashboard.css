@@ -17,6 +17,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-6);
+}
+
+/* The accent panel carries the connection object; the filled Connect action
+   stays outside it, so the panel is the only emphasis (house rule). */
+.dash__panel {
+  min-inline-size: 0;
   padding: var(--space-6);
 }
 
@@ -45,7 +51,11 @@
 
 .dash__title {
   overflow: hidden;
+  color: var(--primary);
   font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  line-height: 38px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -101,14 +111,18 @@
 .dash__tile-label {
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  line-height: 16px;
+  text-transform: uppercase;
 }
 
 .dash__tile-value {
   margin-block-start: var(--space-2);
   overflow: hidden;
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
   unicode-bidi: isolate;
@@ -141,7 +155,7 @@
 .dash__more {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  background: var(--surface-container-1);
+  background: var(--surface-container-2);
 }
 
 .dash__more-summary {
@@ -152,7 +166,7 @@
 }
 
 .dash__more[open] .dash__more-summary {
-  border-block-end: 1px solid var(--hairline);
+  border-block-end: 1px solid var(--row-divider);
 }
 
 .dash__more .dash__card {
@@ -378,7 +392,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

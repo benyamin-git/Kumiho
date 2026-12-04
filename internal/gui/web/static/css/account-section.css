@@ -34,8 +34,10 @@
 
 .acct__strip-name {
   overflow: hidden;
+  color: var(--primary);
   font-size: var(--text-lg);
   font-weight: 600;
+  letter-spacing: var(--tracking-title);
   text-overflow: ellipsis;
   white-space: nowrap;
   unicode-bidi: isolate;
@@ -63,7 +65,7 @@
 .acct__manage {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  background: var(--surface-container-1);
+  background: var(--surface-container-2);
 }
 
 .acct__manage-summary {
@@ -226,7 +228,7 @@
 }
 
 .acct__row + .acct__row {
-  border-block-start: 1px solid var(--hairline);
+  border-block-start: 1px solid var(--row-divider);
 }
 
 .acct__row[data-active="true"] {
@@ -421,7 +423,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);
@@ -437,7 +439,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

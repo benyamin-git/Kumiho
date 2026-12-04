@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.KumihoSettingRow
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.Dimens
 
 /**
@@ -89,7 +90,7 @@ fun ConnectOptionsSheet(
                     onReload = onReloadLocations,
                 )
                 HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
+                    color = LocalKumihoColors.current.outlineSoft,
                     modifier = Modifier.padding(vertical = Dimens.Space2),
                 )
                 Row(
@@ -144,6 +145,7 @@ fun ConnectOptionsSheet(
                     )
                 }
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onConnect,
                     enabled = state.optionsConnectEnabled,
                     modifier = Modifier

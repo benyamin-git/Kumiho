@@ -42,6 +42,7 @@ fun TvFocusableSurface(
     shape: Shape = MaterialTheme.shapes.medium,
     containerColor: Color = Color.Unspecified,
     focusRingColor: Color = Color.Unspecified,
+    restingBorderColor: Color = Color.Unspecified,
     restingBorder: Boolean = true,
     scaleOnFocus: Boolean = true,
     contentPadding: Dp = TvDimens.MinTarget / 4,
@@ -72,7 +73,15 @@ fun TvFocusableSurface(
                         },
                         shape = shape,
                     )
-                    restingBorder -> Modifier.border(1.dp, colors.borderVariant, shape)
+                    restingBorder -> Modifier.border(
+                        1.dp,
+                        if (restingBorderColor == Color.Unspecified) {
+                            colors.borderVariant
+                        } else {
+                            restingBorderColor
+                        },
+                        shape,
+                    )
                     else -> Modifier
                 },
             )

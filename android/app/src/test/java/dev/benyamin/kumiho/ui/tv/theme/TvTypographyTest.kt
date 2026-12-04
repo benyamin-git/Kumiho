@@ -1,6 +1,6 @@
 package dev.benyamin.kumiho.ui.tv.theme
 
-import androidx.compose.ui.text.font.FontFamily
+import dev.benyamin.kumiho.ui.theme.KumihoLatinFontFamily
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,8 +20,8 @@ class TvTypographyTest {
     }
 
     @Test
-    fun everyStyleUsesTheSystemFamily() {
-        styles.forEach { assertEquals(FontFamily.Default, it.fontFamily) }
+    fun everyStyleUsesTheLatinHouseFamily() {
+        styles.forEach { assertEquals(KumihoLatinFontFamily, it.fontFamily) }
     }
 
     @Test

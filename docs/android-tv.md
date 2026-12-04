@@ -106,10 +106,10 @@ default `system`) and the same DataStore mirror.
   direction: Right reaches the content from the right-side rail, and Left
   returns to it. The rail focuses the selected tab when a screen opens, so a
   programmatic open (for example the connect card) never leaves focus on Home.
-- **Typography and values.** Persian uses Vazirmatn with the TV type scale and
-  more line height; English keeps the system font. Persian digits and Jalali
-  dates appear in user-facing values, while IPs, ports, versions, hostnames,
-  logs and diagnostic facts stay Latin and isolated.
+- **Typography and values.** Latin and UI text use JetBrains Mono; Persian
+  uses Vazirmatn with the TV type scale and more line height. Persian digits
+  and Jalali dates appear in user-facing values, while IPs, ports, versions,
+  hostnames, logs and diagnostic facts stay Latin and isolated.
 - **System surfaces.** The Google TV channel and the status notification use
   the localized context after a change.
 

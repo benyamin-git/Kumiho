@@ -90,9 +90,10 @@ class PaletteJsonTest {
                 assertEquals(where, colors.background, colors.surface)
                 assertEquals(where, colors.onSurface, colors.onBackground)
 
-                // The two documented derivations.
+                // The one derived role; the outline roles are mapped directly.
                 assertEquals(where + " errorContainer", colors.loss.copy(alpha = 0.16f), colors.errorContainer)
-                assertEquals(where + " outlineVariant", colors.outline.copy(alpha = 0.5f), colors.outlineVariant)
+                assertEquals(where, PaletteMapping.parseHex(rolesFor(theme, accent).getValue("outline-variant")), colors.outlineVariant)
+                assertEquals(where, PaletteMapping.parseHex(rolesFor(theme, accent).getValue("outline-soft")), colors.outlineSoft)
 
                 // Error is the loss hue; on-error and on-error-container are the
                 // house contrasts, not Material defaults.
@@ -138,10 +139,10 @@ class PaletteJsonTest {
                 val where = "$theme/$accent"
                 val legal = setOf(
                     colors.primary, colors.onPrimary, colors.primaryContainer, colors.onPrimaryContainer,
-                    colors.surfaceTint, colors.inversePrimary,
+                    colors.surfaceTint, colors.inversePrimary, colors.primarySurface, colors.primaryLine,
                     colors.secondary, colors.onSecondary, colors.secondaryContainer, colors.onSecondaryContainer,
                     colors.tertiary, colors.onTertiary, colors.tertiaryContainer, colors.onTertiaryContainer,
-                    colors.background, colors.onSurface, colors.outline,
+                    colors.background, colors.onSurface, colors.outline, colors.outlineSoft,
                     colors.surfaceContainerLowest, colors.surfaceContainerLow, colors.surfaceContainer,
                     colors.surfaceContainerHigh, colors.surfaceContainerHighest,
                     colors.profit, colors.loss, colors.warning,
@@ -220,6 +221,28 @@ class PaletteJsonTest {
                 // Outline is a non-text element: the 3:1 rule applies.
                 val outline = contrast(roles.getValue("outline"), roles.getValue("background"))
                 assertTrue("$theme/$accent outline on background is $outline, below 3.0", outline >= 3.0)
+            }
+        }
+    }
+
+    @Test
+    fun `accent panel keeps its contrast guardrails in every theme`() {
+        themes.forEach { theme ->
+            accents.forEach { accent ->
+                val roles = rolesFor(theme, accent)
+                val surface = roles.getValue("primary-surface")
+                val line = roles.getValue("primary-line")
+                val where = "$theme/$accent"
+                assertTrue(
+                    "$where on-surface on primary-surface is ${contrast(roles.getValue("on-surface"), surface)}",
+                    contrast(roles.getValue("on-surface"), surface) >= 13.0,
+                )
+                assertTrue(
+                    "$where primary on primary-surface is ${contrast(roles.getValue("primary"), surface)}",
+                    contrast(roles.getValue("primary"), surface) >= 5.3,
+                )
+                val lineRatio = contrast(line, surface)
+                assertTrue("$where primary-line on primary-surface is $lineRatio", lineRatio in 1.5..1.65)
             }
         }
     }

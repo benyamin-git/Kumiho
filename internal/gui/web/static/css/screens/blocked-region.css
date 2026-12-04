@@ -26,9 +26,15 @@
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  line-height: 16px;
   text-transform: uppercase;
+}
+
+html[lang="fa"] .region__eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .region__hero .card__title {
@@ -37,8 +43,14 @@
 
 /* How Prepare works: preserved guidance, collapsed until asked for. */
 .region__how {
-  border-block-start: 1px solid var(--hairline);
+  border-block-start: 1px solid var(--row-divider);
   padding-block-start: var(--space-3);
+}
+
+/* On the accent hero the soft row divider vanishes; step to the visible
+   hairline used against a tinted surface. */
+.card--accent .region__how {
+  border-block-start-color: var(--hairline);
 }
 
 .region__how-summary {
@@ -185,7 +197,7 @@
 .region__hostname {
   min-inline-size: 0;
   overflow: hidden;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -210,7 +222,7 @@
 .region__note {
   margin: 0;
   padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--hairline);
+  border-block-start: 1px solid var(--row-divider);
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
@@ -284,7 +296,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

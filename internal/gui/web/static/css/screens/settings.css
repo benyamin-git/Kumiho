@@ -49,11 +49,11 @@
 }
 
 .set__section {
-  --set-heading-block: calc(var(--text-lg) * 1.4 + var(--space-3) * 2);
+  --set-heading-block: 56px;
   flex: none;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  background: var(--surface-container-1);
+  background: var(--surface-container-2);
 }
 
 /* The native summary is the accordion trigger: the whole band is a pointer
@@ -70,6 +70,7 @@
   background: var(--surface-container-2);
   font-size: var(--text-lg);
   font-weight: 600;
+  letter-spacing: var(--tracking-title);
   line-height: 1.4;
   cursor: pointer;
   list-style: none;
@@ -119,7 +120,7 @@
 }
 
 .set__heading + .set__body {
-  border-block-start: 1px solid var(--hairline);
+  border-block-start: 1px solid var(--row-divider);
 }
 
 .set__heading-icon {
@@ -207,21 +208,17 @@
   min-inline-size: 80px;
 }
 
-/* The current choice: filled and ringed (inventory §Settings). The ring is a
- * hard halo outside the primary fill, not a drop shadow (ban 7), and the
- * global :focus-visible outline still marks keyboard focus on every choice. */
+/* The current choice: rung 2 with the primary-line outline and primary text
+ * (house selected state), never a filled primary button; the global
+ * :focus-visible outline still marks keyboard focus on every choice. */
 .set__choice[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 0 0 var(--focus-ring-w) var(--primary);
+  border-color: var(--primary-line);
+  background: var(--surface-container-2);
+  color: var(--primary);
 }
 
 .set__choice[aria-pressed="true"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 92%, var(--on-primary));
-}
-
-.set__choice[aria-pressed="true"]:active:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 84%, var(--on-primary));
+  background: var(--surface-container-3);
 }
 
 .set__toggle {
@@ -315,7 +312,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border-inline-start: 2px solid var(--hairline);

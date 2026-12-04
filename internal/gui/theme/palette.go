@@ -48,25 +48,43 @@ var families = []family{
 	}},
 }
 
-// neutrals is the house neutral table. Per the controller ruling the
-// neutrals are the table's exact documented hexes — background, on-surface
-// and outline are not accent-tinted.
+// neutrals is the house neutral table. The neutrals are fixed anchors: the
+// table's exact documented hexes, never accent-tinted. The five surface rungs
+// are fixed per theme; in Dark and OLED they climb from the page.
 var neutrals = map[Theme]struct {
-	background string
-	onSurface  string
-	outline    string
-	// ladderFrom and ladderTo track the light/dark container ladder's
-	// endpoints; OLED's ladder is fixed and ignores them.
-	ladderFrom string
-	ladderTo   string
+	background     string
+	onSurface      string
+	outline        string
+	outlineVariant string
+	outlineSoft    string
+	ladder         [5]string
 }{
-	Light: {"#fffbfe", "#1c1b1f", "#79747e", "#ffffff", "#e6e0e9"},
-	Dark:  {"#1c1b1f", "#e6e1e5", "#938f99", "#0f0d13", "#36343b"},
-	OLED:  {"#000000", "#e8e6ea", "#6f6a74", "#000000", "#1f1f23"},
+	Light: {"#fffbfe", "#1c1b1f", "#79747e", "#cac4d0", "#ece6ea",
+		[5]string{"#ffffff", "#f8f4f6", "#f2ecef", "#ece5e9", "#e6e0e9"}},
+	Dark: {"#141318", "#e6e1e5", "#938f99", "#35333b", "#242229",
+		[5]string{"#17161b", "#1a191e", "#1d1c21", "#211f25", "#242228"}},
+	OLED: {"#000000", "#e8e6ea", "#6f6a74", "#232328", "#17171a",
+		[5]string{"#060608", "#0a0a0b", "#0e0e10", "#121214", "#161618"}},
 }
 
-// oledLadder is the house table's fixed five-step OLED container ladder.
-var oledLadder = [5]string{"#000000", "#0a0a0b", "#101012", "#17171a", "#1f1f23"}
+// accentRole is one role of the accent feature panel with its per-theme
+// lightness and seed-chroma factor.
+type accentRole struct {
+	name   string
+	lightL float64
+	lightF float64
+	darkL  float64
+	darkF  float64
+	oledL  float64
+	oledF  float64
+}
+
+// accentPanel is the one accent treatment reserved for a screen's primary
+// object or action. It derives from the active seed like the other families.
+var accentPanel = []accentRole{
+	{"primary-surface", 0.965, 0.10, 0.23, 0.10, 0.172, 0.10},
+	{"primary-line", 0.82, 0.23, 0.36, 0.23, 0.335, 0.23},
+}
 
 // status is the house status table; status colours are fixed, never tinted.
 var status = map[Theme]struct {
@@ -79,52 +97,15 @@ var status = map[Theme]struct {
 	OLED:  {"#6dd58c", "#ffb4ab", "#ffdf9e"},
 }
 
-// containerLadder returns the five surface-container steps for a theme.
-//
-// Light and dark interpolate the house table's tracked endpoints
-// (#ffffff → #e6e0e9 and #0f0d13 → #36343b): both endpoints are converted
-// to OKLCH and L, C and H are linearly interpolated at t = 0, .25, .5, .75,
-// 1 over the shorter hue arc (an endpoint with chroma below 1e-6 is
-// achromatic — its hue is taken from the other endpoint so the ladder keeps
-// the tint direction). OLED returns the house table's fixed five-hex ladder.
-func containerLadder(t Theme) [5]string {
-	if t == OLED {
-		return oledLadder
-	}
-	spec := neutrals[t]
-	from, to := hexToOKLCH(spec.ladderFrom), hexToOKLCH(spec.ladderTo)
-	if from.C < 1e-6 {
-		from.H = to.H
-	}
-	if to.C < 1e-6 {
-		to.H = from.H
-	}
-	dh := math.Mod(to.H-from.H+180, 360)
-	if dh < 0 {
-		dh += 360
-	}
-	dh -= 180
-	var out [5]string
-	for i := range out {
-		tt := float64(i) / 4
-		c := oklch{
-			L: from.L + (to.L-from.L)*tt,
-			C: from.C + (to.C-from.C)*tt,
-			H: from.H + dh*tt,
-		}
-		out[i] = c.hex()
-	}
-	return out
-}
-
 // cssOrder is the frozen emission order of the custom properties
 // (controller ruling 3). color-scheme is emitted before all of them.
 var cssOrder = []string{
 	"primary", "on-primary", "primary-container", "on-primary-container",
 	"surface-tint", "inverse-primary",
+	"primary-surface", "primary-line",
 	"secondary", "on-secondary", "secondary-container", "on-secondary-container",
 	"tertiary", "on-tertiary", "tertiary-container", "on-tertiary-container",
-	"background", "on-surface", "outline",
+	"background", "on-surface", "outline", "outline-variant", "outline-soft",
 	"surface-container-1", "surface-container-2", "surface-container-3",
 	"surface-container-4", "surface-container-5",
 	"profit", "loss", "warning",
@@ -144,11 +125,23 @@ func values(t Theme, a Accent) map[string]string {
 			v[r.name] = oklch{L: L, C: a.Chroma * f.chromaScale * factor, H: hue}.hex()
 		}
 	}
+	for _, r := range accentPanel {
+		L, factor := r.darkL, r.darkF
+		switch t {
+		case Light:
+			L, factor = r.lightL, r.lightF
+		case OLED:
+			L, factor = r.oledL, r.oledF
+		}
+		v[r.name] = oklch{L: L, C: a.Chroma * factor, H: a.Hue}.hexBoundary()
+	}
 	n := neutrals[t]
 	v["background"] = n.background
 	v["on-surface"] = n.onSurface
 	v["outline"] = n.outline
-	for i, hex := range containerLadder(t) {
+	v["outline-variant"] = n.outlineVariant
+	v["outline-soft"] = n.outlineSoft
+	for i, hex := range n.ladder {
 		v[fmt.Sprintf("surface-container-%d", i+1)] = hex
 	}
 	s := status[t]
