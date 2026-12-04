@@ -207,13 +207,14 @@ Android TV, Windows GUI and the TUI.
     `screenshots/android-phone/`, `screenshots/android-tv/` and the Persian
     README subset.
 
-- [ ] **C9 — Harden the netmon coalescing test**
+- [x] **C9 — Harden the netmon coalescing test**
   - Problem: `TestCoalesceCollapsesBurst` failed once in the v0.13.0 CI race
     run and passed on rerun. The test can consume the first wake-up while the
     coalescer is still draining the burst, so its "exactly one" assertion is
     timing-dependent.
-  - Next: make the burst/ack barrier deterministic without weakening the
-    cap-1 guarantee.
+  - Done 2026-12-04: the test closes the source after the burst and lets the
+    coalescer settle before draining, so an in-flight wake-up cannot look like
+    a second burst; the cap-1 assertion is unchanged.
 
 - [x] **C10 — Regenerate the desktop captures for the reordered guide**
   - Done 2026-11-16: the Windows GUI and Linux TUI captures now show the
