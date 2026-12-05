@@ -8,6 +8,50 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-05
+
+A phone and Android TV polish release for the v1.5.0 design system. It fixes
+the layout, wrapping and emphasis issues found in a full visual review at normal
+and large font scales, and removes the remaining quota and rotation UI. The
+engine, IPC and protocol v1 are unchanged.
+
+### Changed
+
+- **The Android phone and TV apps no longer show proxy quota or account
+  rotation.** The dashboard quota fact, the Settings rotation controls and
+  their en/fa strings are gone; the engine's quota data and snapshot fields are
+  unchanged.
+- **Connect is the primary dashboard action on the phone.** Connect/Disconnect
+  is the filled button and Change location is the quiet outline; at 1.2x font
+  scale and above the two stack instead of squeezing their labels.
+- **Android TV setup calls step 3 Access** and draws numbered step badges with
+  connectors, matching the phone trail.
+
+### Fixed
+
+- **The phone dashboard fits large text.** The header splits uptime, country
+  and city; fact rows stack at 1.2x; session totals wrap; notice details start
+  capitalized; and the bottom actions keep their full labels.
+- **Phone Locations stops wrapping and duplicating.** The duplicate
+  "Locations" heading and static sort label are gone; the selection summary
+  gets three lines and isolates only technical tokens; country and city wrap as
+  whole names; the selected check sits on the flag corner; and the Fastest row
+  splits its title from its address.
+- **Phone Logs and Diagnostics stay readable at large font scales.** Follow is
+  a tonal button beside Clear, the level filters wrap as whole chips, every
+  console row copies with a visible hint, fact and action rows stack at 1.2x,
+  and check cards use the lower surface rung.
+- **Phone Settings and Setup lose their squeezed rows.** Group summaries get
+  two lines, the update block stacks, sign-in keeps the browser method primary,
+  step badges allow two lines, and setup content clears the pinned footer.
+- **Android TV screens lose their clipping and duplication.** Connect options
+  use proportional columns, the duplicate closest-server subtitle is gone,
+  diagnostics facts are label/value rows, logs use a short clock with one
+  severity and a copy hint, and locations wrap only between country and city.
+- **Persian keeps its right-to-left flow.** Only Latin hostnames and protocol
+  lists are bidi-isolated, counts use non-breaking spaces, and the new strings
+  are translated.
+
 ## [1.5.0] - 2026-12-04
 
 A design-system release across the Windows GUI and the Android phone and TV
@@ -1279,7 +1323,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.1
 [1.5.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.0
 [1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
 [1.4.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.0
