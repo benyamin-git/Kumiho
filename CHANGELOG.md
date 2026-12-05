@@ -29,9 +29,10 @@ engine, IPC and protocol v1 are unchanged.
 
 ### Fixed
 
-- **The phone dashboard fits large text.** The header splits uptime, country
-  and city; fact rows stack at 1.2x; session totals wrap; notice details start
-  capitalized; and the bottom actions keep their full labels.
+- **The phone dashboard fits the viewport.** The duplicate location row is
+  gone, so the connected screen fits a 360x800 phone; the header splits uptime,
+  country and city; fact rows stack at 1.2x; session totals wrap; notice
+  details start capitalized; and the bottom actions keep their full labels.
 - **Phone Locations stops wrapping and duplicating.** The duplicate
   "Locations" heading and static sort label are gone; the selection summary
   gets three lines and isolates only technical tokens; country and city wrap as

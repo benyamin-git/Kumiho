@@ -268,8 +268,6 @@ internal fun LedgerFacts(
     modifier: Modifier = Modifier,
 ) {
     val status = state.status ?: return
-    val location = ledgerLocation(state) ?: DashboardFormat.DASH
-    val locationTitle = stringResource(R.string.dashboard_location_title)
     val serverTitle = stringResource(R.string.dashboard_server_title)
     val exitTitle = stringResource(R.string.dashboard_exit_title)
     val dnsTitle = stringResource(R.string.dashboard_dns_title)
@@ -284,7 +282,6 @@ internal fun LedgerFacts(
         Ipv6Display.Missing -> LedgerValue(text = DashboardFormat.DASH, ltr = false)
     }
     val facts = buildList {
-        add(LedgerFact(locationTitle, location, DashboardTags.CARD_LOCATION))
         if (state.phase.active) {
             status.server?.trim()?.takeIf { it.isNotEmpty() }?.let { server ->
                 add(
@@ -327,6 +324,10 @@ internal fun LedgerFacts(
             )
         }
     }
+
+    // The header already names the location; repeating it here costs the last
+    // row that lets the connected screen fit a 360x800 viewport.
+    if (facts.isEmpty()) return
 
     KumihoCard(
         modifier = modifier
@@ -508,24 +509,6 @@ private fun PrimaryAction(
         contentPadding = PaddingValues(horizontal = Dimens.Space2),
     ) {
         Text(label, maxLines = 1)
-    }
-}
-
-@Composable
-private fun ledgerLocation(state: DashboardState): String? {
-    val status = state.status ?: return null
-    return when {
-        state.locationIsRecommended -> stringResource(R.string.dashboard_location_recommended)
-        else -> {
-            val country = state.countryName(status.location) ?: status.location
-            val city = state.cityNameForServer(status.server)
-                ?.takeUnless { it.equals(country, ignoreCase = true) }
-            if (country != null && city != null) {
-                stringResource(R.string.dashboard_location_country_city, country, city)
-            } else {
-                country
-            }
-        }
     }
 }
 

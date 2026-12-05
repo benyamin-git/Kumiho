@@ -67,7 +67,6 @@ class DashboardScreenTest {
         rule.onNodeWithText(text(R.string.dashboard_state_connected)).assertExists()
 
         rule.onNodeWithTag(DashboardTags.LEDGER).assertExists()
-        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
@@ -77,8 +76,9 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
         rule.onNodeWithText("Details").assertDoesNotExist()
 
-        // The ledger shows the engine's numbers in the desktop's wording.
-        rule.onNodeWithText("United States · New York").assertExists()
+        // The header names the location once; the ledger does not repeat it.
+        rule.onNodeWithText("United States").assertExists()
+        rule.onNodeWithText("New York").assertExists()
         // The host and addresses are wrapped in bidi isolation; the invisible
         // controls must not hide the visible value from the assertion.
         rule.onNodeWithText("edge.example.net:443", substring = true).assertExists()
@@ -141,13 +141,14 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun aDisconnectedLedgerKeepsOnlyTheFactsItCanFill() {
+    fun aDisconnectedLedgerShowsNoEmptyFactCard() {
         show(
             DashboardState.fromService(snapshot(state = STATE_IDLE))
                 .copy(locations = LocationLoad.Ready(COUNTRIES)),
         )
 
-        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
@@ -156,7 +157,7 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
         rule.onAllNodesWithText(text(R.string.dashboard_location_recommended))
-            .assertCountEquals(2)
+            .assertCountEquals(1)
     }
 
     @Test
