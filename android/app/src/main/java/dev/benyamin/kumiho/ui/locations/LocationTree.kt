@@ -310,6 +310,15 @@ data class LocationRow(
     val title: String
         get() = listOfNotNull(countryName, cityName).joinToString(LocationTree.SEPARATOR)
 
+    /**
+     * [title] with the spaces inside each place name made non-breaking, so a
+     * narrow row wraps between country and city instead of splitting
+     * "United States" or "New York" across lines.
+     */
+    val wrapTitle: String
+        get() = listOfNotNull(countryName, cityName)
+            .joinToString(LocationTree.SEPARATOR) { it.replace(' ', '\u00A0') }
+
     /** Distinct protocol names in engine order. */
     val protocolNames: List<String> get() = LocationTree.protocolNames(server)
 

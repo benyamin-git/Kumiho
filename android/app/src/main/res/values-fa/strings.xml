@@ -139,7 +139,7 @@
     <string name="permissions_notifications_missing">مجاز نیست</string>
     <string name="permissions_notifications_denied">اعلان‌ها برای Kumiho خاموش است. می‌توانید هر زمان در تنظیمات اندروید آن‌ها را مجاز کنید.</string>
     <string name="permissions_note">هر دو مجوز را می‌توان بعداً در تنظیمات اندروید تغییر داد.</string>
-    <string name="always_on_intro">اندروید می‌تواند VPN مربوط به Kumiho را خودش شروع کند، از جمله پس از راه‌اندازی دوبارهٔ دستگاه. Kumiho هرگز این را برای شما تغییر نمی‌دهد: کلید آن در تنظیمات VPN اندروید قرار دارد.</string>
+    <string name="always_on_heading">همیشه‌فعال و قفل اجباری</string>
     <string name="always_on_always_title">VPN همیشه‌فعال</string>
     <string name="always_on_always_text">وقتی VPN همیشه‌فعال روشن است، اندروید هر زمان هیچ VPNی متصل نباشد Kumiho را شروع می‌کند و اگر وارد شده باشید Kumiho متصل می‌شود. اگر خارج شده باشید، به‌جای اتصال از شما می‌خواهد وارد شوید.</string>
     <string name="always_on_lockdown_title">قفل اجباری</string>
@@ -194,8 +194,6 @@
     <string name="dashboard_dns_title">DNS</string>
     <string name="dashboard_ipv6_title">IPv6</string>
     <string name="dashboard_ipv6_blackholed">مسدود شده</string>
-    <string name="dashboard_quota_title">سهمیه</string>
-    <string name="dashboard_quota_left">%1$d%% باقی‌مانده</string>
     <string name="dashboard_on">روشن</string>
     <string name="dashboard_off">خاموش</string>
     <string name="dashboard_options_title">اتصال</string>
@@ -266,7 +264,6 @@
     <string name="locations_message_ping_all_no_results">هیچ سروری به آزمایش همه پاسخ نداد.</string>
     <string name="locations_fastest">سریع‌ترین</string>
     <string name="locations_fastest_hint">برای فعال شدن «سریع‌ترین»، «آزمایش همه» را اجرا کنید</string>
-    <string name="locations_full_list">موقعیت‌ها</string>
     <string name="locations_show_locked">نمایش موقعیت‌های قفل‌شده</string>
     <string name="locations_hide_locked">پنهان کردن موقعیت‌های قفل‌شده</string>
     <plurals name="locations_country_count">
@@ -277,8 +274,6 @@
         <item quantity="one">%1$d سرور</item>
         <item quantity="other">%1$d سرور</item>
     </plurals>
-    <string name="locations_sort_country">بر اساس کشور</string>
-    <string name="locations_sort_speed">بر اساس سرعت</string>
     <string name="locations_locked">قفل‌شده</string>
     <string name="settings_loading">در حال بارگذاری تنظیمات…</string>
     <string name="settings_engine_unavailable_title">Kumiho نمی‌تواند شروع شود</string>
@@ -443,8 +438,6 @@
     <string name="settings_label_doh_provider">ارائه‌دهنده DoH</string>
     <string name="settings_label_dns_upstream">بالادست DNS</string>
     <string name="settings_label_allow_lan">اجازه به LAN</string>
-    <string name="settings_label_account_rotation">چرخش حساب‌ها</string>
-    <string name="settings_label_rotation_threshold">آستانه چرخش</string>
     <string name="settings_label_edge_address">نشانی لبه</string>
     <string name="settings_label_upstream_proxy">پروکسی بالادست</string>
     <string name="settings_label_exclude_cidrs">CIDRهای مستثنی</string>
@@ -463,8 +456,6 @@
     <string name="settings_hint_doh_provider">حل‌کننده DNS-over-HTTPS درون تونل. در اتصال بعدی اعمال می‌شود.</string>
     <string name="settings_hint_dns_upstream">IP حل‌کننده برای DoH؛ خالی یعنی پیش‌فرض ارائه‌دهنده. در اتصال بعدی اعمال می‌شود.</string>
     <string name="settings_hint_allow_lan">وقتی روشن باشد، بازه‌های خصوصی RFC1918، پیوند محلی و چندپخشی از تونل خارج می‌شوند. DNS تونل، 10.8.0.2، همیشه درون تونل می‌ماند. در اتصال بعدی اعمال می‌شود.</string>
-    <string name="settings_hint_account_rotation">پیش از اتصال، اگر سهمیه حساب فعال کم باشد، حساب عوض می‌شود. در اتصال بعدی اعمال می‌شود.</string>
-    <string name="settings_hint_rotation_threshold">وقتی سهمیه باقی‌مانده حساب فعال به این درصد یا کمتر برسد، حساب عوض می‌شود. در اتصال بعدی اعمال می‌شود.</string>
     <string name="settings_hint_edge_address">IP لبه Fastly را ثابت می‌کند؛ خالی یعنی حل عادی. در اتصال بعدی اعمال می‌شود.</string>
     <string name="settings_hint_upstream_proxy">اتصال لبه را از طریق نشانی پروکسی زنجیره می‌کند؛ خالی یعنی اتصال مستقیم. در اتصال بعدی اعمال می‌شود.</string>
     <string name="settings_hint_exclude_cidrs">بازه‌های IPv4 بیشتری که از تونل خارج می‌شوند. نشانی بدون ماسک به /32 تبدیل می‌شود و بیت‌های میزبان پوشانده می‌شوند. IPv6 همیشه مسدود می‌شود. در اتصال بعدی اعمال می‌شود.</string>
@@ -525,7 +516,7 @@
     <string name="diagnostics_summary_title">عیب‌یابی</string>
     <string name="diagnostics_report_meta">Kumiho %1$s · %2$s</string>
     <string name="diagnostics_report_host">%1$s · %2$s</string>
-    <string name="diagnostics_summary">%1$d ناموفق · %2$d هشدار · %3$d ردشده</string>
+    <string name="diagnostics_summary">%1$d&#160;ناموفق · %2$d&#160;هشدار · %3$d&#160;ردشده</string>
     <string name="diagnostics_group_checks">بررسی‌ها</string>
     <string name="diagnostics_health_title">بررسی سلامت</string>
     <string name="diagnostics_last_run">آخرین اجرا %1$s</string>
@@ -540,7 +531,7 @@
     <string name="diagnostics_group_attention">نیازمند توجه</string>
     <string name="diagnostics_group_not_checked">اکنون بررسی نشده</string>
     <string name="diagnostics_group_passed">موفق</string>
-    <string name="diagnostics_summary_counts">%1$s بررسی · %2$s ناموفق · %3$s هشدار · %4$s موفق · %5$s ردشده</string>
+    <string name="diagnostics_summary_counts">%1$s&#160;بررسی · %2$s&#160;ناموفق · %3$s&#160;هشدار · %4$s&#160;موفق · %5$s&#160;ردشده</string>
     <string name="diagnostics_remediation">اصلاح: %1$s</string>
     <string name="diagnostics_rerun">بررسی دوباره</string>
     <string name="diagnostics_rerunning">در حال اجرا…</string>
@@ -555,7 +546,10 @@
     <string name="diagnostics_reset_done">وضعیت محلی بازنشانی شد.</string>
     <string name="diagnostics_reset_failed">وضعیت محلی بازنشانی نشد.</string>
     <string name="diagnostics_service_title">سرویس VPN</string>
+    <string name="diagnostics_row_device">دستگاه</string>
+    <string name="diagnostics_row_sdk">SDK</string>
     <string name="diagnostics_row_service">سرویس</string>
+    <string name="diagnostics_row_vpn_permission">مجوز VPN</string>
     <string name="diagnostics_row_engine">وضعیت موتور</string>
     <string name="diagnostics_row_service_running">سرویس در حال اجرا</string>
     <string name="diagnostics_row_always_on">VPN همیشه‌فعال</string>
@@ -637,6 +631,7 @@
     </plurals>
     <string name="logs_export_failed">پرونده گزارش به اشتراک گذاشته نشد.</string>
     <string name="logs_copy">رونوشت</string>
+    <string name="logs_copy_hint">برای رونوشت، روی یک خط بزنید</string>
     <string name="logs_copied">سطر در حافظه موقت کپی شد.</string>
     <string name="logs_cleared">گزارش پاک شد.</string>
     <string name="logs_clear_failed">گزارش پاک نشد.</string>

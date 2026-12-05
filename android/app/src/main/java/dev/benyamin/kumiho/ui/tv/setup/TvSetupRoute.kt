@@ -2,14 +2,17 @@ package dev.benyamin.kumiho.ui.tv.setup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -60,6 +63,7 @@ import dev.benyamin.kumiho.ui.setup.SetupTags
 import dev.benyamin.kumiho.ui.setup.SignInPhase
 import dev.benyamin.kumiho.ui.setup.setupMessageText
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
+import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.kumihoTypography
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -290,21 +294,53 @@ internal fun TvSetupScreen(
 @Composable
 private fun StepLine(current: SetupStep) {
     val colors = MaterialTheme.colorScheme
+    val language = LocalAppLanguage.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(SetupTags.STEP_INDICATOR),
-        horizontalArrangement = Arrangement.spacedBy(TvDimens.Space2),
+        horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SetupStep.entries.forEach { step ->
+        SetupStep.entries.forEachIndexed { index, step ->
             val isCurrent = step == current
-            Text(
-                text = stringResource(setupStepLabel(step)),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (isCurrent) colors.primary else colors.onSurfaceVariant,
+            Row(
                 modifier = Modifier.weight(1f),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .border(
+                            width = 1.dp,
+                            color = if (isCurrent) colors.primary else colors.borderVariant,
+                            shape = CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = PersianFormat.formatNumber(step.number.toLong(), language),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isCurrent) colors.primary else colors.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    text = stringResource(setupStepLabel(step)),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (isCurrent) colors.primary else colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            if (index != SetupStep.entries.lastIndex) {
+                Box(
+                    modifier = Modifier
+                        .weight(0.2f)
+                        .height(1.dp)
+                        .background(colors.borderVariant),
+                )
+            }
         }
     }
 }
@@ -935,11 +971,6 @@ private fun AlwaysOnStep(state: SetupState, actions: SetupActions, focus: FocusR
         style = MaterialTheme.typography.headlineMedium,
         color = colors.onSurface,
         modifier = Modifier.testTag(SetupTags.ALWAYS_ON_STEP),
-    )
-    Text(
-        text = stringResource(R.string.always_on_intro),
-        style = MaterialTheme.typography.bodyMedium,
-        color = colors.onSurfaceVariant,
     )
     Panel {
         Text(

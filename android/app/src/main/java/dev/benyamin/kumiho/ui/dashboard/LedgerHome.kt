@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +53,16 @@ internal fun LedgerHeader(
     modifier: Modifier = Modifier,
 ) {
     val status = state.status
-    val location = ledgerLocation(state)
+    val country = when {
+        state.locationIsRecommended -> stringResource(R.string.dashboard_location_recommended)
+        else -> status?.location?.let { state.countryName(it) ?: it }
+    }
+    val city = if (!state.locationIsRecommended && country != null) {
+        state.cityNameForServer(status?.server)
+            ?.takeUnless { it.equals(country, ignoreCase = true) }
+    } else {
+        null
+    }
     val uptime = if (state.phase.active) {
         DashboardFormat.uptimeLabel(
             since = status?.since ?: 0L,
@@ -63,7 +73,6 @@ internal fun LedgerHeader(
         null
     }
     val uptimeText = uptime?.let { stringResource(R.string.dashboard_uptime, it) }
-    val meta = listOfNotNull(uptimeText, location).joinToString(" · ")
     val tagSessionOnMeta = state.showSessionCard && status?.totals == null
 
     Row(
@@ -92,11 +101,8 @@ internal fun LedgerHeader(
                     modifier = Modifier.testTag(DashboardTags.STATE_WORD),
                 )
             }
-            if (meta.isNotEmpty()) {
-                Text(
-                    text = meta,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (uptimeText != null || country != null) {
+                Column(
                     modifier = Modifier
                         .padding(top = Dimens.Space1)
                         .then(
@@ -106,7 +112,31 @@ internal fun LedgerHeader(
                                 Modifier
                             },
                         ),
-                )
+                ) {
+                    if (uptimeText != null) {
+                        Text(
+                            text = uptimeText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (country != null) {
+                        Text(
+                            text = country,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                    if (city != null) {
+                        Text(
+                            text = city,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
             if (state.phase == DashboardPhase.PROXY_ONLY) {
                 Spacer(modifier = Modifier.height(Dimens.Space2))
@@ -165,12 +195,11 @@ internal fun LedgerRates(
                 }
             }
             if (totalsLabel != null) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag(DashboardTags.CARD_SESSION),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
                 ) {
                     Text(
                         text = stringResource(R.string.dashboard_session_total),
@@ -181,6 +210,7 @@ internal fun LedgerRates(
                         text = totalsLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
                     )
                 }
             }
@@ -244,7 +274,6 @@ internal fun LedgerFacts(
     val exitTitle = stringResource(R.string.dashboard_exit_title)
     val dnsTitle = stringResource(R.string.dashboard_dns_title)
     val ipv6Title = stringResource(R.string.dashboard_ipv6_title)
-    val quotaTitle = stringResource(R.string.dashboard_quota_title)
     val dnsValue = status.dns?.trim()?.takeIf { it.isNotEmpty() } ?: DashboardFormat.DASH
     val ipv6 = when (val display = ipv6Display(status.ipv6)) {
         Ipv6Display.Blackholed -> LedgerValue(
@@ -253,12 +282,6 @@ internal fun LedgerFacts(
         )
         is Ipv6Display.Value -> LedgerValue(text = display.text, ltr = true)
         Ipv6Display.Missing -> LedgerValue(text = DashboardFormat.DASH, ltr = false)
-    }
-    val quotaPercent = DashboardFormat.quotaPercent(status.quota)
-    val quotaValue = if (quotaPercent != null) {
-        stringResource(R.string.dashboard_quota_left, quotaPercent)
-    } else {
-        null
     }
     val facts = buildList {
         add(LedgerFact(locationTitle, location, DashboardTags.CARD_LOCATION))
@@ -303,15 +326,6 @@ internal fun LedgerFacts(
                 ),
             )
         }
-        if (quotaPercent != null && quotaValue != null) {
-            add(
-                LedgerFact(
-                    label = quotaTitle,
-                    value = quotaValue,
-                    tag = DashboardTags.CARD_QUOTA,
-                ),
-            )
-        }
     }
 
     KumihoCard(
@@ -332,40 +346,66 @@ internal fun LedgerFacts(
 
 @Composable
 private fun LedgerRow(fact: LedgerFact) {
+    val stacked = LocalDensity.current.fontScale >= STACKED_SCALE
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.TouchTarget)
             .padding(horizontal = Dimens.Space4, vertical = Dimens.Space3)
             .testTag(fact.tag),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = if (stacked) Arrangement.Start else Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = fact.label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = Dimens.Space4),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Text(
-                text = if (fact.valueIsLtr) BidiText.isolateLtr(fact.value) else fact.value,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.End,
-            )
-            if (fact.note != null) {
-                Text(
-                    text = fact.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End,
-                )
+        if (stacked) {
+            Column(modifier = Modifier.weight(1f)) {
+                FactLabel(fact)
+                FactValue(fact, Alignment.Start, Modifier.fillMaxWidth())
             }
+        } else {
+            Text(
+                text = fact.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = Dimens.Space4),
+            )
+            FactValue(fact, Alignment.End, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun FactLabel(fact: LedgerFact) {
+    Text(
+        text = fact.label,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun FactValue(
+    fact: LedgerFact,
+    alignment: Alignment.Horizontal,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = alignment,
+    ) {
+        Text(
+            text = if (fact.valueIsLtr) BidiText.isolateLtr(fact.value) else fact.value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
+        )
+        if (fact.note != null) {
+            Text(
+                text = fact.note,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
+            )
         }
     }
 }
@@ -389,55 +429,85 @@ internal fun LedgerActions(
         stringResource(R.string.dashboard_connect_action)
     }
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
-    ) {
-        FilledTonalButton(
-            onClick = onOpenOptions,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = Dimens.TouchTarget)
-                .testTag(DashboardTags.CONNECT_OPTIONS),
-            shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+    val stacked = LocalDensity.current.fontScale >= STACKED_SCALE
+    if (stacked) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
         ) {
-            Text(stringResource(R.string.dashboard_change_location))
-        }
-        if (cancel) {
-            OutlinedButton(
-                onClick = onPower,
-                enabled = state.powerEnabled,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DashboardTags.CANCEL_CONNECT),
-                shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text(stringResource(R.string.dashboard_cancel_connect))
-            }
-        } else if (stateAction) {
-            OutlinedButton(
-                onClick = onPower,
-                enabled = state.powerEnabled,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DashboardTags.STATE_ACTION),
-                shape = MaterialTheme.shapes.small,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Text(stateActionLabel)
+            LocationAction(onOpenOptions, Modifier.fillMaxWidth())
+            if (cancel) {
+                CancelAction(onPower, state.powerEnabled, Modifier.fillMaxWidth())
+            } else if (stateAction) {
+                PrimaryAction(onPower, state.powerEnabled, stateActionLabel, Modifier.fillMaxWidth())
             }
         }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+        ) {
+            LocationAction(onOpenOptions, Modifier.weight(1.2f))
+            if (cancel) {
+                CancelAction(onPower, state.powerEnabled, Modifier.weight(1f))
+            } else if (stateAction) {
+                PrimaryAction(onPower, state.powerEnabled, stateActionLabel, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocationAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(DashboardTags.CONNECT_OPTIONS),
+        shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = Dimens.Space2),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Text(stringResource(R.string.dashboard_change_location), maxLines = 1)
+    }
+}
+
+@Composable
+private fun CancelAction(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(DashboardTags.CANCEL_CONNECT),
+        shape = MaterialTheme.shapes.small,
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Text(stringResource(R.string.dashboard_cancel_connect), maxLines = 1)
+    }
+}
+
+@Composable
+private fun PrimaryAction(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(DashboardTags.STATE_ACTION),
+        shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = Dimens.Space2),
+    ) {
+        Text(label, maxLines = 1)
     }
 }
 
@@ -489,6 +559,9 @@ private data class LedgerFact(
 )
 
 private data class LedgerValue(val text: String, val ltr: Boolean)
+
+/** At 1.2× and above label/value rows and the action pair stack instead of squeezing. */
+private const val STACKED_SCALE = 1.2f
 
 private val LedgerPowerSize = 56.dp
 private val StatusDotSize = 8.dp

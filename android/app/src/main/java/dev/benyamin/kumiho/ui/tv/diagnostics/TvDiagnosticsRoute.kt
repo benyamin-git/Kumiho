@@ -329,58 +329,18 @@ private fun FactsCard(
             color = colors.onSurface,
         )
         if (facts != null) {
-            Text(
-                text = stringResource(
-                    R.string.diagnostics_facts_device,
-                    facts.device,
-                    facts.sdk,
-                    facts.engineState.ifBlank { "—" },
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
+            FactRow(stringResource(R.string.diagnostics_row_device), facts.device)
+            FactRow(stringResource(R.string.diagnostics_row_sdk), facts.sdk.toString())
+            FactRow(
+                stringResource(R.string.diagnostics_row_vpn_permission),
+                yesNo(facts.vpnPermission),
             )
-            Text(
-                text = stringResource(
-                    R.string.diagnostics_facts_permission,
-                    yesNo(facts.vpnPermission),
-                    yesNo(facts.alwaysOn),
-                    yesNo(facts.lockdown),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
+            FactRow(
+                stringResource(R.string.diagnostics_row_engine),
+                facts.engineState.ifBlank { "—" },
             )
-            Text(
-                text = stringResource(
-                    R.string.diagnostics_facts_notifications,
-                    yesNo(facts.notifications),
-                    yesNo(facts.batteryOptimized),
-                    yesNo(facts.network),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(
-                    R.string.diagnostics_facts_dns,
-                    facts.dnsServers.joinToString(", ").ifBlank { "—" },
-                    privateDns(facts.privateDnsMode),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(
-                    R.string.diagnostics_facts_ports,
-                    yesNo(facts.socksPortListening),
-                    yesNo(facts.httpProxyPortListening),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        Text(
-            text = stringResource(
-                R.string.diagnostics_facts_service,
+            FactRow(
+                stringResource(R.string.diagnostics_row_service),
                 stringResource(
                     if (serviceBound) {
                         R.string.diagnostics_service_bound
@@ -388,11 +348,69 @@ private fun FactsCard(
                         R.string.diagnostics_service_not_bound
                     },
                 ),
-                splitLabel(splitMode, splitAppCount),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
+            )
+            FactRow(stringResource(R.string.diagnostics_row_always_on), yesNo(facts.alwaysOn))
+            FactRow(stringResource(R.string.diagnostics_row_lockdown), yesNo(facts.lockdown))
+            FactRow(
+                stringResource(R.string.diagnostics_row_notifications),
+                yesNo(facts.notifications),
+            )
+            FactRow(
+                stringResource(R.string.diagnostics_row_battery),
+                stringResource(
+                    if (facts.batteryOptimized) {
+                        R.string.diagnostics_battery_optimized
+                    } else {
+                        R.string.diagnostics_battery_unrestricted
+                    },
+                ),
+            )
+            FactRow(stringResource(R.string.diagnostics_row_network), yesNo(facts.network))
+            FactRow(
+                stringResource(R.string.diagnostics_row_dns),
+                facts.dnsServers.joinToString(", ").ifBlank { "—" },
+            )
+            FactRow(
+                stringResource(R.string.diagnostics_row_private_dns),
+                privateDns(facts.privateDnsMode),
+            )
+            FactRow(
+                stringResource(R.string.diagnostics_row_ports),
+                stringResource(
+                    R.string.diagnostics_ports_value,
+                    yesNo(facts.socksPortListening),
+                    yesNo(facts.httpProxyPortListening),
+                ),
+            )
+        }
+        FactRow(
+            label = stringResource(R.string.settings_split_title),
+            value = splitLabel(splitMode, splitAppCount),
             modifier = Modifier.testTag(DiagnosticsTags.SPLIT_CARD),
+        )
+    }
+}
+
+@Composable
+private fun FactRow(label: String, value: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(0.32f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(0.68f),
         )
     }
 }

@@ -285,9 +285,10 @@ private fun NoticeRow(
                     )
                     if (!detail.isNullOrBlank()) {
                         Text(
-                            text = detail,
+                            text = sentenceCase(detail),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = Dimens.Space1),
                         )
                     }
                 }
@@ -324,6 +325,10 @@ internal fun noticeText(text: NoticeText): String = when (text) {
     is NoticeText.Raw -> text.text
     is NoticeText.Local -> stringResource(messageResource(text.message))
 }
+
+/** Engine details arrive lowercase; a sentence after the notice title starts capitalized. */
+private fun sentenceCase(value: String): String =
+    value.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
 
 @Composable
 internal fun noticeActionLabel(action: DashboardNoticeAction): String = stringResource(

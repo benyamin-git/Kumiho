@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,9 @@ import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+
+/** At 1.2× and above the Problems-only and Share pair stacks. */
+private const val STACKED_SCALE = 1.2f
 
 /**
  * The retained-buffer health strip: live/follow state, exact counts, the
@@ -113,33 +117,53 @@ internal fun LogsHealthStrip(state: LogsUiState, actions: LogsActions) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Dimens.Space2),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
-            KumihoChip(
-                label = stringResource(R.string.logs_problems_only),
-                selected = state.level == LogFilterLevel.WARN,
-                onClick = { actions.onLevelSelected(LogFilterLevel.WARN) },
+        if (LocalDensity.current.fontScale >= STACKED_SCALE) {
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(LogsTags.PROBLEMS_ONLY),
-            )
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
-                onClick = actions.onShare,
-                enabled = state.health.entries > 0,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(LogsTags.SHARE),
+                    .fillMaxWidth()
+                    .padding(top = Dimens.Space2),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
-                Text(stringResource(R.string.logs_share))
+                ProblemsOnlyChip(state, actions, Modifier.fillMaxWidth())
+                ShareButton(state, actions, Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.Space2),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            ) {
+                ProblemsOnlyChip(state, actions, Modifier.weight(1f))
+                ShareButton(state, actions, Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun ProblemsOnlyChip(state: LogsUiState, actions: LogsActions, modifier: Modifier) {
+    KumihoChip(
+        label = stringResource(R.string.logs_problems_only),
+        selected = state.level == LogFilterLevel.WARN,
+        onClick = { actions.onLevelSelected(LogFilterLevel.WARN) },
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(LogsTags.PROBLEMS_ONLY),
+    )
+}
+
+@Composable
+private fun ShareButton(state: LogsUiState, actions: LogsActions, modifier: Modifier) {
+    OutlinedButton(
+        shape = MaterialTheme.shapes.small,
+        onClick = actions.onShare,
+        enabled = state.health.entries > 0,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(LogsTags.SHARE),
+    ) {
+        Text(stringResource(R.string.logs_share))
     }
 }
 

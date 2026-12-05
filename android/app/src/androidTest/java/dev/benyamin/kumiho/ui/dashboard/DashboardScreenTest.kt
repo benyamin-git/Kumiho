@@ -75,7 +75,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
-        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertExists()
         rule.onNodeWithText("Details").assertDoesNotExist()
 
         // The ledger shows the engine's numbers in the desktop's wording.
@@ -88,7 +87,6 @@ class DashboardScreenTest {
         rule.onNodeWithText("10.8.0.2", substring = true).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_ipv6_blackholed)).assertExists()
         rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
-        rule.onNodeWithText("25% left").assertExists()
         rule.onNodeWithText("3.4").assertExists()
         rule.onNodeWithText("1.2").assertExists()
         rule.onAllNodesWithText("MiB/s", substring = true).assertCountEquals(2)
@@ -157,7 +155,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertDoesNotExist()
         rule.onAllNodesWithText(text(R.string.dashboard_location_recommended))
             .assertCountEquals(2)
     }
@@ -176,7 +173,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_QUOTA).assertDoesNotExist()
     }
 
     @Test
@@ -203,7 +199,7 @@ class DashboardScreenTest {
 
         rule.onNodeWithTag(DashboardTags.NOTICE).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_message_refresh_failed)).assertExists()
-        rule.onNodeWithText("the engine did not answer").assertExists()
+        rule.onNodeWithText("The engine did not answer").assertExists()
 
         rule.onNodeWithTag(DashboardTags.NOTICE_ACTION).performClick()
         rule.onNodeWithTag(DashboardTags.NOTICE_DISMISS).performClick()

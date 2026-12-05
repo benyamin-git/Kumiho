@@ -2,10 +2,12 @@ package dev.benyamin.kumiho.ui.logs
 
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,10 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -258,6 +261,7 @@ fun LogsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LogsControls(state: LogsUiState, actions: LogsActions) {
     Column(
@@ -285,11 +289,10 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                 .fillMaxWidth()
                 .testTag(LogsTags.SEARCH),
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
             LogFilterLevel.entries.forEach { level ->
                 KumihoChip(
@@ -307,14 +310,31 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KumihoChip(
-                label = stringResource(R.string.logs_follow),
-                selected = state.follow,
+            OutlinedButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = { actions.onFollowChange(!state.follow) },
+                colors = if (state.follow) {
+                    ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                } else {
+                    ButtonDefaults.outlinedButtonColors()
+                },
                 modifier = Modifier
+                    .weight(1f)
                     .heightIn(min = Dimens.TouchTarget)
                     .testTag(LogsTags.FOLLOW),
-            )
+            ) {
+                Text(
+                    text = if (state.follow) {
+                        "✓ " + stringResource(R.string.logs_follow)
+                    } else {
+                        stringResource(R.string.logs_follow)
+                    },
+                    maxLines = 1,
+                )
+            }
             OutlinedButton(
                 shape = MaterialTheme.shapes.small,
                 onClick = actions.onClear,
@@ -330,9 +350,15 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                     } else {
                         stringResource(R.string.logs_clear)
                     },
+                    maxLines = 1,
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.logs_copy_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -378,10 +404,17 @@ private fun LogConsole(
 
 @Composable
 private fun LogRow(entry: LogEntry, index: Int, onCopy: (LogEntry) -> Unit) {
+    val copyLabel = stringResource(R.string.logs_copy)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Dimens.ScreenPadding, end = Dimens.Space1, top = Dimens.Space2),
+            .clickable(
+                role = Role.Button,
+                onClickLabel = copyLabel,
+                onClick = { onCopy(entry) },
+            )
+            .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = Dimens.Space2)
+            .testTag(LogsTags.copy(index)),
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -411,14 +444,6 @@ private fun LogRow(entry: LogEntry, index: Int, onCopy: (LogEntry) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = Dimens.Space2),
             )
-        }
-        TextButton(
-            onClick = { onCopy(entry) },
-            modifier = Modifier
-                .heightIn(min = Dimens.TouchTarget)
-                .testTag(LogsTags.copy(index)),
-        ) {
-            Text(stringResource(R.string.logs_copy))
         }
     }
 }

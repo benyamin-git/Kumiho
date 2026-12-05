@@ -453,7 +453,6 @@ object DashboardTags {
     const val CARD_SESSION = "dashboard_card_session"
     const val CARD_DNS = "dashboard_card_dns"
     const val CARD_IPV6 = "dashboard_card_ipv6"
-    const val CARD_QUOTA = "dashboard_card_quota"
 
     const val LEDGER = "dashboard_ledger"
     const val STATE_ACTION = "dashboard_state_action"

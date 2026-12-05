@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -209,17 +210,32 @@ fun SignInPane(
                         .then(downToNext)
                         .testTag(SetupTags.SIGN_IN_EMAIL),
                 )
-                Button(
-                    shape = MaterialTheme.shapes.small,
-                    onClick = { onSubmitEmail(email) },
-                    enabled = !state.busy,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Dimens.ControlHeight)
-                        .tvButtonFocusRing(tvFocus)
-                        .testTag(SetupTags.SIGN_IN_EMAIL_SUBMIT),
-                ) {
-                    Text(stringResource(R.string.sign_in_email_submit))
+                if (onBrowser != null) {
+                    OutlinedButton(
+                        shape = MaterialTheme.shapes.small,
+                        onClick = { onSubmitEmail(email) },
+                        enabled = !state.busy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Dimens.ControlHeight)
+                            .tvButtonFocusRing(tvFocus)
+                            .testTag(SetupTags.SIGN_IN_EMAIL_SUBMIT),
+                    ) {
+                        Text(stringResource(R.string.sign_in_email_submit))
+                    }
+                } else {
+                    Button(
+                        shape = MaterialTheme.shapes.small,
+                        onClick = { onSubmitEmail(email) },
+                        enabled = !state.busy,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Dimens.ControlHeight)
+                            .tvButtonFocusRing(tvFocus)
+                            .testTag(SetupTags.SIGN_IN_EMAIL_SUBMIT),
+                    ) {
+                        Text(stringResource(R.string.sign_in_email_submit))
+                    }
                 }
             }
 

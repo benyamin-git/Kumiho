@@ -25,15 +25,14 @@ class SettingsMapperTest {
             "socks_port", "mtu", "exit_check", "doh_provider", "dns_upstream",
             "edge_address", "upstream_proxy", "exclude_cidrs", "allow_lan",
             "log_level", "redact_targets", "kill_switch", "autoconnect",
-            "account_rotation", "rotation_threshold",
             "tls_split", "http_proxy", "http_proxy_port",
             "solve_challenges", "keepalive_profile",
             "allow_locked", "relay_url", "relay_token", "relay_test",
         )
-        assertEquals(24, SettingsCatalog.specs.size)
+        assertEquals(22, SettingsCatalog.specs.size)
         assertEquals(expected, SettingsCatalog.engineKeys.toSet())
-        assertEquals(24, SettingsCatalog.engineKeys.size)
-        assertEquals(21, SettingsCatalog.settableKeys.size)
+        assertEquals(22, SettingsCatalog.engineKeys.size)
+        assertEquals(19, SettingsCatalog.settableKeys.size)
         assertEquals(setOf("kill_switch", "autoconnect"), SettingsCatalog.readOnlyKeys.toSet())
     }
 
@@ -42,7 +41,7 @@ class SettingsMapperTest {
         assertEquals(
             listOf(
                 "mtu", "socks_port", "exit_check", "doh_provider", "dns_upstream",
-                "allow_lan", "account_rotation", "rotation_threshold",
+                "allow_lan",
             ),
             SettingsCatalog.specsIn(SettingsGroup.CONNECTION).map { it.key },
         )
@@ -71,9 +70,7 @@ class SettingsMapperTest {
         assertEquals(SettingKind.INTEGER, kinds["mtu"])
         assertEquals(SettingKind.INTEGER, kinds["socks_port"])
         assertEquals(SettingKind.INTEGER, kinds["http_proxy_port"])
-        assertEquals(SettingKind.INTEGER, kinds["rotation_threshold"])
         assertEquals(SettingKind.BOOLEAN, kinds["exit_check"])
-        assertEquals(SettingKind.BOOLEAN, kinds["account_rotation"])
         assertEquals(SettingKind.BOOLEAN, kinds["allow_lan"])
         assertEquals(SettingKind.BOOLEAN, kinds["http_proxy"])
         assertEquals(SettingKind.BOOLEAN, kinds["solve_challenges"])
@@ -127,8 +124,6 @@ class SettingsMapperTest {
             "doh_provider" to "quad9",
             "dns_upstream" to "9.9.9.9",
             "allow_lan" to "off",
-            "account_rotation" to "on",
-            "rotation_threshold" to "20",
             "edge_address" to "203.0.113.7",
             "upstream_proxy" to "http://proxy.example:3128",
             "exclude_cidrs" to "10.0.0.0/8, 192.168.1.0/24",
@@ -226,11 +221,6 @@ class SettingsMapperTest {
         assertValid("mtu", "65535")
         assertOutOfRange("mtu", "575", 576, 65535)
         assertOutOfRange("mtu", "65536", 576, 65535)
-
-        assertValid("rotation_threshold", "1")
-        assertValid("rotation_threshold", "50")
-        assertOutOfRange("rotation_threshold", "0", 1, 50)
-        assertOutOfRange("rotation_threshold", "51", 1, 50)
 
         assertValid("http_proxy_port", "1")
         assertValid("http_proxy_port", "65535")
@@ -346,16 +336,6 @@ class SettingsMapperTest {
             SettingInput.Invalid(SettingError.NOT_AN_OPTION),
             SettingsMapper.serialize(token, "   "),
         )
-    }
-
-    @Test
-    fun `the threshold depends on the rotation toggle`() {
-        assertEquals(
-            "account_rotation",
-            SettingsCatalog.byKey("rotation_threshold")?.dependsOn,
-        )
-        assertNull(SettingsCatalog.byKey("account_rotation")?.dependsOn)
-        assertNull(SettingsCatalog.byKey("mtu")?.dependsOn)
     }
 
     // ---- helpers ---------------------------------------------------------

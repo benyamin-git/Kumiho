@@ -855,7 +855,7 @@ private fun GroupHeader(
                     text = summary,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (summaryTag != null) Modifier.testTag(summaryTag) else Modifier,
                 )
@@ -1279,23 +1279,20 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
             .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.settings_update_title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.settings_update_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = stringResource(R.string.settings_update_title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.settings_update_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             TextButton(
                 onClick = actions.onCheckForUpdates,
                 enabled = state.update !is UpdateState.Checking,

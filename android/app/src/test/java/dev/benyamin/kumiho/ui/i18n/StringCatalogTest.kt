@@ -82,6 +82,7 @@ class StringCatalogTest {
             "diagnostics_report_meta",
             "diagnostics_report_host",
             "diagnostics_ports_value",
+            "diagnostics_row_sdk",
             "diagnostics_status_ok",
         )
         val asciiLetter = Regex("[A-Za-z]")

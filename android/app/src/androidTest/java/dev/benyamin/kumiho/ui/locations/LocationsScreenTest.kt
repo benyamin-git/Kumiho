@@ -83,7 +83,7 @@ class LocationsScreenTest {
         rule.onNodeWithTag(LocationsTags.COUNTS).assertIsDisplayed()
         rule.onNodeWithText("countries", substring = true).assertExists()
         rule.onNodeWithText("servers", substring = true).assertExists()
-        rule.onNodeWithText("By country").assertExists()
+        rule.onNodeWithText("By country").assertDoesNotExist()
     }
 
     @Test
@@ -92,7 +92,7 @@ class LocationsScreenTest {
 
         val row = rule.onNodeWithTag(rowTag("us", "nyc", EDGE_ADDRESS))
         scrollTo(rowTag("us", "nyc", EDGE_ADDRESS))
-        row.assertTextContains("United States · New York")
+        row.assertTextContains("United\u00A0States · New\u00A0York")
         row.assertTextContains("edge.example.net:2499 · connect, quic")
     }
 
@@ -135,7 +135,8 @@ class LocationsScreenTest {
         row.assertIsSelected()
         rule.onNodeWithTag(rowTag("us", "nyc", SHARE_ADDRESS)).assertIsNotSelected()
         rule.onNodeWithText(
-            BidiText.isolateLtr("United States · New York · $EDGE_ADDRESS · connect, quic"),
+            "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(EDGE_ADDRESS)}\u00A0· " +
+                BidiText.isolateLtr("connect, quic"),
         ).assertExists()
     }
 
@@ -148,7 +149,8 @@ class LocationsScreenTest {
         )
 
         rule.onNodeWithText(
-            BidiText.isolateLtr("United States · New York · $QUARANTINED_ADDRESS · connect"),
+            "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(QUARANTINED_ADDRESS)}\u00A0· " +
+                BidiText.isolateLtr("connect"),
         ).assertExists()
     }
 

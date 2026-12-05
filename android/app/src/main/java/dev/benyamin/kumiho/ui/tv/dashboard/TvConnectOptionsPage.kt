@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -81,13 +80,12 @@ fun TvConnectOptionsPage(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1.4f)
                     .fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),
             ) {
                 TvPageHeader(
                     title = stringResource(R.string.dashboard_options_title),
-                    subtitle = stringResource(R.string.dashboard_picker_recommended_text),
                 )
                 Column(
                     modifier = Modifier
@@ -106,7 +104,7 @@ fun TvConnectOptionsPage(
             }
             Column(
                 modifier = Modifier
-                    .width(360.dp)
+                    .weight(1f)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(TvDimens.Space2),

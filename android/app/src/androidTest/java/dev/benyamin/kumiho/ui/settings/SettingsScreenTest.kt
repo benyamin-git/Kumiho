@@ -391,6 +391,7 @@ class SettingsScreenTest {
         rule.onNodeWithText(
             rule.activity.getString(R.string.settings_update_failure_network),
         ).assertExists()
+        scrollTo(SettingsTags.UPDATE_RETRY)
         rule.onNodeWithTag(SettingsTags.UPDATE_RETRY).performClick()
 
         assertEquals(listOf("check-updates"), calls)

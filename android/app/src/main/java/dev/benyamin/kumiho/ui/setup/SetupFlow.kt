@@ -277,7 +277,12 @@ fun SetupFlow(
                     modifier = Modifier
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space4),
+                        .padding(
+                            start = Dimens.ScreenPadding,
+                            end = Dimens.ScreenPadding,
+                            top = Dimens.Space4,
+                            bottom = Dimens.Space6,
+                        ),
                 ) {
                     when (state.step) {
                         SetupStep.CONSENT -> ConsentStep(
@@ -501,7 +506,7 @@ private fun StepBadge(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
         )
     }
 }

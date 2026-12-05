@@ -281,7 +281,6 @@ fun TvLocationsScreen(
                             Modifier
                         },
                     )
-                    TvSectionHeading(stringResource(R.string.locations_full_list))
                     sections.rows.forEachIndexed { index, row ->
                         ServerRow(
                             row = row,
@@ -401,18 +400,6 @@ private fun SelectionSummary(state: LocationsState) {
 }
 
 @Composable
-private fun TvSectionHeading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = TvDimens.Space2),
-    )
-}
-
-@Composable
 private fun FastestRow(
     fastest: dev.benyamin.kumiho.ui.locations.FastestLocation?,
     saving: Boolean,
@@ -451,7 +438,7 @@ private fun FastestRow(
                 )
                 Text(
                     text = if (fastest != null) {
-                        locationTitle(fastest.row) + LocationTree.SEPARATOR + fastest.row.address
+                        locationTitle(fastest.row)
                     } else {
                         stringResource(R.string.locations_fastest_hint)
                     },
@@ -460,6 +447,15 @@ private fun FastestRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (fastest != null) {
+                    Text(
+                        text = fastest.row.address,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (saving) {
                 Text(
@@ -493,7 +489,6 @@ private fun ServerRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
-    val title = locationTitle(row)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -534,17 +529,17 @@ private fun ServerRow(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = title,
+                        text = row.wrapTitle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurface,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = row.detail,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (row.country.locked) {

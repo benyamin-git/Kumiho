@@ -74,7 +74,7 @@ class TvLocationsScreenTest : TvTestBase() {
 
         val row = rule.onNodeWithTag(serverRowTag("us", "nyc", EDGE_ADDRESS))
         row.performScrollTo()
-        row.assertTextContains("United States · New York")
+        row.assertTextContains("United\u00A0States · New\u00A0York")
         row.assertTextContains("edge.example.net:2499 · connect, quic")
 
         row.performClick()
@@ -97,7 +97,8 @@ class TvLocationsScreenTest : TvTestBase() {
         rule.onNodeWithTag(LocationsTags.SUMMARY).assertIsDisplayed()
         rule
             .onNodeWithText(
-                BidiText.isolateLtr("United States · New York · $EDGE_ADDRESS · connect, quic"),
+                "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(EDGE_ADDRESS)}\u00A0· " +
+                    BidiText.isolateLtr("connect, quic"),
             )
             .assertExists()
     }

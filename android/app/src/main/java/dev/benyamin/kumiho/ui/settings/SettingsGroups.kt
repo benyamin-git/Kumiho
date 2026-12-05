@@ -137,26 +137,6 @@ object SettingsCatalog {
             labelRes = R.string.settings_label_allow_lan,
             hintRes = R.string.settings_hint_allow_lan,
         ),
-        SettingSpec(
-            key = "account_rotation",
-            group = SettingsGroup.CONNECTION,
-            kind = SettingKind.BOOLEAN,
-            labelRes = R.string.settings_label_account_rotation,
-            hintRes = R.string.settings_hint_account_rotation,
-            // Rotation is configured only here; the Account section shows no
-            // rotation controls.
-            applyTiming = ApplyTiming.NEXT_CONNECT,
-        ),
-        SettingSpec(
-            key = "rotation_threshold",
-            group = SettingsGroup.CONNECTION,
-            kind = SettingKind.INTEGER,
-            labelRes = R.string.settings_label_rotation_threshold,
-            hintRes = R.string.settings_hint_rotation_threshold,
-            range = SettingRange(1, 50),
-            applyTiming = ApplyTiming.NEXT_CONNECT,
-            dependsOn = "account_rotation",
-        ),
 
         // Region: the HTTP 451 relay and the locked server-list reveal.
         SettingSpec(

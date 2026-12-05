@@ -77,7 +77,7 @@
     <string name="setup_step_of_current">Step %1$d of 4: %2$s, current step</string>
     <string name="setup_step_consent">Consent</string>
     <string name="setup_step_sign_in">Sign in</string>
-    <string name="setup_step_permissions">Permissions</string>
+    <string name="setup_step_permissions">Access</string>
     <string name="setup_step_always_on">Always-on</string>
     <string name="setup_back">Back</string>
     <string name="setup_continue">Continue</string>
@@ -159,7 +159,7 @@
     <string name="permissions_note">Both permissions can be changed later in Android settings.</string>
 
     <!-- Step 4: Always-on guidance. -->
-    <string name="always_on_intro">Android can start Kumiho\'s VPN on its own, including after a reboot. Kumiho never changes this for you: the switch lives in Android\'s VPN settings.</string>
+    <string name="always_on_heading">Always-on and lockdown</string>
     <string name="always_on_always_title">Always-on VPN</string>
     <string name="always_on_always_text">When Always-on VPN is on, Android starts Kumiho whenever no VPN is connected, and Kumiho connects if you are signed in. If you are signed out it asks you to sign in instead of connecting.</string>
     <string name="always_on_lockdown_title">Lockdown</string>
@@ -218,8 +218,6 @@
     <string name="dashboard_dns_title">DNS</string>
     <string name="dashboard_ipv6_title">IPv6</string>
     <string name="dashboard_ipv6_blackholed">Blackholed</string>
-    <string name="dashboard_quota_title">Quota</string>
-    <string name="dashboard_quota_left">%1$d%% left</string>
     <string name="dashboard_on">On</string>
     <string name="dashboard_off">Off</string>
 
@@ -300,7 +298,6 @@
     <string name="locations_message_ping_all_no_results">No server responded to Ping all.</string>
     <string name="locations_fastest">Fastest</string>
     <string name="locations_fastest_hint">Run Ping all to enable Fastest</string>
-    <string name="locations_full_list">Locations</string>
     <string name="locations_show_locked">Show locked locations</string>
     <string name="locations_hide_locked">Hide locked locations</string>
     <plurals name="locations_country_count">
@@ -311,8 +308,6 @@
         <item quantity="one">%1$d server</item>
         <item quantity="other">%1$d servers</item>
     </plurals>
-    <string name="locations_sort_country">By country</string>
-    <string name="locations_sort_speed">By speed</string>
     <string name="locations_locked">Locked</string>
 
     <!-- Settings (T13). -->
@@ -488,8 +483,6 @@
     <string name="settings_label_doh_provider">DoH provider</string>
     <string name="settings_label_dns_upstream">DNS upstream</string>
     <string name="settings_label_allow_lan">Allow LAN</string>
-    <string name="settings_label_account_rotation">Rotate accounts</string>
-    <string name="settings_label_rotation_threshold">Rotation threshold</string>
     <string name="settings_label_edge_address">Edge address</string>
     <string name="settings_label_upstream_proxy">Upstream proxy</string>
     <string name="settings_label_exclude_cidrs">Exclude CIDRs</string>
@@ -509,8 +502,6 @@
     <string name="settings_hint_doh_provider">In-tunnel DNS-over-HTTPS resolver. Applies on the next connect.</string>
     <string name="settings_hint_dns_upstream">Resolver IP for DoH; empty uses the provider default. Applies on the next connect.</string>
     <string name="settings_hint_allow_lan">When on, RFC1918 private, link-local and multicast ranges bypass the tunnel. The tunnel DNS 10.8.0.2 always stays inside. Applies on the next connect.</string>
-    <string name="settings_hint_account_rotation">Switch accounts before connecting when the active account is low on quota. Applies on the next connect.</string>
-    <string name="settings_hint_rotation_threshold">Switch when the active account has this percentage of quota left or less. Applies on the next connect.</string>
     <string name="settings_hint_edge_address">Pins the Fastly edge IP; empty resolves normally. Applies on the next connect.</string>
     <string name="settings_hint_upstream_proxy">Chains the edge connection through a proxy URL; empty connects directly. Applies on the next connect.</string>
     <string name="settings_hint_exclude_cidrs">Extra IPv4 ranges that bypass the tunnel. A bare address becomes /32 and host bits are masked. IPv6 is always blackholed. Applies on the next connect.</string>
@@ -578,7 +569,7 @@
     <string name="diagnostics_summary_title">Diagnostics</string>
     <string name="diagnostics_report_meta">Kumiho %1$s · %2$s</string>
     <string name="diagnostics_report_host">%1$s · %2$s</string>
-    <string name="diagnostics_summary" tools:ignore="PluralsCandidate">%1$d failed · %2$d warnings · %3$d skipped</string>
+    <string name="diagnostics_summary" tools:ignore="PluralsCandidate">%1$d&#160;failed · %2$d&#160;warnings · %3$d&#160;skipped</string>
     <string name="diagnostics_group_checks">Checks</string>
     <string name="diagnostics_health_title">Health check</string>
     <string name="diagnostics_last_run">Last run %1$s</string>
@@ -593,7 +584,7 @@
     <string name="diagnostics_group_attention">Needs attention</string>
     <string name="diagnostics_group_not_checked">Not checked now</string>
     <string name="diagnostics_group_passed">Passed</string>
-    <string name="diagnostics_summary_counts">%1$s checks · %2$s failed · %3$s warnings · %4$s passed · %5$s skipped</string>
+    <string name="diagnostics_summary_counts">%1$s&#160;checks · %2$s&#160;failed · %3$s&#160;warnings · %4$s&#160;passed · %5$s&#160;skipped</string>
     <string name="diagnostics_remediation">Fix: %1$s</string>
     <string name="diagnostics_rerun">Re-run</string>
     <string name="diagnostics_rerunning">Running…</string>
@@ -609,7 +600,10 @@
     <string name="diagnostics_reset_failed">The local state could not be reset.</string>
 
     <string name="diagnostics_service_title">VPN service</string>
+    <string name="diagnostics_row_device">Device</string>
+    <string name="diagnostics_row_sdk">SDK</string>
     <string name="diagnostics_row_service">Service</string>
+    <string name="diagnostics_row_vpn_permission">VPN permission</string>
     <string name="diagnostics_row_engine">Engine state</string>
     <string name="diagnostics_row_service_running">Service running</string>
     <string name="diagnostics_row_always_on">Always-on VPN</string>
@@ -692,6 +686,7 @@
     </plurals>
     <string name="logs_export_failed">The log file could not be shared.</string>
     <string name="logs_copy">Copy</string>
+    <string name="logs_copy_hint">Tap a line to copy it</string>
     <string name="logs_copied">The line was copied to the clipboard.</string>
     <string name="logs_cleared">The log was cleared.</string>
     <string name="logs_clear_failed">The log could not be cleared.</string>

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,9 @@ import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+
+/** At 1.2× and above the two summary actions stack instead of squeezing their labels. */
+private const val STACKED_SCALE = 1.2f
 
 /** The raised last-run strip: timestamp, totals, triage counts and the two safe actions. */
 @Composable
@@ -120,40 +124,65 @@ internal fun ReportSummary(
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Dimens.Space3),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
-                onClick = actions.onRerun,
-                enabled = !state.loading,
+        if (LocalDensity.current.fontScale >= STACKED_SCALE) {
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DiagnosticsTags.RERUN),
+                    .fillMaxWidth()
+                    .padding(top = Dimens.Space3),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
-                Text(
-                    if (state.loading) {
-                        stringResource(R.string.diagnostics_rerunning)
-                    } else {
-                        stringResource(R.string.diagnostics_rerun)
-                    },
-                )
+                RerunButton(state, actions, Modifier.fillMaxWidth())
+                CopyButton(report, facts, actions, Modifier.fillMaxWidth())
             }
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
-                onClick = { actions.onCopyReport(DiagnosticsReducer.reportText(report, facts)) },
+        } else {
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(DiagnosticsTags.COPY_ALL),
+                    .fillMaxWidth()
+                    .padding(top = Dimens.Space3),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
-                Text(stringResource(R.string.diagnostics_copy_all))
+                RerunButton(state, actions, Modifier.weight(1f))
+                CopyButton(report, facts, actions, Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun RerunButton(state: DiagnosticsUiState, actions: DiagnosticsActions, modifier: Modifier) {
+    OutlinedButton(
+        shape = MaterialTheme.shapes.small,
+        onClick = actions.onRerun,
+        enabled = !state.loading,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(DiagnosticsTags.RERUN),
+    ) {
+        Text(
+            if (state.loading) {
+                stringResource(R.string.diagnostics_rerunning)
+            } else {
+                stringResource(R.string.diagnostics_rerun)
+            },
+        )
+    }
+}
+
+@Composable
+private fun CopyButton(
+    report: DoctorReport,
+    facts: AndroidFacts?,
+    actions: DiagnosticsActions,
+    modifier: Modifier,
+) {
+    OutlinedButton(
+        shape = MaterialTheme.shapes.small,
+        onClick = { actions.onCopyReport(DiagnosticsReducer.reportText(report, facts)) },
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(DiagnosticsTags.COPY_ALL),
+    ) {
+        Text(stringResource(R.string.diagnostics_copy_all))
     }
 }
 

@@ -1,6 +1,7 @@
 package dev.benyamin.kumiho.ui.locations
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,7 +65,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -302,7 +304,7 @@ private fun Toolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showSearch) {
-            IconButton(
+            OutlinedIconButton(
                 onClick = onSearch,
                 modifier = Modifier
                     .size(Dimens.TouchTarget)
@@ -315,7 +317,7 @@ private fun Toolbar(
                 )
             }
         }
-        IconButton(
+        OutlinedIconButton(
             onClick = actions.onRefresh,
             enabled = !state.refreshing,
             modifier = Modifier
@@ -406,7 +408,7 @@ private fun SelectionSummary(
                     text = selectionText(selection),
                     style = MaterialTheme.typography.bodyMedium,
                     color = house.primary,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -416,7 +418,9 @@ private fun SelectionSummary(
 
 /**
  * `Recommended`, or `Country · City · host:port · protocols`; the raw address
- * when unresolved. City and protocols are omitted when they add nothing.
+ * when unresolved. City and protocols are omitted when they add nothing. Only
+ * the Latin technical parts are isolated, so the Persian names keep their
+ * right-to-left flow instead of being forced into one LTR line.
  */
 @Composable
 internal fun selectionText(selection: LocationSelection?): String {
@@ -429,12 +433,14 @@ internal fun selectionText(selection: LocationSelection?): String {
         selection.countryName?.let(parts::add)
         selection.cityName?.let(parts::add)
     }
-    selection.serverAddress?.let(parts::add)
+    selection.serverAddress?.let { parts += BidiText.isolateLtr(it) }
     if (selection.protocolNames.isNotEmpty()) {
-        parts += selection.protocolNames.joinToString(", ")
+        parts += BidiText.isolateLtr(selection.protocolNames.joinToString(", "))
     }
-    val line = parts.joinToString(separator)
-    return if (parts.size > 1) BidiText.isolateLtr(line) else line
+    // Keep the dot with the word before it: a wrapped line never starts with a
+    // dangling separator in either direction.
+    val gluedSeparator = "\u00A0" + separator.trimStart()
+    return parts.joinToString(gluedSeparator)
 }
 
 // ---- sidecar and count line ---------------------------------------------
@@ -463,17 +469,6 @@ private fun CountLine(state: LocationsState) {
         Text(
             text = countries + stringResource(R.string.locations_selection_separator) + servers,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(
-                if (state.sortMode == LocationSortMode.SPEED) {
-                    R.string.locations_sort_speed
-                } else {
-                    R.string.locations_sort_country
-                },
-            ),
-            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -579,12 +574,6 @@ private fun ServerList(
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        item(key = "locations_heading") {
-            SectionHeading(
-                text = stringResource(R.string.locations_full_list),
-                tag = LocationsTags.LIST_HEADING,
-            )
-        }
         items(items = sections.rows, key = { "row_${it.key}" }) { row ->
             ServerRow(
                 row = row,
@@ -602,20 +591,6 @@ private fun ServerList(
             )
         }
     }
-}
-
-@Composable
-private fun SectionHeading(text: String, tag: String? = null) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = Dimens.Space4, bottom = Dimens.Space1)
-            .semantics { heading() }
-            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
-    )
 }
 
 /**
@@ -671,7 +646,7 @@ private fun FastestRow(
                 )
                 Text(
                     text = if (fastest != null) {
-                        locationTitle(fastest.row) + LocationTree.SEPARATOR + fastest.row.address
+                        locationTitle(fastest.row)
                     } else {
                         stringResource(R.string.locations_fastest_hint)
                     },
@@ -680,6 +655,15 @@ private fun FastestRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (fastest != null) {
+                    Text(
+                        text = BidiText.isolateLtr(fastest.row.address),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             when {
                 saving -> CircularProgressIndicator(
@@ -752,7 +736,6 @@ private fun ServerRow(
     onSelect: (Country, City, Server) -> Unit,
 ) {
     val server = row.server
-    val title = locationTitle(row)
     val house = LocalKumihoColors.current
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -791,23 +774,36 @@ private fun ServerRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
         ) {
-            CountryFlags.Flag(
-                code = row.country.code,
-                recommended = LocationTree.isRecommended(row.country),
-            )
+            Box {
+                CountryFlags.Flag(
+                    code = row.country.code,
+                    recommended = LocationTree.isRecommended(row.country),
+                )
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(14.dp)
+                            .background(MaterialTheme.colorScheme.background, CircleShape),
+                    )
+                }
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = row.wrapTitle,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = row.detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (row.country.locked) {
@@ -841,14 +837,6 @@ private fun ServerRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (selected) {
-                    Icon(
-                        imageVector = Icons.Filled.Check,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
             }
         }
     }

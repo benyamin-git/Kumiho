@@ -270,6 +270,11 @@ fun TvLogsScreen(
 @Composable
 private fun LogRow(entry: LogEntry, index: Int, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val levelColor = when (entry.level) {
+        dev.benyamin.kumiho.engine.LogLevel.ERROR -> LocalKumihoColors.current.loss
+        dev.benyamin.kumiho.engine.LogLevel.WARN -> LocalKumihoColors.current.warning
+        else -> colors.onSurfaceVariant
+    }
     TvFocusableSurface(
         onClick = onClick,
         modifier = Modifier
@@ -284,17 +289,28 @@ private fun LogRow(entry: LogEntry, index: Int, onClick: () -> Unit) {
             Text(
                 text = entry.level.name.padEnd(5),
                 style = MaterialTheme.typography.bodySmall,
-                color = when (entry.level) {
-                    dev.benyamin.kumiho.engine.LogLevel.ERROR -> LocalKumihoColors.current.loss
-                    dev.benyamin.kumiho.engine.LogLevel.WARN -> LocalKumihoColors.current.warning
-                    else -> colors.onSurfaceVariant
-                },
+                color = levelColor,
             )
             Text(
-                text = LogFormat.line(entry),
+                text = LogFormat.clock(entry.time),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            Text(
+                text = entry.tag,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.primary,
+            )
+            Text(
+                text = entry.message,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurface,
                 modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.logs_copy),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
             )
         }
     }

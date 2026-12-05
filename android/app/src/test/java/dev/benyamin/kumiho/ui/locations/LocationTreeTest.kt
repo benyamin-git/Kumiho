@@ -41,6 +41,7 @@ class LocationTreeTest {
         val rows = LocationTree.rows(listOf(US))
 
         assertEquals("United States · New York", rows.first().title)
+        assertEquals("United\u00A0States · New\u00A0York", rows.first().wrapTitle)
         assertEquals(
             "edge.example.net:2499 · connect, quic",
             rows.first().detail,

@@ -44,9 +44,9 @@ fun AlwaysOnStep(
         verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
     ) {
         Text(
-            text = stringResource(R.string.always_on_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = stringResource(R.string.always_on_heading),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
         KumihoCard(modifier = Modifier.fillMaxWidth()) {
