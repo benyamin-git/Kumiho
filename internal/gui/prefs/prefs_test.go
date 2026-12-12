@@ -35,7 +35,7 @@ func TestLoadMissingFileDefaults(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Load: %v", err)
 			}
-			want := Prefs{Theme: themeName, Accent: defaultAccent, Autostart: true}
+			want := Prefs{Theme: themeName, Accent: defaultAccent, Font: defaultFont, Autostart: true}
 			if got != want {
 				t.Errorf("Load() = %+v, want %+v", got, want)
 			}
@@ -50,6 +50,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 	want := Prefs{
 		Theme:          "oled",
 		Accent:         "rose",
+		Font:           "system",
 		Language:       "fa",
 		Autostart:      false,
 		Onboarded:      true,
@@ -68,7 +69,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		t.Fatalf("ReadFile: %v", err)
 	}
 	for _, key := range []string{
-		`theme = "oled"`, `accent = "rose"`, `language = "fa"`, `autostart = false`,
+		`theme = "oled"`, `accent = "rose"`, `font = "system"`, `language = "fa"`, `autostart = false`,
 		`onboarded = true`, `close_hint_shown = true`, "[window]",
 		"x = -300", "y = 40", "width = 1280", "height = 800",
 		"maximized = true",
@@ -113,7 +114,7 @@ height = 500
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	want := Prefs{Theme: "light", Accent: "teal", Language: "fa", Onboarded: true, CloseHintShown: true}
+	want := Prefs{Theme: "light", Accent: "teal", Font: defaultFont, Language: "fa", Onboarded: true, CloseHintShown: true}
 	want.Window.X, want.Window.Y = -320, 48
 	want.Window.Width, want.Window.Height = 1234, 500
 	if got != want {
@@ -138,7 +139,7 @@ func TestLoadUnknownValuesFallBack(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Load: %v", err)
 			}
-			want := Prefs{Theme: themeDark, Accent: defaultAccent, Autostart: true}
+			want := Prefs{Theme: themeDark, Accent: defaultAccent, Font: defaultFont, Autostart: true}
 			if got != want {
 				t.Errorf("Load() = %+v, want %+v", got, want)
 			}
@@ -167,6 +168,32 @@ func TestLanguageNormalization(t *testing.T) {
 			}
 			if got.Language != want {
 				t.Fatalf("Language = %q, want %q", got.Language, want)
+			}
+		})
+	}
+}
+
+func TestFontNormalization(t *testing.T) {
+	for raw, want := range map[string]string{
+		"app":    "app",
+		"system": "system",
+		"":       "app",
+		"serif":  "app",
+		"SYSTEM": "app",
+	} {
+		t.Run(raw, func(t *testing.T) {
+			path := tempPath(t)
+			forceTheme(t, themeLight)
+			doc := "font = \"" + raw + "\"\n"
+			if err := os.WriteFile(path, []byte(doc), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			got, err := Load()
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if got.Font != want {
+				t.Fatalf("Font = %q, want %q", got.Font, want)
 			}
 		})
 	}

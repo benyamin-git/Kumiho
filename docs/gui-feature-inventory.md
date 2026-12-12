@@ -288,13 +288,15 @@ sliders for Kumiho app, a server for Background service and a globe for Region.
 | Row label (tooltip) | Control |
 | --- | --- |
 | `Theme` (`Kumiho's color theme; changes immediately`) | three choice buttons: `Light` `Dark` `OLED`; current one filled + ringed |
+| `Font` (`The Kumiho interface font; changes immediately`) | two choice buttons: `App font` `System font`; current one filled + ringed |
 | `Accent` (`Kumiho's accent color; changes immediately`) | six choice buttons: `Blue` `Teal` `Green` `Orange` `Rose` `Violet`; current one filled + ringed |
 | `Start at login` (`Start Kumiho in the tray when you sign in to Windows`) | toggle button showing `on`/`off`; click flips |
 
-- Clicking a Theme or Accent option saves `gui.toml`, **closes and rebuilds
-  the window with the new palette immediately** (the app returns to the same
-  screen; connected state and daemon data survive because they come from the
-  daemon), and the new choice is ringed. There is no cycling and no restart.
+- Clicking a Theme, Font or Accent option saves `gui.toml`, **closes and
+  rebuilds the window with the new palette/type immediately** (the app returns
+  to the same screen; connected state and daemon data survive because they come
+  from the daemon), and the new choice is ringed. There is no cycling and no
+  restart.
 - Clicking `Start at login` writes/removes the Windows login entry
   immediately; success shows `Start at login saved` for 10 s; failure shows
   `could not change the login setting: <err>`.
@@ -840,13 +842,14 @@ No separators, no checkmarks. `Quit` has **no confirmation**.
 Location: `%APPDATA%\kumiho\gui.toml` (per user), overridable with the
 `KUMIHO_GUI_CONFIG` environment variable. Written atomically, mode 0600;
 missing/damaged file → defaults are used and written back. Unknown stored
-theme/accent values resolve to defaults; a stored window smaller than
+theme/accent/font values resolve to defaults; a stored window smaller than
 800×560 is treated as never recorded.
 
 | Key | Values | Default | Effect |
 | --- | --- | --- | --- |
 | `theme` | `"light"`, `"dark"`, `"oled"` | The Windows app light/dark setting (`AppsUseLightTheme`); anything else (including any read failure) → `dark` on first run. Once the file exists it wins. | House theme; applies immediately with a window rebuild. |
 | `accent` | `"blue"`, `"teal"`, `"green"`, `"orange"`, `"rose"`, `"violet"` | `"blue"` | House accent; applies immediately with a window rebuild. |
+| `font` | `"app"`, `"system"` | `"app"` | House families (`JetBrains Mono` + `Vazirmatn`) or the Windows UI font; applies immediately with a window rebuild. |
 | `window` | `x`, `y`, `width`, `height` (96-DPI screen coordinates; multi-monitor may be negative) | zero (no geometry recorded) | Restored and clamped into the monitor work areas; saved on every close (minimized positions ignored). |
 | `autostart` | `true`/`false` | `true` | Start the GUI at Windows login through the `Kumiho GUI` Run entry; mirrored immediately on change. |
 | `onboarded` | `true`/`false` | `false` | When true, launch goes straight to the Dashboard; set only by `Open Kumiho` in the wizard. |
@@ -1033,7 +1036,7 @@ covering a missing/stopped service.
 - Mutation success triggers a model status refresh **and** a settings
   reload, keeping override marks truthful; `overridden` marks and `Reset`
   never guess defaults.
-- Theme/accent: immediate shell rebuild (window closes/reopens); `Start at
+- Theme/font/accent: immediate shell rebuild (window closes/reopens); `Start at
   login`: immediate registry effect.
 
 **Account section behavior**
@@ -1057,8 +1060,8 @@ covering a missing/stopped service.
 
 **Window/rebuild behavior**
 
-- Theme/accent rebuild preserves geometry and the current screen; connection
-  and daemon data are unaffected. Screen-local view state resets.
+- Theme/font/accent rebuild preserves geometry and the current screen;
+  connection and daemon data are unaffected. Screen-local view state resets.
 
 ---
 

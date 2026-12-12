@@ -30,6 +30,7 @@ var (
 		"status":         true,
 		"blocked_region": true,
 		"cleanup":        true,
+		"font":           true,
 		"group":          true,
 		"language":       true,
 		"relay":          true,

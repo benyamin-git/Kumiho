@@ -101,7 +101,11 @@ func startFixture(t *testing.T, opts fixtureOptions) *fixture {
 	if err != nil {
 		t.Fatalf("theme.CSS: %v", err)
 	}
-	srv.SetThemeCSS(css)
+	fontCSS, err := theme.FontCSS(p.Font)
+	if err != nil {
+		t.Fatalf("theme.FontCSS: %v", err)
+	}
+	srv.SetThemeCSS(css + fontCSS)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	go ctrl.Poll(ctx)
@@ -503,6 +507,59 @@ func TestHarnessPrefsSetLanguage(t *testing.T) {
 		`{"type":"action","name":"`+gui.ActionPrefsSet+`","payload":{"language":"de"}}`)
 	if bad.status != http.StatusBadRequest {
 		t.Errorf("POST prefs_set with an invalid language = %d (%s); want 400", bad.status, bad.body)
+	}
+}
+
+// TestHarnessPrefsSetFont pins the GUI font preference: app/system persists,
+// the injected CSS carries the new stack and --ui-font, and any other value is
+// rejected before it reaches gui.toml.
+func TestHarnessPrefsSetFont(t *testing.T) {
+	f := startFixture(t, fixtureOptions{})
+
+	got := postAction(t, f.base(),
+		`{"type":"action","name":"`+gui.ActionPrefsSet+`","payload":{"font":"system"}}`)
+	if got.status != http.StatusOK {
+		t.Fatalf("POST prefs_set font = %d (%s); want 200", got.status, got.body)
+	}
+	saved, err := prefs.Load()
+	if err != nil {
+		t.Fatalf("prefs.Load: %v", err)
+	}
+	if saved.Font != "system" {
+		t.Fatalf("saved font = %q, want system", saved.Font)
+	}
+	after := do(t, http.MethodGet, f.base(), nil)
+	if !strings.Contains(after.body, "--ui-font:system;") {
+		t.Errorf("page after font=system has no --ui-font:system")
+	}
+	if !strings.Contains(after.body, "--font-latin:system-ui") {
+		t.Errorf("page after font=system has no system font stack")
+	}
+
+	bad := postAction(t, f.base(),
+		`{"type":"action","name":"`+gui.ActionPrefsSet+`","payload":{"font":"serif"}}`)
+	if bad.status != http.StatusBadRequest {
+		t.Errorf("POST prefs_set with an invalid font = %d (%s); want 400", bad.status, bad.body)
+	}
+	saved, err = prefs.Load()
+	if err != nil {
+		t.Fatalf("prefs.Load: %v", err)
+	}
+	if saved.Font != "system" {
+		t.Errorf("invalid font changed the saved value to %q", saved.Font)
+	}
+
+	back := postAction(t, f.base(),
+		`{"type":"action","name":"`+gui.ActionPrefsSet+`","payload":{"font":"app"}}`)
+	if back.status != http.StatusOK {
+		t.Fatalf("POST prefs_set font=app = %d (%s); want 200", back.status, back.body)
+	}
+	after = do(t, http.MethodGet, f.base(), nil)
+	if !strings.Contains(after.body, "--ui-font:app;") {
+		t.Errorf("page after font=app has no --ui-font:app")
+	}
+	if !strings.Contains(after.body, "JetBrains Mono") {
+		t.Errorf("page after font=app has no house stack")
 	}
 }
 

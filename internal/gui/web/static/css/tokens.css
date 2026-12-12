@@ -18,6 +18,9 @@
     Menlo, Consolas, monospace;
   --font-persian: "Vazirmatn", "JetBrains Mono", Tahoma, sans-serif;
   --font-sans: var(--font-latin);
+  /* The applied font setting (app|system); the injected font block overrides
+     this with html:root so it wins regardless of injection order. */
+  --ui-font: app;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-md: 16px;

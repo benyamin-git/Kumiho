@@ -268,3 +268,49 @@ func cssVars(t *testing.T, theme Theme, accent string) map[string]string {
 	}
 	return vars
 }
+
+// TestFontCSS pins the two font stacks. The block uses html:root so it wins
+// over tokens.css regardless of injection order (the marker sits before every
+// stylesheet), and --ui-font carries the applied choice for the settings row.
+func TestFontCSS(t *testing.T) {
+	app, err := FontCSS(FontApp)
+	if err != nil {
+		t.Fatalf("FontCSS(app): %v", err)
+	}
+	for _, want := range []string{
+		"html:root{",
+		`--font-latin:"JetBrains Mono", "Vazirmatn", ui-monospace`,
+		`--font-persian:"Vazirmatn", "JetBrains Mono", Tahoma, sans-serif`,
+		"--ui-font:app;",
+	} {
+		if !strings.Contains(app, want) {
+			t.Errorf("FontCSS(app) missing %q:\n%s", want, app)
+		}
+	}
+
+	system, err := FontCSS(FontSystem)
+	if err != nil {
+		t.Fatalf("FontCSS(system): %v", err)
+	}
+	for _, want := range []string{
+		"html:root{",
+		"--font-latin:system-ui, -apple-system,",
+		"--font-persian:system-ui,",
+		"--ui-font:system;",
+	} {
+		if !strings.Contains(system, want) {
+			t.Errorf("FontCSS(system) missing %q:\n%s", want, system)
+		}
+	}
+	if app == system {
+		t.Error("FontCSS(app) == FontCSS(system)")
+	}
+
+	if _, err := FontCSS("serif"); err == nil {
+		t.Error("FontCSS(serif) succeeded, want an error")
+	}
+	empty, err := FontCSS("")
+	if err != nil || !strings.Contains(empty, "--ui-font:app;") {
+		t.Errorf("FontCSS(\"\") = %q, %v; want the app stack", empty, err)
+	}
+}

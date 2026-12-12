@@ -259,7 +259,7 @@ func (h *host) run() error {
 		// log it and start from the first-run appearance; the next save
 		// rewrites the file in the current schema.
 		h.log.logf("prefs: %v (starting from defaults)", err)
-		p = prefs.Prefs{Theme: string(theme.Light), Accent: theme.Accents[0].Name, Autostart: true}
+		p = prefs.Prefs{Theme: string(theme.Light), Accent: theme.Accents[0].Name, Font: theme.FontApp, Autostart: true}
 	}
 	h.prefs = p
 	systemLanguage := prefs.SystemLanguage()
@@ -284,6 +284,11 @@ func (h *host) run() error {
 	if err != nil {
 		return fmt.Errorf("theme: %w", err)
 	}
+	fontCSS, err := theme.FontCSS(h.prefs.Font)
+	if err != nil {
+		return fmt.Errorf("theme: %w", err)
+	}
+	css += fontCSS
 
 	h.server = web.New(web.StaticFS(), web.Options{Token: newSessionToken()})
 	if err := h.server.Start(); err != nil {
@@ -888,6 +893,7 @@ func (h *host) openExternal(act Action) error {
 type prefsSetPayload struct {
 	Theme     string  `json:"theme,omitempty"`
 	Accent    string  `json:"accent,omitempty"`
+	Font      string  `json:"font,omitempty"`
 	Language  *string `json:"language,omitempty"`
 	Autostart *bool   `json:"autostart,omitempty"`
 	Onboarded *bool   `json:"onboarded,omitempty"`
@@ -928,6 +934,14 @@ func (h *host) applyPrefs(act Action) error {
 	if p.Accent != "" {
 		updated.Accent = p.Accent
 	}
+	if p.Font != "" {
+		switch p.Font {
+		case theme.FontApp, theme.FontSystem:
+			updated.Font = p.Font
+		default:
+			return fmt.Errorf("prefs_set: font: %q is not app or system", p.Font)
+		}
+	}
 	if p.Language != nil {
 		switch *p.Language {
 		case "", "en", "fa":
@@ -946,6 +960,11 @@ func (h *host) applyPrefs(act Action) error {
 	if err != nil {
 		return fmt.Errorf("prefs_set: %w", err)
 	}
+	fontCSS, err := theme.FontCSS(updated.Font)
+	if err != nil {
+		return fmt.Errorf("prefs_set: %w", err)
+	}
+	css += fontCSS
 	if updated == current {
 		return nil
 	}
@@ -977,7 +996,7 @@ func (h *host) applyPrefs(act Action) error {
 			h.ctrl.SetSettingsNoticeCode("settings.autostart.saved", nil, "Start at login saved", toneGood)
 		}
 	}
-	if updated.Theme != current.Theme || updated.Accent != current.Accent {
+	if updated.Theme != current.Theme || updated.Accent != current.Accent || updated.Font != current.Font {
 		h.server.SetThemeCSS(css)
 		th := theme.Theme(updated.Theme)
 		h.webview.Dispatch(func() {
@@ -985,8 +1004,8 @@ func (h *host) applyPrefs(act Action) error {
 			h.webview.Navigate(h.server.URL())
 		})
 	}
-	h.log.logf("prefs_set: theme=%s accent=%s language=%q autostart=%v onboarded=%v",
-		updated.Theme, updated.Accent, updated.Language, updated.Autostart, updated.Onboarded)
+	h.log.logf("prefs_set: theme=%s accent=%s font=%s language=%q autostart=%v onboarded=%v",
+		updated.Theme, updated.Accent, updated.Font, updated.Language, updated.Autostart, updated.Onboarded)
 	return nil
 }
 

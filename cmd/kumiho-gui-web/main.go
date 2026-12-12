@@ -111,13 +111,18 @@ func run(port int, bind string) error {
 		// A malformed gui.toml must not block the harness (the shell's
 		// rule): log it and start from the Linux first-run appearance.
 		log.Printf("prefs: %v (starting from defaults)", err)
-		p = prefs.Prefs{Theme: string(theme.Dark), Accent: theme.Accents[0].Name, Autostart: true}
+		p = prefs.Prefs{Theme: string(theme.Dark), Accent: theme.Accents[0].Name, Font: theme.FontApp, Autostart: true}
 	}
 	th, accent := effectiveAppearance(p)
 	css, err := theme.CSS(th, accent)
 	if err != nil {
 		return fmt.Errorf("theme: %w", err)
 	}
+	fontCSS, err := theme.FontCSS(p.Font)
+	if err != nil {
+		return fmt.Errorf("theme: %w", err)
+	}
+	css += fontCSS
 
 	m := mock.New()
 	ctrl := gui.NewController(m, gui.Options{
@@ -193,7 +198,7 @@ func run(port int, bind string) error {
 	go ctrl.Poll(ctx)
 	go harness.Run(ctx)
 
-	log.Printf("theme=%s accent=%s prefs=%s", th, accent, prefsPath())
+	log.Printf("theme=%s accent=%s font=%s prefs=%s", th, accent, p.Font, prefsPath())
 	log.Printf("serving the mock UI on %s (dev panel at /dev)", server.URL())
 	if token == "" {
 		log.Printf("bound to loopback; set KUMIHO_GUI_WEB_BIND=0.0.0.0 for LAN access (a token is then required)")

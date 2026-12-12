@@ -62,6 +62,37 @@ func CSS(theme Theme, accent string) (string, error) {
 	return cssBlock(theme, v), nil
 }
 
+// Font names for the GUI type setting: the house families or the OS UI font.
+const (
+	// FontApp is the house font stack: JetBrains Mono for Latin, Vazirmatn
+	// for Persian.
+	FontApp = "app"
+	// FontSystem follows the operating system's UI font for both scripts.
+	FontSystem = "system"
+)
+
+// FontCSS returns the type override block for the chosen font. The injected
+// theme block sits before tokens.css in the document, so html:root raises the
+// specificity above the token file's :root defaults. --ui-font records the
+// applied choice for the Settings row; no literal colour appears here.
+func FontCSS(font string) (string, error) {
+	if font == "" {
+		font = FontApp
+	}
+	var latin, persian string
+	switch font {
+	case FontApp:
+		latin = `"JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
+		persian = `"Vazirmatn", "JetBrains Mono", Tahoma, sans-serif`
+	case FontSystem:
+		latin = `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif`
+		persian = `system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif`
+	default:
+		return "", fmt.Errorf("theme: unknown font %q", font)
+	}
+	return fmt.Sprintf("html:root{--font-latin:%s;--font-persian:%s;--ui-font:%s;}", latin, persian, font), nil
+}
+
 // accentByName resolves an exact accent name.
 func accentByName(name string) (Accent, bool) {
 	for _, a := range Accents {

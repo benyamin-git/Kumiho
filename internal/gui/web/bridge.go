@@ -485,6 +485,7 @@ func (h *Harness) pushNow() {
 type prefsSetPayload struct {
 	Theme     string  `json:"theme,omitempty"`
 	Accent    string  `json:"accent,omitempty"`
+	Font      string  `json:"font,omitempty"`
 	Language  *string `json:"language,omitempty"`
 	Autostart *bool   `json:"autostart,omitempty"`
 	Onboarded *bool   `json:"onboarded,omitempty"`
@@ -492,7 +493,7 @@ type prefsSetPayload struct {
 
 // applyPrefs handles prefs_set host-side, mirroring the Windows shell: merge
 // the payload into the current preferences, validate the resulting
-// appearance (unknown theme or accent names reject the action), persist
+// appearance (unknown theme, accent or font names reject the action), persist
 // gui.toml through prefs.Save — which honours the KUMIHO_GUI_PREFS override —
 // and re-inject the theme CSS, so the change is live for the next index
 // render without a restart (the shell's Navigate becomes the browser's
@@ -517,6 +518,14 @@ func (h *Harness) applyPrefs(raw json.RawMessage) error {
 	if p.Accent != "" {
 		updated.Accent = p.Accent
 	}
+	if p.Font != "" {
+		switch p.Font {
+		case theme.FontApp, theme.FontSystem:
+			updated.Font = p.Font
+		default:
+			return fmt.Errorf("prefs_set: font: %q is not app or system", p.Font)
+		}
+	}
 	if p.Language != nil {
 		switch *p.Language {
 		case "", "en", "fa":
@@ -535,6 +544,11 @@ func (h *Harness) applyPrefs(raw json.RawMessage) error {
 	if err != nil {
 		return fmt.Errorf("prefs_set: %w", err)
 	}
+	fontCSS, err := theme.FontCSS(updated.Font)
+	if err != nil {
+		return fmt.Errorf("prefs_set: %w", err)
+	}
+	css += fontCSS
 	if updated != current {
 		if err := prefs.Save(updated); err != nil {
 			return fmt.Errorf("prefs_set: %w", err)
@@ -545,11 +559,11 @@ func (h *Harness) applyPrefs(raw json.RawMessage) error {
 		if updated.Onboarded != current.Onboarded && h.cfg.SetOnboarded != nil {
 			h.cfg.SetOnboarded(updated.Onboarded)
 		}
-		if updated.Theme != current.Theme || updated.Accent != current.Accent {
+		if updated.Theme != current.Theme || updated.Accent != current.Accent || updated.Font != current.Font {
 			h.cfg.Server.SetThemeCSS(css)
 		}
-		h.logf("prefs_set: theme=%s accent=%s language=%q autostart=%v onboarded=%v",
-			updated.Theme, updated.Accent, updated.Language, updated.Autostart, updated.Onboarded)
+		h.logf("prefs_set: theme=%s accent=%s font=%s language=%q autostart=%v onboarded=%v",
+			updated.Theme, updated.Accent, updated.Font, updated.Language, updated.Autostart, updated.Onboarded)
 	}
 	h.pushNow()
 	return nil

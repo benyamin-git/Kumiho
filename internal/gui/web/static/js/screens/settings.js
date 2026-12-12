@@ -89,6 +89,10 @@ const LANGUAGE_OPTIONS = [
   ["en", "onboarding.language.english"],
   ["fa", "onboarding.language.persian"],
 ];
+const FONT_OPTIONS = [
+  ["app", "settings.font.app"],
+  ["system", "settings.font.system"],
+];
 const AUTOSTART_KEY = "kumiho.gui.autostart";
 
 // The `Background service` rows in the inventory's canonical order: key,
@@ -292,6 +296,21 @@ function appliedAppearance() {
     // Fall through to the state fallback.
   }
   return out;
+}
+
+/**
+ * The font the page actually renders, from the injected --ui-font token. The
+ * theme block is the applied truth during a reload (State.Theme/State.Accent
+ * are construction values), and the font follows the same rule.
+ */
+function appliedFont() {
+  try {
+    const value = getComputedStyle(document.documentElement)
+      .getPropertyValue("--ui-font").trim();
+    return value === "app" || value === "system" ? value : "";
+  } catch (err) {
+    return "";
+  }
 }
 
 /** Whether two release tags name the same version (leading "v" ignored). */
@@ -538,6 +557,12 @@ function build(host, handlers) {
   const themeRow = appRow(t("settings.theme.label"), t("settings.theme.hint"), theme.group);
   appLeading.append(themeRow.row);
 
+  // Font row.
+  const font = choiceGroup(t("settings.font.label"),
+    FONT_OPTIONS.map(function (option) { return [option[0], t(option[1])]; }), handlers.onFont);
+  const fontRow = appRow(t("settings.font.label"), t("settings.font.hint"), font.group);
+  appLeading.append(fontRow.row);
+
   // Accent row.
   const accent = choiceGroup(t("settings.accent.label"),
     ACCENT_OPTIONS.map(function (option) { return [option[0], t(option[1])]; }), handlers.onAccent);
@@ -764,6 +789,7 @@ function build(host, handlers) {
     accountHost: accountHost,
     themeButtons: theme.buttons,
     accentButtons: accent.buttons,
+    fontButtons: font.buttons,
     languageButtons: language.buttons,
     languageNote: languageNote,
     appNow: appGroup.now,
@@ -810,7 +836,7 @@ export default {
       settingsMark: null,
       // The click's own choice, shown until the page re-reads the applied
       // appearance (theme/accent) or the session ends (autostart).
-      picked: { theme: "", accent: "", autostart: "" },
+      picked: { theme: "", accent: "", font: "", autostart: "" },
       statusText: null,
       statusTone: null,
       statusDetail: null,
@@ -929,12 +955,17 @@ export default {
       const applied = appliedAppearance();
       const theme = view.picked.theme || applied.theme || snapshot.theme || "";
       const accent = view.picked.accent || applied.accent || snapshot.accent || "";
+      const font = view.picked.font || appliedFont() || "app";
       for (const [value, button] of ui.themeButtons) {
         const selected = value === theme;
         button.setAttribute("aria-pressed", selected ? "true" : "false");
       }
       for (const [value, button] of ui.accentButtons) {
         const selected = value === accent;
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
+      for (const [value, button] of ui.fontButtons) {
+        const selected = value === font;
         button.setAttribute("aria-pressed", selected ? "true" : "false");
       }
 
@@ -1168,6 +1199,16 @@ export default {
         run("prefs_set", { accent: value }).then(function (err) {
           if (!err) return;
           view.picked.accent = "";
+          render();
+        });
+      },
+
+      onFont(value) {
+        view.picked.font = value;
+        render();
+        run("prefs_set", { font: value }).then(function (err) {
+          if (!err) return;
+          view.picked.font = "";
           render();
         });
       },

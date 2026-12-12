@@ -1,5 +1,6 @@
 // Package prefs loads and saves the per-user GUI preferences (theme, accent,
-// window geometry, autostart and the one-time onboarding/close-hint flags).
+// font, window geometry, autostart and the one-time onboarding/close-hint
+// flags).
 //
 // The file is gui.toml: %AppData%\kumiho\gui.toml on Windows and
 // os.UserConfigDir()/kumiho/gui.toml elsewhere, following the TUI's per-user
@@ -41,6 +42,9 @@ const (
 
 	// defaultAccent is the house default accent.
 	defaultAccent = "blue"
+
+	// defaultFont is the house type stack; "system" follows the OS UI font.
+	defaultFont = theme.FontApp
 )
 
 // Prefs mirrors gui.toml (D31). Window geometry is returned as saved, with no
@@ -48,6 +52,7 @@ const (
 type Prefs struct {
 	Theme    string `toml:"theme"`
 	Accent   string `toml:"accent"`
+	Font     string `toml:"font"`
 	Language string `toml:"language"`
 	Window   struct {
 		X         int  `toml:"x"`
@@ -105,6 +110,7 @@ func defaults() Prefs {
 	return Prefs{
 		Theme:     osThemeDefault(),
 		Accent:    defaultAccent,
+		Font:      defaultFont,
 		Autostart: true,
 	}
 }
@@ -118,6 +124,11 @@ func normalize(p Prefs) Prefs {
 	}
 	if !knownAccent(p.Accent) {
 		p.Accent = defaultAccent
+	}
+	switch p.Font {
+	case theme.FontApp, theme.FontSystem:
+	default:
+		p.Font = defaultFont
 	}
 	switch p.Language {
 	case "en", "fa":

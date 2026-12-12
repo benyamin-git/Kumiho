@@ -311,14 +311,17 @@ expiry) and the quota-rotation card were removed once Firefox dropped the
 50 GB limit; the daemon still exposes those fields for the CLI and TUI.
 
 **Kumiho app** — per-user choices that apply immediately. At window widths of
-1024 px and above the group is two columns: language, theme and start at login
-on the leading side; accent and version on the trailing side. Below that it is
-one readable column.
+1024 px and above the group is two columns: language, theme, font and start at
+login on the leading side; accent and version on the trailing side. Below that
+it is one readable column.
 
 - **Language** — `System`, `English` or `فارسی`; the first row in this group,
   above Theme. **System** shows the language it resolves to (see
   [Language and RTL](#language-and-rtl)).
 - **Theme** — `Light`, `Dark` or `OLED`.
+- **Font** — `App font` (JetBrains Mono for Latin, Vazirmatn for Persian) or
+  `System font` (the Windows UI font). Applies immediately with the same
+  window rebuild as Theme.
 - **Accent** — `Blue`, `Teal`, `Green`, `Orange`, `Rose` or `Violet`.
 - **Start at login** — `on`/`off`; whether the app opens in the tray when you
   sign in.
