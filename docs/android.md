@@ -235,7 +235,11 @@ state word beside it is the service's own state:
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
 While connected the Ledger home shows the live down/up rates and the session
-total between hairlines, then one fact panel. The panel lists the real
+total in a glass summary panel, then one glass fact panel over a static quiet
+field. The field is neutral and theme-matched (no accent, no art); the accent
+deck, top bar, bottom actions, inputs, menus and dialogs stay opaque. On
+devices where backdrop blur is unavailable the two panels fall back to the
+solid rung-2 card. The panel lists the real
 location, server, exit IP with its country, DNS, IPv6 and quota; **Blackholed**
 marks the IPv6 family when it is blocked. A value the engine has not reported
 shows the em dash rather than a fake zero. **Change location** and
@@ -390,6 +394,8 @@ confirmation. It shows no entitlement, quota or token facts. See
   app-level language is stored immediately and to the engine; **System**
   resolves to Persian only for a Persian Android UI language.
 - **Theme** — Light, Dark or OLED; applies immediately.
+- **Font** — App font (the house families) or System font (the Android UI
+  font); applies immediately on phone and TV.
 - **Accent** — Blue (default), Teal, Green, Orange, Rose, Violet.
 - **Version** — the app version and the embedded engine version.
 - **Software updates** — the current app version, a manual **Check for

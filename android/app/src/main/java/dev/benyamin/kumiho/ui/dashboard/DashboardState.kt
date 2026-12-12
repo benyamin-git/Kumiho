@@ -455,6 +455,8 @@ object DashboardTags {
     const val CARD_IPV6 = "dashboard_card_ipv6"
 
     const val LEDGER = "dashboard_ledger"
+    const val GLASS_RATES = "dashboard_glass_rates"
+    const val FIELD = "dashboard_field"
     const val STATE_ACTION = "dashboard_state_action"
 
     const val SHEET = "dashboard_options_sheet"

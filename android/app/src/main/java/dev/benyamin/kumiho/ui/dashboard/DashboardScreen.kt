@@ -47,6 +47,8 @@ import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 /**
  * The dashboard entry point. It waits for the app-scoped coordinator to bind the
@@ -165,6 +167,10 @@ data class DashboardActions(
  * The stateless dashboard: control deck, notice and live cards, plus the options
  * sheet and the lockdown explanation when they are open. It makes no engine,
  * service or Android call, so a Compose test renders it from fake state.
+ *
+ * The approved glass treatment is phone-home only: a static quiet field behind
+ * the content, sampled by the two glass summary panels (live rates and
+ * connection facts). The accent deck, actions and every overlay stay opaque.
  */
 @Composable
 fun DashboardScreen(
@@ -172,68 +178,82 @@ fun DashboardScreen(
     actions: DashboardActions,
     modifier: Modifier = Modifier,
 ) {
-    // The header, rates and ledger scroll together; the two actions stay
-    // pinned at the bottom like the approved Ledger study. The normal
-    // connected screen fits the phone viewport; the scroll is the safety net
-    // for notices, larger fonts and smaller screens.
-    Column(
+    val hazeState = rememberHazeState()
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Dimens.Space5, vertical = Dimens.Space4)
             .testTag(DashboardTags.SCREEN),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
     ) {
+        QuietField(
+            colors = LocalKumihoColors.current,
+            modifier = Modifier
+                .matchParentSize()
+                .hazeSource(hazeState)
+                .testTag(DashboardTags.FIELD),
+        )
+
+        // The header, rates and ledger scroll together; the two actions stay
+        // pinned at the bottom like the approved Ledger study. The normal
+        // connected screen fits the phone viewport; the scroll is the safety net
+        // for notices, larger fonts and smaller screens.
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxSize()
+                .padding(horizontal = Dimens.Space5, vertical = Dimens.Space4),
             verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
         ) {
-            LedgerHeader(
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
+            ) {
+                LedgerHeader(
+                    state = state,
+                    onPower = actions.onPower,
+                )
+                if (state.phase.active && (state.showTrafficCards || state.status?.totals != null)) {
+                    LedgerRates(state = state, hazeState = hazeState)
+                }
+                state.notice?.let { notice ->
+                    NoticeRow(
+                        notice = notice,
+                        onAction = actions.onRetryNotice,
+                        onDismiss = actions.onDismissNotice,
+                    )
+                }
+                LedgerFacts(state = state, hazeState = hazeState)
+            }
+            LedgerActions(
                 state = state,
                 onPower = actions.onPower,
+                onOpenOptions = actions.onOpenOptions,
             )
-            if (state.phase.active && (state.showTrafficCards || state.status?.totals != null)) {
-                LedgerRates(state = state)
-            }
-            state.notice?.let { notice ->
-                NoticeRow(
-                    notice = notice,
-                    onAction = actions.onRetryNotice,
-                    onDismiss = actions.onDismissNotice,
-                )
-            }
-            LedgerFacts(state = state)
         }
-        LedgerActions(
-            state = state,
-            onPower = actions.onPower,
-            onOpenOptions = actions.onOpenOptions,
-        )
-    }
 
-    if (state.options.open) {
-        ConnectOptionsSheet(
-            state = state,
-            onClose = actions.onCloseOptions,
-            onSelectRecommended = actions.onSelectRecommended,
-            onSelectSaved = actions.onSelectSaved,
-            onToggleCountry = actions.onToggleCountry,
-            onSelectCity = actions.onSelectCity,
-            onReloadLocations = actions.onReloadLocations,
-            onToggleProxyOnly = actions.onToggleProxyOnly,
-            onOpenVpnSettings = actions.onOpenVpnSettings,
-            onConnect = actions.onConnectFromOptions,
-        )
-    }
+        if (state.options.open) {
+            ConnectOptionsSheet(
+                state = state,
+                onClose = actions.onCloseOptions,
+                onSelectRecommended = actions.onSelectRecommended,
+                onSelectSaved = actions.onSelectSaved,
+                onToggleCountry = actions.onToggleCountry,
+                onSelectCity = actions.onSelectCity,
+                onReloadLocations = actions.onReloadLocations,
+                onToggleProxyOnly = actions.onToggleProxyOnly,
+                onOpenVpnSettings = actions.onOpenVpnSettings,
+                onConnect = actions.onConnectFromOptions,
+            )
+        }
 
-    if (state.lockdownPrompt) {
-        LockdownDialog(
-            onConfirm = actions.onConfirmLockdownDisconnect,
-            onCancel = actions.onCancelLockdown,
-            onOpenVpnSettings = actions.onOpenVpnSettings,
-        )
+        if (state.lockdownPrompt) {
+            LockdownDialog(
+                onConfirm = actions.onConfirmLockdownDisconnect,
+                onCancel = actions.onCancelLockdown,
+                onOpenVpnSettings = actions.onOpenVpnSettings,
+            )
+        }
     }
 }
 

@@ -39,6 +39,7 @@ import dev.benyamin.kumiho.ui.i18n.BidiText
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.chrisbanes.haze.HazeState
 
 /**
  * The Ledger home: a status header with the compact power control, the live
@@ -159,22 +160,25 @@ internal fun LedgerHeader(
     }
 }
 
-/** The live rates and the session total, framed by hairlines instead of a card. */
+/** The live rates and the session total in the approved glass summary panel. */
 @Composable
 internal fun LedgerRates(
     state: DashboardState,
+    hazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status
     val rates = status?.rates
     val totalsLabel = DashboardFormat.totalsLabel(status?.totals, LocalAppLanguage.current)
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Column(
-            modifier = Modifier.padding(vertical = Dimens.Space4),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
+    GlassPanel(
+        hazeState = hazeState,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(DashboardTags.GLASS_RATES),
+        contentPadding = PaddingValues(Dimens.Space4),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space4)) {
             if (state.showTrafficCards && rates != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -215,7 +219,6 @@ internal fun LedgerRates(
                 }
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -261,10 +264,11 @@ private fun LedgerRate(
     }
 }
 
-/** The dense fact panel: only rows the reported status can support. */
+/** The dense fact panel: only rows the reported status can support, in glass. */
 @Composable
 internal fun LedgerFacts(
     state: DashboardState,
+    hazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status ?: return
@@ -329,12 +333,12 @@ internal fun LedgerFacts(
     // row that lets the connected screen fit a 360x800 viewport.
     if (facts.isEmpty()) return
 
-    KumihoCard(
+    GlassPanel(
+        hazeState = hazeState,
         modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.LEDGER),
         contentPadding = PaddingValues(0.dp),
-        level = CardLevel.Low,
     ) {
         facts.forEachIndexed { index, fact ->
             if (index > 0) {

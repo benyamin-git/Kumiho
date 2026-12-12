@@ -62,6 +62,8 @@ class DashboardScreenTest {
         show(connectedState())
 
         rule.onNodeWithTag(DashboardTags.SCREEN).assertExists()
+        rule.onNodeWithTag(DashboardTags.FIELD).assertExists()
+        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertExists()
         rule.onNodeWithTag(DashboardTags.POWER).assertExists()
         rule.onNodeWithTag(DashboardTags.STATE_WORD).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_state_connected)).assertExists()
@@ -147,6 +149,8 @@ class DashboardScreenTest {
                 .copy(locations = LocationLoad.Ready(COUNTRIES)),
         )
 
+        rule.onNodeWithTag(DashboardTags.FIELD).assertExists()
+        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
@@ -165,6 +169,8 @@ class DashboardScreenTest {
         show(DashboardState(phase = DashboardPhase.LOADING))
 
         rule.onNodeWithText(text(R.string.dashboard_state_loading)).assertExists()
+        rule.onNodeWithTag(DashboardTags.FIELD).assertExists()
+        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
         rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()

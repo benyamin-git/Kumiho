@@ -377,6 +377,10 @@ them locally for any change under `android/`, `mobile/` or
 ## Design
 
 - Palette: skill `design` — six accents, default blue
+- Direction: Full — Light / Dark / OLED, six accents, App / System font
+- Font setting: App (JetBrains Mono with Vazirmatn) or System (platform UI
+  font) in Windows GUI Settings and Android phone/TV Settings; sizes, weights
+  and the closed type scale do not change
 - Themes: Light / Dark / OLED; first run follows prefers-color-scheme; OLED opt-in
 - Type: JetBrains Mono for Latin/UI, Vazirmatn for Persian; one family per
   script, closed 12/14/16/20/24/32 scale (v1.5.0 design pass)
@@ -400,8 +404,17 @@ them locally for any change under `android/`, `mobile/` or
   the selected row adds the primary-line outline and a check, and the TV card
   keeps the focus ring as its only inner outline (v0.9.1, rung/type updated
   v1.5.0).
+- Phone Home glass (issue #4, phone only): a static neutral quiet field behind
+  the Dashboard content (one soft pool + vignette, theme-matched, no accent,
+  no art) and the live-rates and connection-facts panels as Haze-backed glass
+  (9 dp blur, approved tints; docs/mockups/glass-home). The accent deck, top
+  bar, actions, inputs, menus and dialogs stay opaque; a device without
+  backdrop blur falls back to the solid rung-2 card, and the disconnected
+  screen shows only the quiet field behind the solid deck. GUI, TUI and TV
+  glass are out of scope.
 - Approved: 2026-10-15; locations redesign approved 2026-10-29; v1.5.0
-  design-system pass 2026-12-04
+  design-system pass 2026-12-04; glass home and App/System font approved
+  2026-12-12
 
 ## Vendor policy
 

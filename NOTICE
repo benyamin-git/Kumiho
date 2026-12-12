@@ -76,6 +76,12 @@ Compose for TV (androidx.tv:tv-material) and TvProvider
     preview-program API used by the Android TV shell and the Google TV channel.
     Resolved by Gradle and pinned in android/gradle/libs.versions.toml.
 
+Haze (dev.chrisbanes.haze:haze, dev.chrisbanes.haze:haze-blur)
+(https://github.com/chrisbanes/haze)
+    Apache License 2.0. Backdrop blur for the approved phone-home glass panels
+    over the quiet field. Resolved by Gradle and pinned in
+    android/gradle/libs.versions.toml.
+
 gomobile / golang.org/x/mobile (https://pkg.go.dev/golang.org/x/mobile)
     BSD 3-Clause License. Tool used to bind the Go engine into the Android
     app as an AAR. The generated archive is a build output and is not

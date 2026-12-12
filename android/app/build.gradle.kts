@@ -159,6 +159,8 @@ dependencies {
     implementation(libs.androidx.tv.material)
     implementation(libs.androidx.tv.foundation)
     implementation(libs.androidx.tvprovider)
+    implementation(libs.haze.core)
+    implementation(libs.haze.blur)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

@@ -22,6 +22,7 @@ tv = "1.1.0"
 tvFoundation = "1.0.0"
 tvProvider = "1.1.0"
 json = "20260814"
+haze = "2.2.0"
 
 [libraries]
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -48,6 +49,9 @@ androidx-browser = { module = "androidx.browser:browser", version.ref = "browser
 androidx-tv-material = { module = "androidx.tv:tv-material", version.ref = "tv" }
 androidx-tv-foundation = { module = "androidx.tv:tv-foundation", version.ref = "tvFoundation" }
 androidx-tvprovider = { module = "androidx.tvprovider:tvprovider", version.ref = "tvProvider" }
+
+haze-core = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
