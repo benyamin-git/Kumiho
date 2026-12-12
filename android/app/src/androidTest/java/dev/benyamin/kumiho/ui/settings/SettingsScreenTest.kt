@@ -346,6 +346,7 @@ class SettingsScreenTest {
         scrollTo(SettingsTags.UPDATE_STATUS)
         rule.onNodeWithTag(SettingsTags.UPDATE_STATUS)
             .assertTextEquals(rule.activity.getString(R.string.settings_update_available, "0.6.0"))
+        scrollTo(SettingsTags.UPDATE_OPEN)
         rule.onNodeWithTag(SettingsTags.UPDATE_OPEN).performClick()
 
         assertEquals(listOf("open-release-https://example.test/release"), calls)
