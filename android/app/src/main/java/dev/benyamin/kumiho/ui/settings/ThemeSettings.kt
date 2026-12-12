@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
+import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -101,6 +102,76 @@ fun ThemeSetting(
         }
     }
 }
+
+/**
+ * The Font row: the house App font or the platform UI font. Sizes and weights
+ * do not change, so the choice can never break the scale; the selected mark
+ * carries the state, not colour alone.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FontSetting(
+    font: AppFont,
+    onFontSelected: (AppFont) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_font_title),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = stringResource(R.string.settings_font_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // The segmented outline is directional and cached; remount on a
+        // direction change, exactly like the Theme row.
+        key(LocalLayoutDirection.current) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.Space1)
+                    .testTag(SettingsTags.FONT_CONTROL),
+            ) {
+                AppFont.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option == font,
+                        onClick = { onFontSelected(option) },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = AppFont.entries.size,
+                        ),
+                        colors = kumihoSegmentColors(),
+                        label = {
+                            Text(
+                                text = fontLabel(option),
+                                maxLines = 1,
+                            )
+                        },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = Dimens.TouchTarget)
+                            .testTag(SettingsTags.fontOption(option.id)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun fontLabel(font: AppFont): String = stringResource(
+    when (font) {
+        AppFont.APP -> R.string.settings_font_app
+        AppFont.SYSTEM -> R.string.settings_font_system
+    },
+)
 
 /**
  * The Accent row: the six house accents in a two-column grid. Each option shows

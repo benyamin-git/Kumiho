@@ -158,6 +158,7 @@ fun SettingsRoute(
     val updateState by container.updateManager.state.collectAsStateWithLifecycle()
     val languagePreference by container.languageRepository.preference.collectAsStateWithLifecycle()
     val effectiveLanguage by container.languageRepository.effective.collectAsStateWithLifecycle()
+    val font by container.fontRepository.preference.collectAsStateWithLifecycle()
     val splitState by container.splitTunnelRepository.state.collectAsStateWithLifecycle()
     val bypassState by container.allowBypassRepository.state
         .collectAsStateWithLifecycle()
@@ -212,6 +213,7 @@ fun SettingsRoute(
     val appState = SettingsAppState(
         theme = theme,
         accent = accent,
+        font = font,
         accentPreviews = previews,
         alwaysOn = serviceState.alwaysOn,
         lockdown = serviceState.lockdown,
@@ -239,6 +241,7 @@ fun SettingsRoute(
         onDismissNotice = settingsViewModel::dismissNotice,
         onThemeSelected = container.themeRepository::setTheme,
         onAccentSelected = container.themeRepository::setAccent,
+        onFontSelected = container.fontRepository::setFont,
         onCheckForUpdates = container.updateManager::check,
         onTestRelay = settingsViewModel::testRelay,
         onLanguageSelected = { value ->
@@ -443,6 +446,10 @@ private fun SettingsList(
                 ThemeSetting(
                     theme = appState.theme,
                     onThemeSelected = actions.onThemeSelected,
+                )
+                FontSetting(
+                    font = appState.font,
+                    onFontSelected = actions.onFontSelected,
                 )
                 AccentSetting(
                     accent = appState.accent,

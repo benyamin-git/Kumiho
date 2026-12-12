@@ -70,6 +70,7 @@ fun KumihoApp(
 ) {
     val paletteState by container.themeRepository.state.collectAsStateWithLifecycle()
     val language by container.languageRepository.effective.collectAsStateWithLifecycle()
+    val font by container.fontRepository.preference.collectAsStateWithLifecycle()
     val baseContext = LocalContext.current
     // LocalContext is replaced below with a configuration context. Capture the
     // activity's result registry first: ActivityResultRegistryOwner's default
@@ -106,7 +107,7 @@ fun KumihoApp(
                 val guideOpen by container.guide.visible.collectAsStateWithLifecycle()
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (isTv) {
-                        TvKumihoTheme(colors = state.colors, language = language) {
+                        TvKumihoTheme(colors = state.colors, language = language, font = font) {
                             TvRoot(
                                 container = container,
                                 tvConnectRequested = tvConnectRequested,
@@ -114,7 +115,7 @@ fun KumihoApp(
                             )
                         }
                     } else {
-                        KumihoTheme(colors = state.colors, language = language) {
+                        KumihoTheme(colors = state.colors, language = language, font = font) {
                             when (setupComplete) {
                                 null -> SetupGateLoading()
                                 false -> SetupRoute(container)
@@ -132,7 +133,7 @@ fun KumihoApp(
                     // The guide covers the wizard and both shells; it is reached
                     // from setup, Settings → Region and the dashboard notice.
                     if (guideOpen) {
-                        KumihoTheme(colors = state.colors, language = language) {
+                        KumihoTheme(colors = state.colors, language = language, font = font) {
                             BlockedRegionGuide(
                                 container = container,
                                 onClose = container.guide::close,
@@ -141,11 +142,11 @@ fun KumihoApp(
                     }
                     if (setupComplete == true) {
                         if (isTv) {
-                            TvKumihoTheme(colors = state.colors, language = language) {
+                            TvKumihoTheme(colors = state.colors, language = language, font = font) {
                                 UpdatePromptHost(container)
                             }
                         } else {
-                            KumihoTheme(colors = state.colors, language = language) {
+                            KumihoTheme(colors = state.colors, language = language, font = font) {
                                 UpdatePromptHost(container)
                             }
                         }

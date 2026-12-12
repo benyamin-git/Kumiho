@@ -71,6 +71,7 @@ import dev.benyamin.kumiho.ui.settings.settingDisplayValue
 import dev.benyamin.kumiho.ui.settings.settingOptionLabel
 import dev.benyamin.kumiho.ui.settings.settingValidationText
 import dev.benyamin.kumiho.ui.settings.updateFailureText
+import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -238,6 +239,18 @@ fun TvSettingsScreen(
                             onClick = { actions.onThemeSelected(theme) },
                             modifier = Modifier.testTag(SettingsTags.themeOption(theme.id)),
                             primary = appState.theme == theme,
+                        )
+                    }
+                }
+
+                SectionTitle(stringResource(R.string.settings_font_title), stringResource(R.string.settings_font_hint))
+                Row(horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1)) {
+                    AppFont.entries.forEach { font ->
+                        TvButton(
+                            label = fontLabel(font),
+                            onClick = { actions.onFontSelected(font) },
+                            modifier = Modifier.testTag(SettingsTags.fontOption(font.id)),
+                            primary = appState.font == font,
                         )
                     }
                 }
@@ -1399,6 +1412,14 @@ private fun themeLabel(theme: ThemeId): String {
     val res = SettingsCatalog.themeLabelRes(theme.id)
     return if (res != null) stringResource(res) else theme.id
 }
+
+@Composable
+private fun fontLabel(font: AppFont): String = stringResource(
+    when (font) {
+        AppFont.APP -> R.string.settings_font_app
+        AppFont.SYSTEM -> R.string.settings_font_system
+    },
+)
 
 @Composable
 private fun accentLabel(accent: KumihoAccent): String {

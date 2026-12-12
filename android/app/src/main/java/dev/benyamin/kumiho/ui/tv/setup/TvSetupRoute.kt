@@ -64,6 +64,7 @@ import dev.benyamin.kumiho.ui.setup.SignInPhase
 import dev.benyamin.kumiho.ui.setup.setupMessageText
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
+import dev.benyamin.kumiho.ui.theme.LocalAppFont
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.kumihoTypography
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -1075,7 +1076,7 @@ private fun TvField(
     val focusManager = LocalFocusManager.current
     androidx.compose.material3.MaterialTheme(
         colorScheme = house.toColorScheme(),
-        typography = kumihoTypography(LocalAppLanguage.current),
+        typography = kumihoTypography(LocalAppLanguage.current, LocalAppFont.current),
         shapes = KumihoShapes,
     ) {
         OutlinedTextField(

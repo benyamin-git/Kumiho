@@ -11,6 +11,21 @@ import androidx.compose.ui.unit.sp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 
+/** The App font setting: the house families or the platform UI font. */
+enum class AppFont(val id: String) {
+    APP("app"),
+    SYSTEM("system"),
+    ;
+
+    companion object {
+        /** The house default. */
+        val Default: AppFont = APP
+
+        /** Resolves a stored id; absent or unknown means the app font. */
+        fun fromId(id: String?): AppFont = entries.firstOrNull { it.id == id } ?: Default
+    }
+}
+
 /** JetBrains Mono is the Latin/UI family; one variable file covers 400–700. */
 internal val KumihoLatinFontFamily = FontFamily(
     jetBrainsMono(FontWeight.Normal, 400),
@@ -53,24 +68,59 @@ private fun style(
     fontFeatureSettings = "tnum",
 )
 
-/** The Latin/UI house type scale. */
-val KumihoTypography = Typography(
-    displayLarge = style(32, FontWeight.Bold, lineHeight = 38, tracking = -0.02),
-    displayMedium = style(24, FontWeight.Bold, lineHeight = 30, tracking = -0.02),
-    displaySmall = style(24, FontWeight.Bold, lineHeight = 30, tracking = -0.02),
-    headlineLarge = style(24, FontWeight.Bold, lineHeight = 30, tracking = -0.02),
-    headlineMedium = style(20, FontWeight.SemiBold, lineHeight = 26, tracking = -0.01),
-    headlineSmall = style(20, FontWeight.SemiBold, lineHeight = 26, tracking = -0.01),
-    titleLarge = style(20, FontWeight.SemiBold, lineHeight = 26, tracking = -0.01),
-    titleMedium = style(16, FontWeight.SemiBold, lineHeight = 24),
-    titleSmall = style(14, FontWeight.SemiBold, lineHeight = 20),
-    bodyLarge = style(16, lineHeight = 24),
-    bodyMedium = style(14, lineHeight = 20),
-    bodySmall = style(12, lineHeight = 16),
-    labelLarge = style(14, FontWeight.SemiBold, lineHeight = 20),
-    labelMedium = style(12, FontWeight.Medium, lineHeight = 16),
-    labelSmall = style(12, lineHeight = 16),
+/** The Latin/UI scale; only the family varies between App and System. */
+private fun latinScale(family: FontFamily) = Typography(
+    displayLarge = style(32, FontWeight.Bold, lineHeight = 38, family = family, tracking = -0.02),
+    displayMedium = style(24, FontWeight.Bold, lineHeight = 30, family = family, tracking = -0.02),
+    displaySmall = style(24, FontWeight.Bold, lineHeight = 30, family = family, tracking = -0.02),
+    headlineLarge = style(24, FontWeight.Bold, lineHeight = 30, family = family, tracking = -0.02),
+    headlineMedium = style(20, FontWeight.SemiBold, lineHeight = 26, family = family, tracking = -0.01),
+    headlineSmall = style(20, FontWeight.SemiBold, lineHeight = 26, family = family, tracking = -0.01),
+    titleLarge = style(20, FontWeight.SemiBold, lineHeight = 26, family = family, tracking = -0.01),
+    titleMedium = style(16, FontWeight.SemiBold, lineHeight = 24, family = family),
+    titleSmall = style(14, FontWeight.SemiBold, lineHeight = 20, family = family),
+    bodyLarge = style(16, lineHeight = 24, family = family),
+    bodyMedium = style(14, lineHeight = 20, family = family),
+    bodySmall = style(12, lineHeight = 16, family = family),
+    labelLarge = style(14, FontWeight.SemiBold, lineHeight = 20, family = family),
+    labelMedium = style(12, FontWeight.Medium, lineHeight = 16, family = family),
+    labelSmall = style(12, lineHeight = 16, family = family),
 )
+
+/**
+ * Persian keeps the six house sizes. Vazirmatn needs more vertical room:
+ * body at 1.6, labels at 1.5 and headings at 1.25–1.3. Persian never takes
+ * tracking or uppercase.
+ */
+private fun persianScale(family: FontFamily) = Typography(
+    displayLarge = style(32, FontWeight.Bold, lineHeight = 40, family = family),
+    displayMedium = style(24, FontWeight.Bold, lineHeight = 31, family = family),
+    displaySmall = style(24, FontWeight.Bold, lineHeight = 31, family = family),
+    headlineLarge = style(24, FontWeight.Bold, lineHeight = 31, family = family),
+    headlineMedium = style(20, FontWeight.SemiBold, lineHeight = 26, family = family),
+    headlineSmall = style(20, FontWeight.SemiBold, lineHeight = 26, family = family),
+    titleLarge = style(20, FontWeight.SemiBold, lineHeight = 26, family = family),
+    titleMedium = style(16, FontWeight.SemiBold, lineHeight = 26, family = family),
+    titleSmall = style(14, FontWeight.SemiBold, lineHeight = 22, family = family),
+    bodyLarge = style(16, lineHeight = 26, family = family),
+    bodyMedium = style(14, lineHeight = 22, family = family),
+    bodySmall = style(12, lineHeight = 20, family = family),
+    labelLarge = style(14, FontWeight.Medium, lineHeight = 22, family = family),
+    labelMedium = style(12, FontWeight.Medium, lineHeight = 18, family = family),
+    labelSmall = style(12, lineHeight = 20, family = family),
+)
+
+/** The Latin/UI house type scale. */
+val KumihoTypography: Typography = latinScale(KumihoLatinFontFamily)
+
+/** The Persian house type scale. */
+val PersianKumihoTypography: Typography = persianScale(KumihoPersianFontFamily)
+
+/** The Latin/UI scale in the platform UI font. */
+internal val SystemKumihoTypography: Typography = latinScale(FontFamily.Default)
+
+/** The Persian scale in the platform UI font (system fallback per glyph). */
+internal val SystemPersianKumihoTypography: Typography = persianScale(FontFamily.Default)
 
 /** Uppercase Latin section labels carry the house tracking; Persian does not. */
 val KumihoSectionLabel = style(
@@ -80,29 +130,13 @@ val KumihoSectionLabel = style(
     tracking = 0.14,
 )
 
-/**
- * Persian keeps the six house sizes. Vazirmatn needs more vertical room:
- * body at 1.6, labels at 1.5 and headings at 1.25–1.3. Persian never takes
- * tracking or uppercase.
- */
-val PersianKumihoTypography = Typography(
-    displayLarge = style(32, FontWeight.Bold, lineHeight = 40, family = KumihoPersianFontFamily),
-    displayMedium = style(24, FontWeight.Bold, lineHeight = 31, family = KumihoPersianFontFamily),
-    displaySmall = style(24, FontWeight.Bold, lineHeight = 31, family = KumihoPersianFontFamily),
-    headlineLarge = style(24, FontWeight.Bold, lineHeight = 31, family = KumihoPersianFontFamily),
-    headlineMedium = style(20, FontWeight.SemiBold, lineHeight = 26, family = KumihoPersianFontFamily),
-    headlineSmall = style(20, FontWeight.SemiBold, lineHeight = 26, family = KumihoPersianFontFamily),
-    titleLarge = style(20, FontWeight.SemiBold, lineHeight = 26, family = KumihoPersianFontFamily),
-    titleMedium = style(16, FontWeight.SemiBold, lineHeight = 26, family = KumihoPersianFontFamily),
-    titleSmall = style(14, FontWeight.SemiBold, lineHeight = 22, family = KumihoPersianFontFamily),
-    bodyLarge = style(16, lineHeight = 26, family = KumihoPersianFontFamily),
-    bodyMedium = style(14, lineHeight = 22, family = KumihoPersianFontFamily),
-    bodySmall = style(12, lineHeight = 20, family = KumihoPersianFontFamily),
-    labelLarge = style(14, FontWeight.Medium, lineHeight = 22, family = KumihoPersianFontFamily),
-    labelMedium = style(12, FontWeight.Medium, lineHeight = 18, family = KumihoPersianFontFamily),
-    labelSmall = style(12, lineHeight = 20, family = KumihoPersianFontFamily),
-)
-
-/** The type scale for the effective language. */
-fun kumihoTypography(language: AppLanguage): Typography =
-    if (language == AppLanguage.PERSIAN) PersianKumihoTypography else KumihoTypography
+/** The type scale for the effective language and font choice. */
+fun kumihoTypography(
+    language: AppLanguage,
+    font: AppFont = AppFont.APP,
+): Typography = when {
+    font == AppFont.SYSTEM && language == AppLanguage.PERSIAN -> SystemPersianKumihoTypography
+    font == AppFont.SYSTEM -> SystemKumihoTypography
+    language == AppLanguage.PERSIAN -> PersianKumihoTypography
+    else -> KumihoTypography
+}

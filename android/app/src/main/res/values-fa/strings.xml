@@ -335,6 +335,10 @@
     <string name="settings_theme_title">تم</string>
     <string name="settings_theme_hint">تم رنگی Kumiho؛ فوراً تغییر می‌کند</string>
     <string name="settings_theme_light">روشن</string>
+    <string name="settings_font_title">قلم</string>
+    <string name="settings_font_hint">قلم رابط Kumiho؛ فوراً تغییر می‌کند</string>
+    <string name="settings_font_app">قلم برنامه</string>
+    <string name="settings_font_system">قلم سیستم</string>
     <string name="settings_theme_dark">تیره</string>
     <string name="settings_theme_oled">OLED</string>
     <string name="settings_accent_title">رنگ اصلی</string>

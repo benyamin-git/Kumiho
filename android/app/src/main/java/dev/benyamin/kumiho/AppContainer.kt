@@ -7,6 +7,7 @@ import android.os.Build
 import android.service.quicksettings.TileService
 import dev.benyamin.kumiho.data.AllowBypassRepository
 import dev.benyamin.kumiho.data.AppPrefs
+import dev.benyamin.kumiho.data.FontRepository
 import dev.benyamin.kumiho.data.InstalledAppsRepository
 import dev.benyamin.kumiho.data.LanguageRepository
 import dev.benyamin.kumiho.data.PaletteState
@@ -82,6 +83,9 @@ class AppContainer(context: Context) {
         defaultTheme = { if (appContext.isNightMode()) ThemeId.DARK else ThemeId.LIGHT },
     )
 
+    /** The App / System font choice; typography only. */
+    val fontRepository = FontRepository(prefs = appPrefs, scope = scope)
+
     /** The installed-app list behind the split screen's picker. */
     val installedAppsRepository = InstalledAppsRepository(appContext)
 
@@ -123,6 +127,7 @@ class AppContainer(context: Context) {
         updateManager.checkOnLaunch()
         languageRepository.start()
         themeRepository.start()
+        fontRepository.start()
         splitTunnelRepository.start()
         allowBypassRepository.start()
         // Starts the tile/widget collector only after `container` is published,

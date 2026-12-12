@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.data.BypassError
 import dev.benyamin.kumiho.engine.Settings
+import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.SplitMode
@@ -158,6 +159,8 @@ data class SettingsState(
 data class SettingsAppState(
     val theme: ThemeId = ThemeId.LIGHT,
     val accent: KumihoAccent = KumihoAccent.Default,
+    /** The App / System font choice; typography only. */
+    val font: AppFont = AppFont.APP,
     /** Accent swatches from the Go palette; empty means the names stand alone. */
     val accentPreviews: Map<KumihoAccent, Color> = emptyMap(),
     val alwaysOn: Boolean = false,
@@ -202,6 +205,8 @@ data class SettingsActions(
     val onDismissNotice: () -> Unit,
     val onThemeSelected: (ThemeId) -> Unit,
     val onAccentSelected: (KumihoAccent) -> Unit,
+    /** Writes the App / System font choice immediately. */
+    val onFontSelected: (AppFont) -> Unit = {},
     val onCheckForUpdates: () -> Unit,
     val onOpenRelease: (url: String) -> Unit,
     val onOpenNotificationSettings: () -> Unit,
@@ -261,8 +266,11 @@ object SettingsTags {
     fun languageOption(id: String): String = "settings_language_$id"
 
     const val THEME_CONTROL = "settings_theme_control"
+    const val FONT_CONTROL = "settings_font_control"
     const val VERSION_APP = "settings_version_app"
     const val VERSION_ENGINE = "settings_version_engine"
+
+    fun fontOption(id: String): String = "settings_font_$id"
 
     const val UPDATE_CHECK = "settings_update_check"
     const val UPDATE_STATUS = "settings_update_status"

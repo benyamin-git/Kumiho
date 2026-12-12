@@ -24,6 +24,9 @@ val LocalKumihoColors = staticCompositionLocalOf<KumihoColors> {
 /** The effective UI language, used by shared panes that set their own type. */
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.ENGLISH }
 
+/** The active App / System font choice, for panes that build their own type. */
+val LocalAppFont = staticCompositionLocalOf { AppFont.APP }
+
 /** The house colours for the current theme, for reads inside components. */
 object KumihoTheme {
     val colors: KumihoColors
@@ -40,16 +43,18 @@ object KumihoTheme {
 fun KumihoTheme(
     colors: KumihoColors,
     language: AppLanguage = AppLanguage.ENGLISH,
+    font: AppFont = AppFont.APP,
     content: @Composable () -> Unit,
 ) {
     ApplySystemBarAppearance(dark = colors.theme != ThemeId.LIGHT)
     CompositionLocalProvider(
         LocalKumihoColors provides colors,
         LocalAppLanguage provides language,
+        LocalAppFont provides font,
     ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(),
-            typography = kumihoTypography(language),
+            typography = kumihoTypography(language, font),
             shapes = KumihoShapes,
             content = content,
         )

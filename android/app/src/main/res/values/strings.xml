@@ -373,6 +373,10 @@
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_hint">Kumiho\'s colour theme; changes immediately</string>
     <string name="settings_theme_light">Light</string>
+    <string name="settings_font_title">Font</string>
+    <string name="settings_font_hint">The Kumiho interface font; changes immediately</string>
+    <string name="settings_font_app">App font</string>
+    <string name="settings_font_system">System font</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_oled">OLED</string>
     <string name="settings_accent_title">Accent</string>

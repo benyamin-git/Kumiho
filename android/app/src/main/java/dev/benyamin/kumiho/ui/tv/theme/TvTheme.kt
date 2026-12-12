@@ -8,9 +8,12 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ColorScheme
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Shapes
+import androidx.tv.material3.Typography
 import dev.benyamin.kumiho.data.AppLanguage
+import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
+import dev.benyamin.kumiho.ui.theme.LocalAppFont
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
@@ -24,24 +27,26 @@ import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 fun TvKumihoTheme(
     colors: KumihoColors,
     language: AppLanguage = AppLanguage.ENGLISH,
+    font: AppFont = AppFont.APP,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalKumihoColors provides colors,
         LocalAppLanguage provides language,
+        LocalAppFont provides font,
     ) {
         androidx.compose.material3.MaterialTheme(
             colorScheme = colors.toColorScheme(),
             typography = if (language == AppLanguage.PERSIAN) {
-                PersianTvM3Typography
+                if (font == AppFont.SYSTEM) PersianSystemTvM3Typography else PersianTvM3Typography
             } else {
-                EnglishTvM3Typography
+                if (font == AppFont.SYSTEM) SystemTvM3Typography else EnglishTvM3Typography
             },
             shapes = KumihoShapes,
         ) {
             MaterialTheme(
                 colorScheme = colors.toTvColorScheme(),
-                typography = tvTypography(language),
+                typography = tvTypography(language, font),
                 shapes = TvShapes,
                 content = content,
             )
@@ -65,47 +70,37 @@ val TvShapes = Shapes(
 val TvM3Typography: androidx.compose.material3.Typography
     @Composable
     @ReadOnlyComposable
-    get() = if (LocalAppLanguage.current == AppLanguage.PERSIAN) {
-        PersianTvM3Typography
-    } else {
-        EnglishTvM3Typography
+    get() = when {
+        LocalAppLanguage.current == AppLanguage.PERSIAN &&
+            LocalAppFont.current == AppFont.SYSTEM -> PersianSystemTvM3Typography
+        LocalAppLanguage.current == AppLanguage.PERSIAN -> PersianTvM3Typography
+        LocalAppFont.current == AppFont.SYSTEM -> SystemTvM3Typography
+        else -> EnglishTvM3Typography
     }
 
-private val EnglishTvM3Typography = androidx.compose.material3.Typography(
-    displayLarge = TvTypography.displayLarge,
-    displayMedium = TvTypography.displayMedium,
-    displaySmall = TvTypography.displaySmall,
-    headlineLarge = TvTypography.headlineLarge,
-    headlineMedium = TvTypography.headlineMedium,
-    headlineSmall = TvTypography.headlineSmall,
-    titleLarge = TvTypography.titleLarge,
-    titleMedium = TvTypography.titleMedium,
-    titleSmall = TvTypography.titleSmall,
-    bodyLarge = TvTypography.bodyLarge,
-    bodyMedium = TvTypography.bodyMedium,
-    bodySmall = TvTypography.bodySmall,
-    labelLarge = TvTypography.labelLarge,
-    labelMedium = TvTypography.labelMedium,
-    labelSmall = TvTypography.labelSmall,
-)
+private fun tvM3(scale: Typography): androidx.compose.material3.Typography =
+    androidx.compose.material3.Typography(
+        displayLarge = scale.displayLarge,
+        displayMedium = scale.displayMedium,
+        displaySmall = scale.displaySmall,
+        headlineLarge = scale.headlineLarge,
+        headlineMedium = scale.headlineMedium,
+        headlineSmall = scale.headlineSmall,
+        titleLarge = scale.titleLarge,
+        titleMedium = scale.titleMedium,
+        titleSmall = scale.titleSmall,
+        bodyLarge = scale.bodyLarge,
+        bodyMedium = scale.bodyMedium,
+        bodySmall = scale.bodySmall,
+        labelLarge = scale.labelLarge,
+        labelMedium = scale.labelMedium,
+        labelSmall = scale.labelSmall,
+    )
 
-private val PersianTvM3Typography = androidx.compose.material3.Typography(
-    displayLarge = PersianTvTypography.displayLarge,
-    displayMedium = PersianTvTypography.displayMedium,
-    displaySmall = PersianTvTypography.displaySmall,
-    headlineLarge = PersianTvTypography.headlineLarge,
-    headlineMedium = PersianTvTypography.headlineMedium,
-    headlineSmall = PersianTvTypography.headlineSmall,
-    titleLarge = PersianTvTypography.titleLarge,
-    titleMedium = PersianTvTypography.titleMedium,
-    titleSmall = PersianTvTypography.titleSmall,
-    bodyLarge = PersianTvTypography.bodyLarge,
-    bodyMedium = PersianTvTypography.bodyMedium,
-    bodySmall = PersianTvTypography.bodySmall,
-    labelLarge = PersianTvTypography.labelLarge,
-    labelMedium = PersianTvTypography.labelMedium,
-    labelSmall = PersianTvTypography.labelSmall,
-)
+private val EnglishTvM3Typography = tvM3(TvTypography)
+private val PersianTvM3Typography = tvM3(PersianTvTypography)
+private val SystemTvM3Typography = tvM3(SystemTvTypography)
+private val PersianSystemTvM3Typography = tvM3(SystemPersianTvTypography)
 
 /**
  * TV Material has a different role list than Material 3. Status colours live in
