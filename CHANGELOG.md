@@ -8,6 +8,37 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
+A typography and design release: the approved phone Home glass treatment and an
+App/System font setting shared by the Windows GUI and the Android phone and TV
+apps. The engine, IPC and protocol v1 are unchanged.
+
+### Added
+
+- **The phone Home uses the approved glass treatment.** A static, theme-matched
+  quiet field (one soft pool and a vignette, grayscale, no accent and no art)
+  sits behind the dashboard, and the live-rates and connection-facts panels
+  become 9 dp-blurred glass with the approved tints, sheen and hairline. The
+  accent deck, top bar, actions, inputs, menus and dialogs stay opaque; a device
+  without backdrop blur falls back to the solid rung-2 card, and the
+  disconnected screen shows only the quiet field behind the solid deck. GUI,
+  TUI and TV glass are out of scope.
+- **The GUI and Android apps gain an App/System font setting.** The Windows GUI
+  **Settings → Kumiho app** group and the Android phone/TV **Settings** show a
+  **Font** row: **App font** keeps JetBrains Mono with Vazirmatn, **System font**
+  uses the platform UI font. Only the family changes — sizes, weights and the
+  closed 12/14/16/20/24/32 scale stay the same. The GUI stores `font` in
+  `gui.toml` and applies it with the same window rebuild as Theme.
+- **Haze 2.2.0** supplies the phone glass blur; its Apache-2.0 notice is in
+  `NOTICE`.
+
+### Changed
+
+- **The phone rates and facts share the new summary surfaces.** The rates and
+  session total sit in one glass panel above the glass fact panel instead of
+  between hairlines.
+
 ## [1.5.1] - 2026-12-05
 
 A phone and Android TV polish release for the v1.5.0 design system. It fixes
@@ -1324,7 +1355,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.0
 [1.5.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.1
 [1.5.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.0
 [1.4.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.4.1
