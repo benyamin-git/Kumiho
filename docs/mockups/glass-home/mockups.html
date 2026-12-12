@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho home — glass, quiet field</title>
+<!--
+  Mockup pass for docket issue #4: opt-in glass mode on the phone home.
+
+  Frame: Android phone 411×891 (.frame-android). Themes: Light / Dark / OLED,
+  blue accent (the recorded default). States: connected and off.
+
+  The palette block is the real Go palette (internal/gui/theme/palette.go,
+  blue accent, theme_test.go expected values), not the generic template.
+  Glass tokens are derived from it per skills/glass/references/glass.md:
+  panel = rung 1 at alpha, sub = page background at alpha, one 9px blur tier.
+
+  Surfaces in scope: the live-rates panel and the connection-facts panel.
+  The accent connection deck, top bar, bottom nav, buttons and every future
+  input/menu/dialog stay opaque.
+-->
+<style>
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("assets/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("assets/fonts/Vazirmatn-wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  /* ---------- project palette, per theme (blue accent) ---------- */
+  .theme-light {
+    color-scheme: light;
+    --bg: #fffbfe;
+    --surface-1: #ffffff;
+    --surface-2: #f8f4f6;
+    --surface-3: #f2ecef;
+    --surface-4: #ece5e9;
+    --surface-5: #e6e0e9;
+    --on-surface: #1c1b1f;
+    --outline: #79747e;
+    --outline-variant: #cac4d0;
+    --outline-soft: #ece6ea;
+    --primary: #35639c;
+    --on-primary: #ffffff;
+    --primary-container: #d4e6fd;
+    --on-primary-container: #0b2039;
+    --primary-surface: #ecf4ff;
+    --primary-line: #b0c6e4;
+    --secondary-container: #d6e5f8;
+    --on-secondary-container: #071c36;
+    --profit: #146c2e;
+    --loss: #b3261e;
+    --warning: #7a5900;
+
+    /* Quiet field: light, one paper-grey pool, soft vignette. */
+    --field-a: rgba(28, 27, 31, .055);
+    --field-b: rgba(28, 27, 31, .035);
+    --field-vignette: rgba(28, 27, 31, .10);
+
+    /* Glass: rung 1 at alpha; 60% white keeps dark text legible. */
+    --glass-panel: rgba(255, 255, 255, .60);
+    --glass-sub: rgba(255, 251, 254, .48);
+    --glass-sheen: rgba(255, 255, 255, .30);
+    --glass-edge: rgba(255, 255, 255, .60);
+    --glass-lift: 0 14px 36px rgba(0, 0, 0, .07);
+    --glass-saturate: 110%;
+  }
+  .theme-dark {
+    color-scheme: dark;
+    --bg: #141318;
+    --surface-1: #17161b;
+    --surface-2: #1a191e;
+    --surface-3: #1d1c21;
+    --surface-4: #211f25;
+    --surface-5: #242228;
+    --on-surface: #e6e1e5;
+    --outline: #938f99;
+    --outline-variant: #35333b;
+    --outline-soft: #242229;
+    --primary: #7daeec;
+    --on-primary: #203550;
+    --primary-container: #1b4a83;
+    --on-primary-container: #d4e6fd;
+    --primary-surface: #161d27;
+    --primary-line: #2c3e56;
+    --secondary-container: #334966;
+    --on-secondary-container: #d6e5f8;
+    --profit: #6dd58c;
+    --loss: #f2b8b5;
+    --warning: #ffdf9e;
+
+    --field-a: rgba(255, 255, 255, .045);
+    --field-b: rgba(255, 255, 255, .028);
+    --field-vignette: rgba(0, 0, 0, .35);
+
+    --glass-panel: rgba(23, 22, 27, .14);
+    --glass-sub: rgba(20, 19, 24, .10);
+    --glass-sheen: rgba(255, 255, 255, .03);
+    --glass-edge: rgba(255, 255, 255, .07);
+    --glass-lift: 0 14px 36px rgba(0, 0, 0, .22);
+    --glass-saturate: 115%;
+  }
+  .theme-oled {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface-1: #060608;
+    --surface-2: #0a0a0b;
+    --surface-3: #0e0e10;
+    --surface-4: #121214;
+    --surface-5: #161618;
+    --on-surface: #e8e6ea;
+    --outline: #6f6a74;
+    --outline-variant: #232328;
+    --outline-soft: #17171a;
+    --primary: #7daeec;
+    --on-primary: #203550;
+    --primary-container: #1b4a83;
+    --on-primary-container: #d4e6fd;
+    --primary-surface: #0a1019;
+    --primary-line: #25384f;
+    --secondary-container: #334966;
+    --on-secondary-container: #d6e5f8;
+    --profit: #6dd58c;
+    --loss: #ffb4ab;
+    --warning: #ffdf9e;
+
+    --field-a: rgba(255, 255, 255, .030);
+    --field-b: rgba(255, 255, 255, .018);
+    --field-vignette: rgba(0, 0, 0, .50);
+
+    --glass-panel: rgba(6, 6, 8, .14);
+    --glass-sub: rgba(0, 0, 0, .10);
+    --glass-sheen: rgba(255, 255, 255, .03);
+    --glass-edge: rgba(255, 255, 255, .07);
+    --glass-lift: 0 14px 36px rgba(0, 0, 0, .22);
+    --glass-saturate: 115%;
+  }
+
+  /* ---------- review page ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0b0b0d;
+    color: #e6e1e5;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Loads Vazirmatn so the capture script's font check passes and the Persian
+     face is ready for the RTL verification pass; not part of any screen. */
+  .font-probe { position: absolute; inset-inline-start: -9999px; top: 0; font: 400 14px/20px "Vazirmatn", sans-serif; }
+
+  .review-head { flex: 1 0 100%; max-width: 900px; }
+  .review-head h1 { margin: 0 0 8px; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.02em; }
+  .review-head p { margin: 0; font-size: 14px; line-height: 20px; color: #a6a6a6; max-width: 72ch; }
+  .shot { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .shot figcaption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #a6a6a6; }
+
+  /* ---------- phone frame ---------- */
+  .screen {
+    position: relative;
+    width: 411px;
+    height: 891px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--on-surface);
+    border: 1px solid #2a2a30;
+    border-radius: 18px;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+
+  /* ---------- the quiet field (one fixed layer behind the shell) ---------- */
+  .field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(90% 55% at 12% 4%, var(--field-a), transparent 62%),
+      radial-gradient(70% 45% at 96% 86%, var(--field-b), transparent 70%),
+      var(--bg);
+  }
+  .field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(125% 90% at 55% 0%, transparent 46%, var(--field-vignette) 100%);
+  }
+
+  /* ---------- opaque chrome ---------- */
+  .app-head {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--bg);
+  }
+  .app-title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+
+  /* ---------- content ---------- */
+  .content {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* The accent deck stays the standard opaque feature panel. */
+  .deck {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    background: var(--primary-surface);
+    border: 1px solid var(--primary-line);
+    border-radius: 12px;
+  }
+  .deck__state { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--profit); flex: 0 0 8px; }
+  .dot--off { background: var(--outline); }
+  .deck__word { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--primary); }
+  .deck__meta { margin-top: 4px; display: flex; flex-direction: column; }
+  .deck__meta .m-up { font-size: 12px; line-height: 16px; }
+  .deck__meta .m-country { font-size: 14px; line-height: 20px; }
+  .deck__meta .m-city { font-size: 12px; line-height: 16px; }
+
+  .power {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .power--off { background: var(--primary-container); color: var(--on-primary-container); }
+
+  /* ---------- glass panels (the only blur tier) ---------- */
+  .glass-panel {
+    position: relative;
+    background-color: var(--glass-panel);
+    background-image: linear-gradient(160deg, var(--glass-sheen), rgba(255, 255, 255, 0) 46%);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    -webkit-backdrop-filter: blur(9px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(9px) saturate(var(--glass-saturate));
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-lift);
+    overflow: hidden;
+  }
+
+  /* Rates: the glanceable live summary. */
+  .rates { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .rates__row { display: flex; gap: 24px; }
+  .rate { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .rate__label { font-size: 12px; line-height: 16px; font-weight: 500; }
+  .rate__line { margin-top: 4px; display: flex; align-items: flex-end; gap: 4px; }
+  .rate__value { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .rate__unit { font-size: 12px; line-height: 16px; font-weight: 500; padding-bottom: 3px; }
+  .session { display: flex; flex-direction: column; gap: 4px; }
+  .session__label { font-size: 12px; line-height: 16px; font-weight: 500; }
+  .session__value { font-size: 12px; line-height: 16px; }
+
+  /* Facts: the grouped connection summary. Rows tint only; no extra blur. */
+  .facts { padding: 0; }
+  .fact {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .fact + .fact { border-top: 1px solid var(--outline-soft); }
+  .fact__label { font-size: 12px; line-height: 16px; font-weight: 500; flex: 0 0 auto; }
+  .fact__value { font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
+  .fact__value small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; }
+
+  /* ---------- opaque actions and navigation ---------- */
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+  }
+  .btn {
+    min-height: 48px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 14px/20px "JetBrains Mono", ui-monospace, monospace;
+    letter-spacing: 0;
+    border: 1px solid transparent;
+  }
+  .btn--outlined { flex: 1.2 1 0; background: transparent; border-color: var(--outline-variant); color: var(--on-surface); }
+  .btn--filled { flex: 1 1 0; background: var(--primary); color: var(--on-primary); }
+
+  .bottom-nav {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 80px;
+    height: 80px;
+    display: flex;
+    background: var(--surface-3);
+  }
+  .nav-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--on-surface);
+    font: 500 12px/16px "JetBrains Mono", ui-monospace, monospace;
+  }
+  .nav-icon {
+    width: 64px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+  }
+  .nav-item--selected .nav-icon { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .nav-item svg { width: 24px; height: 24px; display: block; }
+
+  /* Fallbacks: solid rungs, no blur, no lift. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-panel {
+      background: var(--surface-2);
+      background-image: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-panel {
+      background-color: var(--surface-2);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<span class="font-probe" lang="fa" dir="rtl" aria-hidden="true">خانه</span>
+
+<header class="review-head">
+  <h1>Kumiho home — glass over a quiet field.</h1>
+  <p>One direction, blue accent: the live-rates panel and the connection-facts panel become glass; the accent connection deck, top bar, actions and bottom navigation stay opaque. Light / Dark / OLED, connected and off. Sample data only.</p>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════
+     01 · Phone Home · Connected · Light
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Connected · Light</figcaption>
+  <section class="screen theme-light" data-screen="01-home-connected-light" aria-label="Phone home, connected, light theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot"></span><span class="deck__word">Connected</span></div>
+          <div class="deck__meta">
+            <span class="m-up">Up for 1h 8m</span>
+            <span class="m-country">United States</span>
+            <span class="m-city">New York</span>
+          </div>
+        </div>
+        <button class="power" aria-label="Disconnect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+
+      <section class="glass-panel rates" aria-label="Live rates">
+        <div class="rates__row">
+          <div class="rate">
+            <span class="rate__label">Down</span>
+            <span class="rate__line"><span class="rate__value">3.4</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+          <div class="rate">
+            <span class="rate__label">Up</span>
+            <span class="rate__line"><span class="rate__value">1.2</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+        </div>
+        <div class="session">
+          <span class="session__label">Session total</span>
+          <span class="session__value">up 12.3 MiB / down 45.6 MiB</span>
+        </div>
+      </section>
+
+      <section class="glass-panel facts" aria-label="Connection details">
+        <div class="fact"><span class="fact__label">Server</span><span class="fact__value">edge.example.net:443</span></div>
+        <div class="fact"><span class="fact__label">Exit IP</span><span class="fact__value">203.0.113.7<small>Netherlands</small></span></div>
+        <div class="fact"><span class="fact__label">DNS</span><span class="fact__value">10.8.0.2</span></div>
+        <div class="fact"><span class="fact__label">IPv6</span><span class="fact__value">Blackholed</span></div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Disconnect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+<!-- ══════════════════════════════════════════════════════════════
+     02 · Phone Home · Connected · Dark
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Connected · Dark</figcaption>
+  <section class="screen theme-dark" data-screen="02-home-connected-dark" aria-label="Phone home, connected, dark theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot"></span><span class="deck__word">Connected</span></div>
+          <div class="deck__meta">
+            <span class="m-up">Up for 1h 8m</span>
+            <span class="m-country">United States</span>
+            <span class="m-city">New York</span>
+          </div>
+        </div>
+        <button class="power" aria-label="Disconnect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+
+      <section class="glass-panel rates" aria-label="Live rates">
+        <div class="rates__row">
+          <div class="rate">
+            <span class="rate__label">Down</span>
+            <span class="rate__line"><span class="rate__value">3.4</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+          <div class="rate">
+            <span class="rate__label">Up</span>
+            <span class="rate__line"><span class="rate__value">1.2</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+        </div>
+        <div class="session">
+          <span class="session__label">Session total</span>
+          <span class="session__value">up 12.3 MiB / down 45.6 MiB</span>
+        </div>
+      </section>
+
+      <section class="glass-panel facts" aria-label="Connection details">
+        <div class="fact"><span class="fact__label">Server</span><span class="fact__value">edge.example.net:443</span></div>
+        <div class="fact"><span class="fact__label">Exit IP</span><span class="fact__value">203.0.113.7<small>Netherlands</small></span></div>
+        <div class="fact"><span class="fact__label">DNS</span><span class="fact__value">10.8.0.2</span></div>
+        <div class="fact"><span class="fact__label">IPv6</span><span class="fact__value">Blackholed</span></div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Disconnect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+<!-- ══════════════════════════════════════════════════════════════
+     03 · Phone Home · Connected · OLED
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Connected · OLED</figcaption>
+  <section class="screen theme-oled" data-screen="03-home-connected-oled" aria-label="Phone home, connected, OLED theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot"></span><span class="deck__word">Connected</span></div>
+          <div class="deck__meta">
+            <span class="m-up">Up for 1h 8m</span>
+            <span class="m-country">United States</span>
+            <span class="m-city">New York</span>
+          </div>
+        </div>
+        <button class="power" aria-label="Disconnect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+
+      <section class="glass-panel rates" aria-label="Live rates">
+        <div class="rates__row">
+          <div class="rate">
+            <span class="rate__label">Down</span>
+            <span class="rate__line"><span class="rate__value">3.4</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+          <div class="rate">
+            <span class="rate__label">Up</span>
+            <span class="rate__line"><span class="rate__value">1.2</span><span class="rate__unit">MiB/s</span></span>
+          </div>
+        </div>
+        <div class="session">
+          <span class="session__label">Session total</span>
+          <span class="session__value">up 12.3 MiB / down 45.6 MiB</span>
+        </div>
+      </section>
+
+      <section class="glass-panel facts" aria-label="Connection details">
+        <div class="fact"><span class="fact__label">Server</span><span class="fact__value">edge.example.net:443</span></div>
+        <div class="fact"><span class="fact__label">Exit IP</span><span class="fact__value">203.0.113.7<small>Netherlands</small></span></div>
+        <div class="fact"><span class="fact__label">DNS</span><span class="fact__value">10.8.0.2</span></div>
+        <div class="fact"><span class="fact__label">IPv6</span><span class="fact__value">Blackholed</span></div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Disconnect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+<!-- ══════════════════════════════════════════════════════════════
+     04 · Phone Home · Off · Light
+     Idle keeps today's content: no rates or facts until connected,
+     so the quiet field and the solid accent deck carry the screen.
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Off · Light</figcaption>
+  <section class="screen theme-light" data-screen="04-home-off-light" aria-label="Phone home, off, light theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot dot--off"></span><span class="deck__word">Off</span></div>
+        </div>
+        <button class="power power--off" aria-label="Connect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Connect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+<!-- ══════════════════════════════════════════════════════════════
+     05 · Phone Home · Off · Dark
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Off · Dark</figcaption>
+  <section class="screen theme-dark" data-screen="05-home-off-dark" aria-label="Phone home, off, dark theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot dot--off"></span><span class="deck__word">Off</span></div>
+        </div>
+        <button class="power power--off" aria-label="Connect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Connect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+<!-- ══════════════════════════════════════════════════════════════
+     06 · Phone Home · Off · OLED
+     ══════════════════════════════════════════════════════════════ -->
+<figure class="shot">
+  <figcaption>Off · OLED</figcaption>
+  <section class="screen theme-oled" data-screen="06-home-off-oled" aria-label="Phone home, off, OLED theme">
+    <div class="field" aria-hidden="true"></div>
+
+    <header class="app-head"><h1 class="app-title">Home</h1></header>
+
+    <div class="content">
+      <section class="deck" aria-label="Connection status">
+        <div class="deck__copy">
+          <div class="deck__state"><span class="dot dot--off"></span><span class="deck__word">Off</span></div>
+        </div>
+        <button class="power power--off" aria-label="Connect">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+        </button>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--outlined">Change location</button>
+      <button class="btn btn--filled">Connect</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item nav-item--selected" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+        Home
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></span>
+        Locations
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        More
+      </button>
+    </nav>
+  </section>
+</figure>
+
+</body>
+</html>
