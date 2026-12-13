@@ -102,6 +102,11 @@ copies only the selected desktop images into `screenshots/`.
 
 ## Android captures
 
+The `Screenshots` workflow (Actions → Screenshots → Run workflow) runs the same
+tests on the CI phone and TV emulators and uploads `android-phone-captures` and
+`android-tv-captures`. Download the artifact from the run and copy the files
+below; the manual commands remain the local fallback.
+
 Run the phone screenshots on the phone emulator and the TV screenshots on the
 TV emulator. The AGP connected task uninstalls the app after the run, which
 deletes its external files, so install the already-built APKs and run the

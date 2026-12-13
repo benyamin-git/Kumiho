@@ -8,6 +8,7 @@ doctor.json
 .ai-state
 .superpowers/
 /opencode.json
+/artifacts/
 
 # Editors and signing material (Gradle state lives in android/.gitignore)
 .idea/

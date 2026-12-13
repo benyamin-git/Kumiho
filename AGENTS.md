@@ -104,6 +104,9 @@ them locally for any change under `android/`, `mobile/` or
   the expected certificate and print SHA-256.
 - `scripts/android-connected-test.sh` — source the Android environment and run
   the connected suite; also the emulator action entry point.
+- `scripts/android-capture.sh phone|tv [output-dir]` — install the debug APKs,
+  run only the README screenshot test classes and pull the PNGs; the manual
+  `Screenshots` workflow uses it.
 - `scripts/screenshots/capture.sh` — regenerate the README's GUI and TUI
   screenshots; builds the web harness with a release version label (default
   `v1.0.0`, override with `KUMIHO_CAPTURE_VERSION`), restarts it on
@@ -124,6 +127,9 @@ them locally for any change under `android/`, `mobile/` or
     `assembleRelease`, and the verifier over the unsigned release APKs.
   - `android-tv` (ubuntu-24.04): the same JVM/lint/assemble build and the
     API 36 Google TV connected suite (`tv_1080p`, `scripts/android-tv-connected-test.sh`).
+- `.github/workflows/screenshots.yml` — manual `workflow_dispatch` capture of
+  the README's Android phone and TV screenshots on the same emulators; it
+  runs `scripts/android-capture.sh` and uploads the PNG trees as artifacts.
 - `.github/workflows/release.yml` — on `v*` tags: builds linux/amd64,
   linux/arm64 and windows/amd64; packages zips (CLI, `kumiho-gui.exe`,
   `wintun.dll`, `install.sh`/`install.ps1`, systemd units, licenses including
