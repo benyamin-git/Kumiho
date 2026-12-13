@@ -6,8 +6,8 @@
       these keep the splash and the palette-error surface from flashing a
       Material default. The names are the house roles, not raw accents.
     -->
-    <color name="kumiho_background">#fffbfe</color>
-    <color name="kumiho_on_surface">#1c1b1f</color>
+    <color name="kumiho_background">#fcfcfc</color>
+    <color name="kumiho_on_surface">#1c1c1c</color>
 
     <!--
       The adaptive icon background: the house blue light primary, named so the

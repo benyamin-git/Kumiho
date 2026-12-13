@@ -59,12 +59,12 @@ var neutrals = map[Theme]struct {
 	outlineSoft    string
 	ladder         [5]string
 }{
-	Light: {"#fffbfe", "#1c1b1f", "#79747e", "#cac4d0", "#ece6ea",
-		[5]string{"#ffffff", "#f8f4f6", "#f2ecef", "#ece5e9", "#e6e0e9"}},
-	Dark: {"#141318", "#e6e1e5", "#938f99", "#35333b", "#242229",
-		[5]string{"#17161b", "#1a191e", "#1d1c21", "#211f25", "#242228"}},
-	OLED: {"#000000", "#e8e6ea", "#6f6a74", "#232328", "#17171a",
-		[5]string{"#060608", "#0a0a0b", "#0e0e10", "#121214", "#161618"}},
+	Light: {"#fcfcfc", "#1c1c1c", "#767676", "#c7c7c7", "#e8e8e8",
+		[5]string{"#ffffff", "#f5f5f5", "#eeeeee", "#e7e7e7", "#e2e2e2"}},
+	Dark: {"#141414", "#e3e3e3", "#919191", "#343434", "#232323",
+		[5]string{"#171717", "#1a1a1a", "#1d1d1d", "#202020", "#232323"}},
+	OLED: {"#000000", "#e7e7e7", "#6c6c6c", "#232323", "#171717",
+		[5]string{"#060606", "#0a0a0a", "#0e0e0e", "#121212", "#161616"}},
 }
 
 // accentRole is one role of the accent feature panel with its per-theme
