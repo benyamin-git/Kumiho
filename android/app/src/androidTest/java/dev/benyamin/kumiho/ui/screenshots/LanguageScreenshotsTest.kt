@@ -342,6 +342,21 @@ class LanguageScreenshotsTest {
                 accent,
             ).primary
         },
+        themePreviews = ThemeId.entries.associateWith { candidate ->
+            PaletteMapping.fromJson(
+                Mobile.palette(candidate.id, KumihoAccent.BLUE.id),
+                candidate,
+                KumihoAccent.BLUE,
+            )
+        },
+        accentPalettes = KumihoAccent.entries.associateWith { accent ->
+            PaletteMapping.fromJson(
+                Mobile.palette(ThemeId.LIGHT.id, accent.id),
+                ThemeId.LIGHT,
+                accent,
+            )
+        },
+        glassEnabled = true,
         splitMode = SplitMode.EXCLUDE,
         splitAppCount = 3,
         bypassEnabled = true,

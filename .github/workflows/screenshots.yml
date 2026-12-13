@@ -54,6 +54,9 @@ jobs:
           source scripts/android-env.sh
           bash scripts/android-build-aar.sh --emulator
 
+      - name: Use the release app name in captures
+        run: sed -i 's#<string name="app_name">Kumiho Debug</string>#<string name="app_name">Kumiho</string>#' android/app/src/debug/res/values/strings.xml
+
       - name: Build debug APKs
         run: |
           source scripts/android-env.sh

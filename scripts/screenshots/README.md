@@ -105,7 +105,9 @@ copies only the selected desktop images into `screenshots/`.
 The `Screenshots` workflow (Actions → Screenshots → Run workflow) runs the same
 tests on the CI phone and TV emulators and uploads `android-phone-captures` and
 `android-tv-captures`. Download the artifact from the run and copy the files
-below; the manual commands remain the local fallback.
+below; the manual commands remain the local fallback. The workflow rewrites the
+debug `app_name` to `Kumiho` before building, so the English TV capture never
+shows `Kumiho Debug`.
 
 Run the phone screenshots on the phone emulator and the TV screenshots on the
 TV emulator. The AGP connected task uninstalls the app after the run, which
