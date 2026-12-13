@@ -2,8 +2,8 @@ package dev.benyamin.kumiho.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -323,7 +323,9 @@ class SettingsScreenTest {
     fun themeAndAccentApplyImmediately() {
         show()
 
+        scrollTo(SettingsTags.themeOption(ThemeId.DARK.id))
         rule.onNodeWithTag(SettingsTags.themeOption(ThemeId.DARK.id)).performClick()
+        scrollTo(SettingsTags.accentOption(KumihoAccent.TEAL.id))
         rule.onNodeWithTag(SettingsTags.accentOption(KumihoAccent.TEAL.id)).performClick()
 
         assertEquals(listOf("theme-dark", "accent-teal"), calls)
@@ -333,8 +335,10 @@ class SettingsScreenTest {
     fun bothVersionsAreVisible() {
         show()
 
+        scrollTo(SettingsTags.VERSION_APP)
         rule.onNodeWithTag(SettingsTags.VERSION_APP)
             .assertTextEquals(rule.activity.getString(R.string.settings_version_app, "0.5.0-debug"))
+        scrollTo(SettingsTags.VERSION_ENGINE)
         rule.onNodeWithTag(SettingsTags.VERSION_ENGINE)
             .assertTextEquals(rule.activity.getString(R.string.settings_version_engine, "0.5.0"))
     }
@@ -425,6 +429,7 @@ class SettingsScreenTest {
             ),
         )
 
+        scrollTo(SettingsTags.NOTIFICATIONS_STATE)
         rule.onNodeWithTag(SettingsTags.NOTIFICATIONS_STATE)
             .assertTextEquals(text(R.string.settings_notifications_missing))
         scrollTo(SettingsTags.BATTERY_STATE)
@@ -639,8 +644,10 @@ class SettingsScreenTest {
 
         rule.onNodeWithTag(SettingsTags.LOADING).assertExists()
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
+        scrollTo(SettingsTags.APPEARANCE)
+        rule.onNodeWithTag(SettingsTags.APPEARANCE).assertExists()
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.THEME_CONTROL).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED).assertDoesNotExist()
     }
@@ -653,8 +660,10 @@ class SettingsScreenTest {
         rule.onNodeWithText("daemon offline").assertExists()
         rule.onNodeWithText(text(R.string.settings_load_failed_title)).assertExists()
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
+        scrollTo(SettingsTags.APPEARANCE)
+        rule.onNodeWithTag(SettingsTags.APPEARANCE).assertExists()
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.THEME_CONTROL).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.settings_retry)).performClick()
 

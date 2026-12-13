@@ -180,10 +180,12 @@ navigation rail takes over from 600 dp wide and shows **Settings** as its own
 tab. On the phone, **Settings** always lives in the **More** sheet — at every
 width, not only when space runs out — and **More** stays marked while Settings
 is open. **More** is a sheet with **Settings**, then **Logs** and
-**Diagnostics**, which open as pages with a back arrow. Light, Dark and OLED
-themes and six accents are in Settings; the first run follows the system's
-light/dark preference, and OLED is opt-in. Account management is not a
-destination: it is the first group of Settings.
+**Diagnostics**, which open as pages with a back arrow. Settings opens with
+the account card, then an **Appearance** block above the setting groups: one
+live card per Light, Dark and OLED theme, the six-accent grid, the App/System
+font cards and the **Glass effects** switch. The first run follows the
+system's light/dark preference, and OLED is opt-in. Account management is not
+a destination: it is the first group of Settings.
 
 ## Language and RTL
 
@@ -196,9 +198,9 @@ it arrives.
 - **Setup.** The consent step starts with the inline **System / English /
   فارسی** control. Switching keeps the current step, the consent tick and any
   sign-in progress, and updates the whole app immediately.
-- **Settings.** The first row of **Settings → Kumiho app**, above Theme, is
-  **Language**. The control is app-level, not one of the 25 engine catalog
-  rows.
+- **Settings.** The first row of the **Kumiho app** group is **Language**; the
+  **Appearance** block below the account card owns theme, accent, font and
+  glass. The control is app-level, not one of the engine catalog rows.
 - **System** resolves to Persian only when the Android UI language is Persian
   (`Locale.getDefault().language == "fa"`); every other language resolves to
   English. The row shows the resolved language while **System** is selected.
@@ -234,16 +236,22 @@ state word beside it is the service's own state:
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
+The whole phone app sits on one static quiet field, and its chrome and page
+cards use a single Haze-backed glass material at one 9 dp blur; grouped
+settings panels, server rows, guide cards and doctor check rows use the
+tint-only sub tier, and chips use the control tint. Sheets and dialogs open in
+their own window and carry the denser glass sheet fill over the modal scrim. The Home accent
+deck, switches, logs rows and theme preview cards stay solid. The
+**Appearance** block in Settings carries the theme, accent, font and **Glass
+effects** switch; glass defaults on, and turning it off hides the field and
+returns every surface to its opaque rung. On devices where backdrop blur is
+unavailable the field, tint and sheen stay and only the blur pass is dropped.
 While connected the Ledger home shows the live down/up rates and the session
-total in a glass summary panel, then one glass fact panel over a static quiet
-field. The field is neutral and theme-matched (no accent, no art); the accent
-deck, top bar, bottom actions, inputs, menus and dialogs stay opaque. On
-devices where backdrop blur is unavailable the two panels fall back to the
-solid rung-2 card. The panel lists the real
-location, server, exit IP with its country, DNS, IPv6 and quota; **Blackholed**
-marks the IPv6 family when it is blocked. A value the engine has not reported
-shows the em dash rather than a fake zero. **Change location** and
-**Connect**/**Disconnect** stay pinned at the bottom of the screen.
+total in a glass summary panel, then one glass fact panel. The panel lists the
+real location, server, exit IP with its country, DNS, IPv6 and quota;
+**Blackholed** marks the IPv6 family when it is blocked. A value the engine has
+not reported shows the em dash rather than a fake zero. **Change location**
+and **Connect**/**Disconnect** stay pinned at the bottom of the screen.
 
 The dashboard no longer shows Android's Always-on, lockdown and autoconnect
 rows, the Android VPN settings shortcut, or token and subscription expiry.
@@ -388,15 +396,27 @@ signed-out browser/password sign-in pane and **Sign out** with its
 confirmation. It shows no entitlement, quota or token facts. See
 [Account](#account) below.
 
+### Appearance
+
+The standalone block below the account card and above the setting groups,
+always expanded, with no save step. Each choice persists and repaints the app
+immediately.
+
+- **Themes** — one live card per Light, Dark and OLED theme. The miniature is
+  drawn with that theme's real tokens and the active accent and stays solid;
+  the selected card uses the accent feature-panel fill, its line and a check.
+- **Accent** — six cards in a three-per-row grid, each showing the primary,
+  secondary and tertiary circles for the active theme. Blue is the default.
+- **Font** — App font (the house families) or System font (the Android UI
+  font), each led by a real specimen line; applies immediately on phone and TV.
+- **Glass effects** — on by default; off hides the field and returns every
+  surface to its opaque rung.
+
 ### Kumiho app
 
-- **Language** — System, English or فارسی; the first row, above Theme. The
-  app-level language is stored immediately and to the engine; **System**
-  resolves to Persian only for a Persian Android UI language.
-- **Theme** — Light, Dark or OLED; applies immediately.
-- **Font** — App font (the house families) or System font (the Android UI
-  font); applies immediately on phone and TV.
-- **Accent** — Blue (default), Teal, Green, Orange, Rose, Violet.
+- **Language** — System, English or فارسی. The app-level language is stored
+  immediately and to the engine; **System** resolves to Persian only for a
+  Persian Android UI language.
 - **Version** — the app version and the embedded engine version.
 - **Software updates** — the current app version, a manual **Check for
   updates**, **Update now** when a release can install, and the release-page

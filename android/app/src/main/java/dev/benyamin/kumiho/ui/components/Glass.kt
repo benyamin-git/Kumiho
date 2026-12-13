@@ -1,0 +1,376 @@
+package dev.benyamin.kumiho.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.unit.dp
+import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
+import dev.benyamin.kumiho.ui.theme.GlassColors
+import dev.benyamin.kumiho.ui.theme.GlassState
+import dev.benyamin.kumiho.ui.theme.LocalGlass
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.ThemeId
+import dev.benyamin.kumiho.ui.theme.glassColors
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurDefaults
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+
+/**
+ * The four glass treatments (glass skill): one material, one blur tier.
+ * Chrome and Panel blur; Sub and Control are tint only.
+ */
+enum class GlassTier { Panel, Sub, Control, Chrome }
+
+/**
+ * The single phone glass root. It mounts the one quiet field behind the whole
+ * app shell, hands the haze source to every panel tier through [LocalGlass],
+ * and keeps the page colour painted when glass is off. It is never applied to
+ * the TV shell.
+ */
+@Composable
+fun GlassRoot(
+    enabled: Boolean,
+    theme: ThemeId,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val hazeState = rememberHazeState()
+    val colors = remember(theme) { glassColors(theme) }
+    // A device without reliable backdrop blur keeps the field, the tint, the
+    // sheen and the hairline, and drops only the blur pass.
+    val blurAvailable = remember { HazeBlurDefaults.isBlurEnabledByDefault() }
+    val state = remember(enabled, colors, hazeState, blurAvailable) {
+        GlassState(enabled, colors, hazeState, blurAvailable)
+    }
+    CompositionLocalProvider(LocalGlass provides state) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            if (enabled) {
+                QuietField(
+                    background = LocalKumihoColors.current.background,
+                    glass = colors,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .hazeSource(hazeState),
+                )
+            }
+            content()
+        }
+    }
+}
+
+/**
+ * The quiet field: the page colour, one oversized soft pool in the upper left,
+ * a paper scrim in Light and a theme-matched vignette. Static, grayscale, and
+ * the only layer the panel tier samples.
+ */
+@Composable
+fun QuietField(
+    background: Color,
+    glass: GlassColors,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        drawRect(background)
+        // The skill's own breakpoint: phones take the wide, flat pool in the
+        // upper left; a tablet or landscape window takes the taller 70%x60%
+        // pool centred further in.
+        val narrow = size.width < 640.dp.toPx()
+        drawPool(
+            colorA = glass.poolA,
+            colorB = glass.poolB,
+            center = if (narrow) {
+                Offset(size.width * 0.04f, size.height * 0.17f)
+            } else {
+                Offset(size.width * 0.09f, size.height * 0.25f)
+            },
+            rx = size.width * if (narrow) 0.96f else 0.70f,
+            ry = size.height * if (narrow) 0.42f else 0.60f,
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                0f to glass.scrimStart,
+                0.38f to glass.scrimMid,
+                0.68f to glass.scrimLow,
+                1f to glass.scrimEnd,
+            ),
+        )
+        drawVignette(
+            color = glass.vignette,
+            start = glass.vignetteStart,
+            center = Offset(size.width * 0.54f, size.height * 0.26f),
+            rx = size.width * 1.26f,
+            ry = size.height * 0.98f,
+        )
+    }
+}
+
+private fun DrawScope.drawPool(
+    colorA: Color,
+    colorB: Color,
+    center: Offset,
+    rx: Float,
+    ry: Float,
+) {
+    if (rx <= 0f || ry <= 0f) return
+    val brush = Brush.radialGradient(
+        colorStops = arrayOf(
+            0f to colorA,
+            0.40f to colorB,
+            0.72f to Color.Transparent,
+        ),
+        center = center,
+        radius = rx,
+    )
+    withTransform({ scale(1f, ry / rx, pivot = center) }) {
+        drawCircle(brush = brush, radius = rx, center = center)
+    }
+}
+
+private fun DrawScope.drawVignette(
+    color: Color,
+    start: Float,
+    center: Offset,
+    rx: Float,
+    ry: Float,
+) {
+    if (rx <= 0f || ry <= 0f) return
+    val clear = color.copy(alpha = 0f)
+    val brush = Brush.radialGradient(
+        colorStops = arrayOf(
+            0f to clear,
+            start to clear,
+            1f to color,
+        ),
+        center = center,
+        radius = rx,
+    )
+    withTransform({ scale(1f, ry / rx, pivot = center) }) {
+        drawCircle(brush = brush, radius = rx, center = center)
+    }
+}
+
+/**
+ * The glass treatment for one surface. Reads [LocalGlass]:
+ *
+ * - Not in glass scope, or glass off: the opaque rung named by [fallback],
+ *   with the usual hairline. No sheen or lift.
+ * - Glass on: chrome and panels get the 9dp blur, the thin tint, the sheen and
+ *   one lift; sub panels and controls get the tint and sheen only. A device
+ *   without backdrop blur keeps the field, tint, sheen and hairline minus the
+ *   blur pass.
+ *
+ * Components call this with their own shape and fallback rung; no raw glass
+ * colour ever appears in a screen.
+ */
+@Composable
+fun Modifier.glassTier(
+    tier: GlassTier,
+    shape: Shape = RoundedCornerShape(12.dp),
+    lift: Boolean = tier == GlassTier.Panel,
+    fallback: Color = when (tier) {
+        GlassTier.Panel, GlassTier.Chrome, GlassTier.Sub ->
+            MaterialTheme.colorScheme.surfaceContainerLow
+        GlassTier.Control -> MaterialTheme.colorScheme.surfaceContainer
+    },
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+): Modifier {
+    val glass = LocalGlass.current
+    if (glass == null || !glass.enabled) {
+        val bordered = tier == GlassTier.Panel || tier == GlassTier.Sub
+        val base = background(fallback, shape)
+        return if (bordered) {
+            base.border(1.dp, borderColor, shape)
+        } else {
+            base
+        }
+    }
+    return glassSurface(glass, tier, shape, lift, borderColor)
+}
+
+@Composable
+private fun Modifier.glassSurface(
+    glass: GlassState,
+    tier: GlassTier,
+    shape: Shape,
+    lift: Boolean,
+    borderColor: Color,
+): Modifier {
+    val colors = glass.colors
+    val style = remember(glass, tier) {
+        HazeBlurStyle {
+            blurRadius(GlassBlurRadius)
+            backgroundColor(Color.Transparent)
+            colorEffects(listOf(HazeColorEffect.tint(glass.colors.panel)))
+        }
+    }
+    val sheen = remember(colors, tier) { sheenBrush(colors, tier) }
+    val edge = if (tier == GlassTier.Control) colors.controlEdge else colors.edge
+    val shade = colors.controlShade
+    var result = this
+    if (lift) {
+        result = result.shadow(
+            elevation = colors.lift,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Transparent,
+            spotColor = colors.shadow.copy(alpha = colors.liftAlpha),
+        )
+    } else if (tier == GlassTier.Sub) {
+        result = result.shadow(
+            elevation = colors.subLift,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Transparent,
+            spotColor = colors.shadow.copy(alpha = colors.subLiftAlpha),
+        )
+    }
+    result = result.clip(shape)
+    if (glass.blur && (tier == GlassTier.Panel || tier == GlassTier.Chrome)) {
+        result = result.hazeBlur(HazeInput.Sources(glass.hazeState), style)
+    } else {
+        // No blur, or a tier that never blurs: the fill alone, same family.
+        result = result.background(
+            when (tier) {
+                GlassTier.Panel, GlassTier.Chrome -> colors.panel
+                GlassTier.Sub -> colors.panelSub
+                GlassTier.Control -> colors.tint
+            },
+            shape,
+        )
+    }
+    result = result.background(sheen, shape)
+    if (tier == GlassTier.Panel || tier == GlassTier.Sub) {
+        result = result.border(1.dp, borderColor, shape)
+    }
+    return result.drawWithContent {
+        drawContent()
+        val stroke = 1.dp.toPx()
+        drawLine(
+            color = edge,
+            start = Offset(0f, stroke / 2f),
+            end = Offset(size.width, stroke / 2f),
+            strokeWidth = stroke,
+        )
+        if (tier == GlassTier.Control) {
+            drawLine(
+                color = shade,
+                start = Offset(0f, size.height - stroke / 2f),
+                end = Offset(size.width, size.height - stroke / 2f),
+                strokeWidth = stroke,
+            )
+        }
+    }
+}
+
+private fun sheenBrush(colors: GlassColors, tier: GlassTier): Brush = when (tier) {
+    GlassTier.Panel, GlassTier.Chrome -> Brush.linearGradient(
+        0f to colors.sheen,
+        0.46f to Color.Transparent,
+    )
+    GlassTier.Sub -> Brush.linearGradient(
+        0f to colors.sheenSub,
+        0.52f to Color.Transparent,
+    )
+    GlassTier.Control -> Brush.linearGradient(
+        0f to colors.controlSheen,
+        0.42f to colors.controlSheenSoft,
+        0.72f to Color.Transparent,
+    )
+}
+
+/**
+ * One panel-tier glass surface for content that is not a house card: a 9dp
+ * blur, the thin fill, a faint diagonal sheen, a hairline and the top edge.
+ * With glass off it is the pre-glass rung-2 card, no blur, sheen or lift.
+ */
+@Composable
+fun GlassPanel(
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .glassTier(GlassTier.Panel, shape, lift = true)
+            .padding(contentPadding),
+        content = content,
+    )
+}
+
+/** The sheet fill for a ModalBottomSheet container; the menu rung when glass is off. */
+@Composable
+fun glassSheetColor(): Color {
+    val glass = LocalGlass.current
+    return if (glass?.enabled == true) {
+        glass.colors.sheet
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+}
+
+/** The dialog fill: the denser sheet glass over the modal scrim, the dialog rung off. */
+@Composable
+fun glassDialogColor(): Color {
+    val glass = LocalGlass.current
+    return if (glass?.enabled == true) {
+        glass.colors.sheet
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+}
+
+/**
+ * The page paint: transparent inside the glass root so the quiet field shows,
+ * and the normal background everywhere else (TV, tests, glass off).
+ */
+@Composable
+fun glassPageColor(): Color {
+    val glass = LocalGlass.current
+    return if (glass?.enabled == true) Color.Transparent else MaterialTheme.colorScheme.background
+}
+
+/**
+ * Chrome that is not a card: the top bar and the navigation bars keep the
+ * panel fill, sheen, edge and blur but no lift and no rounded corners.
+ */
+@Composable
+fun Modifier.glassChrome(fallback: Color = MaterialTheme.colorScheme.background): Modifier =
+    glassTier(
+        tier = GlassTier.Chrome,
+        shape = RectangleShape,
+        lift = false,
+        fallback = fallback,
+    )
+
+

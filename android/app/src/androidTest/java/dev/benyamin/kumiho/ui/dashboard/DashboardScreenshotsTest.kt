@@ -17,6 +17,7 @@ import dev.benyamin.kumiho.engine.Country
 import dev.benyamin.kumiho.engine.EngineStatus
 import dev.benyamin.kumiho.engine.Quota
 import dev.benyamin.kumiho.engine.Server
+import dev.benyamin.kumiho.ui.components.GlassRoot
 import dev.benyamin.kumiho.ui.shell.AppShell
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.ShellNavState
@@ -45,6 +46,7 @@ class DashboardScreenshotsTest {
 
     private var theme by mutableStateOf(ThemeId.LIGHT)
     private var state by mutableStateOf(connectedState())
+    private var glass by mutableStateOf(true)
 
     @Test
     fun captureTheDashboardInEveryTheme() {
@@ -56,13 +58,17 @@ class DashboardScreenshotsTest {
                     KumihoAccent.BLUE,
                 ),
             ) {
-                AppShell(
-                    state = ShellNavState(tab = Destination.Home),
-                    onSelectTab = {},
-                    onOpenMoreRoute = {},
-                    onBack = { false },
-                    home = { DashboardScreen(state = state, actions = noOpActions()) },
-                )
+                // The real glass root and shell, so the capture shows the
+                // quiet field, the chrome and the solid accent deck.
+                GlassRoot(enabled = glass, theme = theme) {
+                    AppShell(
+                        state = ShellNavState(tab = Destination.Home),
+                        onSelectTab = {},
+                        onOpenMoreRoute = {},
+                        onBack = { false },
+                        home = { DashboardScreen(state = state, actions = noOpActions()) },
+                    )
+                }
             }
         }
         val output = InstrumentationRegistry.getInstrumentation()
@@ -72,6 +78,12 @@ class DashboardScreenshotsTest {
         output.mkdirs()
 
         capture(output, "connected")
+        // The same connected page with the material turned off.
+        rule.runOnIdle { glass = false }
+        rule.waitForIdle()
+        capture(output, "connected-flat")
+        rule.runOnIdle { glass = true }
+        rule.waitForIdle()
 
         rule.runOnIdle {
             state = DashboardState.fromService(

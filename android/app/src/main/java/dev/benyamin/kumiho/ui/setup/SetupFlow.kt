@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -62,6 +62,8 @@ import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.account.MozillaAccountBrowserDialog
 import dev.benyamin.kumiho.ui.account.openBrowserSignIn
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.glassChrome
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
@@ -124,7 +126,7 @@ fun SetupRoute(
 private fun SetupWaitingSurface(error: String?, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = glassPageColor(),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             if (error == null) {
@@ -254,7 +256,7 @@ fun SetupFlow(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = glassPageColor(),
     ) {
         Box(
             modifier = Modifier
@@ -535,8 +537,8 @@ private fun SetupActions(
     consentRow: (@Composable () -> Unit)? = null,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.background,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = Color.Transparent,
+        modifier = Modifier.glassChrome(fallback = MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier = Modifier

@@ -59,6 +59,17 @@ interface FontPreferences {
 }
 
 /**
+ * The glass-effects preference. Glass ships on; only an explicit `off` turns
+ * the material into the opaque rungs, so an upgrade without the key stays on.
+ */
+interface GlassPreferences {
+    /** The stored glass choice; absent means on. */
+    val glass: Flow<Boolean>
+
+    suspend fun setGlass(enabled: Boolean)
+}
+
+/**
  * Typed access to the app preferences. Empty values mean "follow the system"
  * for the theme and "blue" for the accent; the caller resolves them.
  */
@@ -66,6 +77,7 @@ class AppPrefs(context: Context) :
     ThemePreferences,
     LanguagePreferences,
     FontPreferences,
+    GlassPreferences,
     SplitTunnelStore,
     BypassSettingsStore,
     UpdatePreferences {
@@ -82,6 +94,9 @@ class AppPrefs(context: Context) :
 
     /** The stored App / System font id, or null when the user has not chosen. */
     override val font: Flow<String?> = store.data.map { it[KEY_FONT] }
+
+    /** Glass effects; absent means on, matching the shipped default. */
+    override val glass: Flow<Boolean> = store.data.map { it[KEY_GLASS] ?: true }
 
     /** Whether the four-step setup finished. */
     val setupComplete: Flow<Boolean> = store.data.map { it[KEY_SETUP_COMPLETE] ?: false }
@@ -117,6 +132,10 @@ class AppPrefs(context: Context) :
 
     override suspend fun setFont(id: String) {
         store.edit { it[KEY_FONT] = id }
+    }
+
+    override suspend fun setGlass(enabled: Boolean) {
+        store.edit { it[KEY_GLASS] = enabled }
     }
 
     override suspend fun setSplitMode(mode: SplitMode) {
@@ -155,6 +174,7 @@ class AppPrefs(context: Context) :
         val KEY_THEME = stringPreferencesKey("theme")
         val KEY_ACCENT = stringPreferencesKey("accent")
         val KEY_FONT = stringPreferencesKey("font")
+        val KEY_GLASS = booleanPreferencesKey("glass_enabled")
         val KEY_LANGUAGE = stringPreferencesKey("language")
         val KEY_SETUP_COMPLETE = booleanPreferencesKey("setup_complete")
         val KEY_UPDATE_LAST_CHECK = longPreferencesKey("update_last_check")

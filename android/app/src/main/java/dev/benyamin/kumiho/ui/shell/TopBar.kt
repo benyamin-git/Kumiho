@@ -16,9 +16,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.glassChrome
 import dev.benyamin.kumiho.ui.theme.Dimens
 
 /**
@@ -33,8 +35,10 @@ fun KumihoTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = modifier.testTag(ShellTags.TOP_BAR),
+        color = Color.Transparent,
+        modifier = modifier
+            .glassChrome(fallback = MaterialTheme.colorScheme.background)
+            .testTag(ShellTags.TOP_BAR),
     ) {
         Row(
             modifier = Modifier

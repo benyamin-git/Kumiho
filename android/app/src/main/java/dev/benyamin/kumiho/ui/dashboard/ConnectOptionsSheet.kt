@@ -29,8 +29,9 @@ import androidx.compose.ui.semantics.semantics
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.KumihoSettingRow
-import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.components.glassSheetColor
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /**
  * The connect options sheet: the compact location picker, the proxy-only
@@ -65,7 +66,7 @@ fun ConnectOptionsSheet(
         modifier = modifier.testTag(DashboardTags.SHEET),
         sheetState = sheetState,
         shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = glassSheetColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {

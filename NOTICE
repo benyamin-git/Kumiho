@@ -78,8 +78,8 @@ Compose for TV (androidx.tv:tv-material) and TvProvider
 
 Haze (dev.chrisbanes.haze:haze, dev.chrisbanes.haze:haze-blur)
 (https://github.com/chrisbanes/haze)
-    Apache License 2.0. Backdrop blur for the approved phone-home glass panels
-    over the quiet field. Resolved by Gradle and pinned in
+    Apache License 2.0. Backdrop blur for the approved phone glass material over
+    the quiet field. Resolved by Gradle and pinned in
     android/gradle/libs.versions.toml.
 
 gomobile / golang.org/x/mobile (https://pkg.go.dev/golang.org/x/mobile)

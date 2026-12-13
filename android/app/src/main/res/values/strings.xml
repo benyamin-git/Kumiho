@@ -387,7 +387,18 @@
     <string name="settings_accent_orange">Orange</string>
     <string name="settings_accent_rose">Rose</string>
     <string name="settings_accent_violet">Violet</string>
-    <string name="settings_selected">Selected</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_appearance_info">Themes use Material Design 3 color roles, so every screen follows your choice.</string>
+    <string name="settings_themes_eyebrow">Themes</string>
+    <string name="settings_theme_light_desc">The default light theme for daylight</string>
+    <string name="settings_theme_dark_desc">A calm dark theme for low light</string>
+    <string name="settings_theme_oled_desc">Pure-black OLED theme for night sessions</string>
+    <string name="settings_accent_description">Recolors primary, secondary and tertiary and tints the surfaces. Blue is the default.</string>
+    <string name="settings_font_description">The bundled app font or the platform UI font.</string>
+    <string name="settings_font_sample">Aa 123</string>
+    <string name="settings_glass_panel_title">Glass</string>
+    <string name="settings_glass_title">Glass effects</string>
+    <string name="settings_glass_hint">Translucent panels over a soft backdrop. Turn off for flat, opaque surfaces.</string>
 
     <string name="settings_version_title">Version</string>
     <string name="settings_version_hint">The app and engine installed on this phone</string>

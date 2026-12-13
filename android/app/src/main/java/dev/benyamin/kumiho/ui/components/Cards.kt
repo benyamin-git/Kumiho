@@ -21,34 +21,39 @@ import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 enum class CardLevel { Base, Low, Accent }
 
 /**
- * A house card: surface-container-low (rung 2), 12dp radius, separated by an
- * outline-variant hairline instead of a shadow. [CardLevel.Accent] is the one
- * accent feature panel per screen, for the primary object or action.
+ * A house card: a glass panel (top-level card) or sub panel (a grouped card
+ * inside a page) when glass is on, and the pre-glass rung-2 card with its
+ * outline-variant hairline when off. [CardLevel.Accent] is the one accent
+ * feature panel per screen, for the primary object or action; it stays solid
+ * in every mode.
  */
 @Composable
 fun KumihoCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(Dimens.Space4),
     level: CardLevel = CardLevel.Base,
+    tier: GlassTier = GlassTier.Panel,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val house = LocalKumihoColors.current
-    val color = when (level) {
-        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.surfaceContainerLow
-        CardLevel.Accent -> house.primarySurface
+    val shape = MaterialTheme.shapes.medium
+    if (level == CardLevel.Accent) {
+        Surface(
+            modifier = modifier,
+            shape = shape,
+            color = house.primarySurface,
+            border = BorderStroke(1.dp, house.primaryLine),
+        ) {
+            Column(modifier = Modifier.padding(contentPadding), content = content)
+        }
+        return
     }
-    val border = when (level) {
-        CardLevel.Accent -> house.primaryLine
-        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.outlineVariant
-    }
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = color,
-        border = BorderStroke(1.dp, border),
-    ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
-    }
+    Column(
+        modifier = modifier
+            .glassTier(tier = tier, shape = shape)
+            .padding(contentPadding),
+        content = content,
+    )
 }
 
 /** A quiet panel or sheet title above a group of rows. */

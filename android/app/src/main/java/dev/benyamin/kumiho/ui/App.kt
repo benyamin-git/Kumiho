@@ -35,6 +35,7 @@ import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.data.PaletteState
+import dev.benyamin.kumiho.ui.components.GlassRoot
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.dashboard.DashboardRoute
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsRoute
@@ -105,8 +106,11 @@ fun KumihoApp(
             )
             is PaletteState.Ready -> {
                 val guideOpen by container.guide.visible.collectAsStateWithLifecycle()
-                Box(modifier = Modifier.fillMaxSize()) {
-                    if (isTv) {
+                // The phone glass material is app-wide and must resolve before
+                // the first paint, so a stored `off` never flashes the field.
+                val glass by container.glassRepository.enabled.collectAsStateWithLifecycle()
+                if (isTv) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         TvKumihoTheme(colors = state.colors, language = language, font = font) {
                             TvRoot(
                                 container = container,
@@ -114,40 +118,52 @@ fun KumihoApp(
                                 onConnectConsumed = onTvConnectConsumed,
                             )
                         }
-                    } else {
-                        KumihoTheme(colors = state.colors, language = language, font = font) {
-                            when (setupComplete) {
-                                null -> SetupGateLoading()
-                                false -> SetupRoute(container)
-                                true -> AppShell(
-                                    nav = nav,
-                                    home = { DashboardRoute(container) },
-                                    locations = { LocationsRoute(container) },
-                                    settings = { SettingsRoute(container) },
-                                    logs = { LogsRoute(container) },
-                                    diagnostics = { DiagnosticsRoute(container) },
+                        // The guide covers the shell; it is reached from setup,
+                        // Settings → Region and the dashboard notice.
+                        if (guideOpen) {
+                            TvKumihoTheme(colors = state.colors, language = language, font = font) {
+                                BlockedRegionGuide(
+                                    container = container,
+                                    onClose = container.guide::close,
                                 )
                             }
                         }
-                    }
-                    // The guide covers the wizard and both shells; it is reached
-                    // from setup, Settings → Region and the dashboard notice.
-                    if (guideOpen) {
-                        KumihoTheme(colors = state.colors, language = language, font = font) {
-                            BlockedRegionGuide(
-                                container = container,
-                                onClose = container.guide::close,
-                            )
-                        }
-                    }
-                    if (setupComplete == true) {
-                        if (isTv) {
+                        if (setupComplete == true) {
                             TvKumihoTheme(colors = state.colors, language = language, font = font) {
                                 UpdatePromptHost(container)
                             }
+                        }
+                    }
+                } else {
+                    KumihoTheme(colors = state.colors, language = language, font = font) {
+                        if (setupComplete == null || glass == null) {
+                            SetupGateLoading()
                         } else {
-                            KumihoTheme(colors = state.colors, language = language, font = font) {
-                                UpdatePromptHost(container)
+                            // One quiet field and one haze source behind the
+                            // whole phone app: setup, the shell, the guide and
+                            // the update prompt share it.
+                            GlassRoot(enabled = glass == true, theme = state.colors.theme) {
+                                when (setupComplete) {
+                                    false -> SetupRoute(container)
+                                    true -> AppShell(
+                                        nav = nav,
+                                        home = { DashboardRoute(container) },
+                                        locations = { LocationsRoute(container) },
+                                        settings = { SettingsRoute(container) },
+                                        logs = { LogsRoute(container) },
+                                        diagnostics = { DiagnosticsRoute(container) },
+                                    )
+                                    null -> Unit
+                                }
+                                if (guideOpen) {
+                                    BlockedRegionGuide(
+                                        container = container,
+                                        onClose = container.guide::close,
+                                    )
+                                }
+                                if (setupComplete == true) {
+                                    UpdatePromptHost(container)
+                                }
                             }
                         }
                     }

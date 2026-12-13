@@ -180,12 +180,12 @@
 /* Level tints (the walk levelColor roles); the level tag in the text keeps
    severity readable without colour. The debug tint mixes the outline role
    toward on-surface so it stays visibly dim while clearing accessibility
-   floor 1 in every theme: the mix (60% outline, Oklab) resolves to #514e56
-   (7.48:1 on #f8f4f6), #b3afb7 (8.10:1 on #1a191e) and #9d9aa1 (7.13:1 on
-   #0a0a0b) over the card's surface-container-2; the raw outline fails OLED
-   at 3.99:1 (Light 4.55:1). Ratios = WCAG 2 relative luminance over the
-   Oklab mix, verified against the browser's computed color-mix output,
-   2026-12-04 (rung 2 refresh of the 2026-10-16 check). */
+   floor 1 in every theme: the mix (60% outline, Oklab) resolves to #3e3e3e
+   (9.81:1 on #f5f5f5), #c1c1c1 (9.67:1 on #1a1a1a) and #b4b4b4 (9.55:1 on
+   #0a0a0a) over the card's surface-container-2; the raw outline fails Light
+   at 4.17:1 and OLED at 3.77:1 (Dark 5.52:1). Ratios = WCAG 2 relative
+   luminance over the Oklab mix, verified against the browser's computed
+   color-mix output, 2026-12-13 (pure-grey retint of the 2026-12-04 check). */
 .logs__line[data-level="warn"] {
   color: var(--warning);
 }

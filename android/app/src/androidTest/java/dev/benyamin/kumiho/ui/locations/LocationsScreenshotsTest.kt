@@ -14,6 +14,7 @@ import dev.benyamin.kumiho.engine.City
 import dev.benyamin.kumiho.engine.Country
 import dev.benyamin.kumiho.engine.Protocol
 import dev.benyamin.kumiho.engine.Server
+import dev.benyamin.kumiho.ui.components.GlassRoot
 import dev.benyamin.kumiho.ui.shell.AppShell
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.ShellNavState
@@ -43,6 +44,7 @@ class LocationsScreenshotsTest {
 
     private var theme by mutableStateOf(ThemeId.LIGHT)
     private var state by mutableStateOf(treeState())
+    private var glass by mutableStateOf(true)
 
     @Test
     fun captureTheLocationsScreensInEveryTheme() {
@@ -54,15 +56,17 @@ class LocationsScreenshotsTest {
                     KumihoAccent.BLUE,
                 ),
             ) {
-                // The real shell, so the capture shows the same top and bottom
-                // bars the app draws.
-                AppShell(
-                    state = ShellNavState(tab = Destination.Locations),
-                    onSelectTab = {},
-                    onOpenMoreRoute = {},
-                    onBack = { false },
-                    locations = { LocationsScreen(state = state, actions = noOpActions()) },
-                )
+                // The real glass root and shell, so the capture shows the
+                // quiet field, the chrome and the sub-tier server cards.
+                GlassRoot(enabled = glass, theme = theme) {
+                    AppShell(
+                        state = ShellNavState(tab = Destination.Locations),
+                        onSelectTab = {},
+                        onOpenMoreRoute = {},
+                        onBack = { false },
+                        locations = { LocationsScreen(state = state, actions = noOpActions()) },
+                    )
+                }
             }
         }
         val output = InstrumentationRegistry.getInstrumentation()
@@ -72,6 +76,12 @@ class LocationsScreenshotsTest {
         output.mkdirs()
 
         capture(output, "tree")
+        // The opened tree with the material turned off.
+        rule.runOnIdle { glass = false }
+        rule.waitForIdle()
+        capture(output, "tree-flat")
+        rule.runOnIdle { glass = true }
+        rule.waitForIdle()
 
         rule.runOnIdle { state = noticeState() }
         capture(output, "notice")

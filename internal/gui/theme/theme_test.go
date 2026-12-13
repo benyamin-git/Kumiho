@@ -82,12 +82,12 @@ func TestNeutralsAndContainers(t *testing.T) {
 		soft     string
 		containr [5]string
 	}{
-		{Light, "#fffbfe", "#1c1b1f", "#79747e", "#cac4d0", "#ece6ea",
-			[5]string{"#ffffff", "#f8f4f6", "#f2ecef", "#ece5e9", "#e6e0e9"}},
-		{Dark, "#141318", "#e6e1e5", "#938f99", "#35333b", "#242229",
-			[5]string{"#17161b", "#1a191e", "#1d1c21", "#211f25", "#242228"}},
-		{OLED, "#000000", "#e8e6ea", "#6f6a74", "#232328", "#17171a",
-			[5]string{"#060608", "#0a0a0b", "#0e0e10", "#121214", "#161618"}},
+		{Light, "#fcfcfc", "#1c1c1c", "#767676", "#c7c7c7", "#e8e8e8",
+			[5]string{"#ffffff", "#f5f5f5", "#eeeeee", "#e7e7e7", "#e2e2e2"}},
+		{Dark, "#141414", "#e3e3e3", "#919191", "#343434", "#232323",
+			[5]string{"#171717", "#1a1a1a", "#1d1d1d", "#202020", "#232323"}},
+		{OLED, "#000000", "#e7e7e7", "#6c6c6c", "#232323", "#171717",
+			[5]string{"#060606", "#0a0a0a", "#0e0e0e", "#121212", "#161616"}},
 	}
 	for _, tc := range cases {
 		vars := cssVars(t, tc.theme, "blue")
@@ -168,9 +168,9 @@ func TestCSSBlock(t *testing.T) {
 		theme Theme
 		want  string
 	}{
-		{Light, ":root{color-scheme:light;--primary:#35639c;--on-primary:#ffffff;--primary-container:#d4e6fd;--on-primary-container:#0b2039;--surface-tint:#35639c;--inverse-primary:#a8ccfa;--primary-surface:#ecf4ff;--primary-line:#b0c6e4;--secondary:#486180;--on-secondary:#ffffff;--secondary-container:#d6e5f8;--on-secondary-container:#071c36;--tertiary:#754f86;--on-tertiary:#ffffff;--tertiary-container:#eeddf5;--on-tertiary-container:#2c0c39;--background:#fffbfe;--on-surface:#1c1b1f;--outline:#79747e;--outline-variant:#cac4d0;--outline-soft:#ece6ea;--surface-container-1:#ffffff;--surface-container-2:#f8f4f6;--surface-container-3:#f2ecef;--surface-container-4:#ece5e9;--surface-container-5:#e6e0e9;--profit:#146c2e;--loss:#b3261e;--warning:#7a5900}"},
-		{Dark, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#161d27;--primary-line:#2c3e56;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#141318;--on-surface:#e6e1e5;--outline:#938f99;--outline-variant:#35333b;--outline-soft:#242229;--surface-container-1:#17161b;--surface-container-2:#1a191e;--surface-container-3:#1d1c21;--surface-container-4:#211f25;--surface-container-5:#242228;--profit:#6dd58c;--loss:#f2b8b5;--warning:#ffdf9e}"},
-		{OLED, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#0a1019;--primary-line:#25384f;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#000000;--on-surface:#e8e6ea;--outline:#6f6a74;--outline-variant:#232328;--outline-soft:#17171a;--surface-container-1:#060608;--surface-container-2:#0a0a0b;--surface-container-3:#0e0e10;--surface-container-4:#121214;--surface-container-5:#161618;--profit:#6dd58c;--loss:#ffb4ab;--warning:#ffdf9e}"},
+		{Light, ":root{color-scheme:light;--primary:#35639c;--on-primary:#ffffff;--primary-container:#d4e6fd;--on-primary-container:#0b2039;--surface-tint:#35639c;--inverse-primary:#a8ccfa;--primary-surface:#ecf4ff;--primary-line:#b0c6e4;--secondary:#486180;--on-secondary:#ffffff;--secondary-container:#d6e5f8;--on-secondary-container:#071c36;--tertiary:#754f86;--on-tertiary:#ffffff;--tertiary-container:#eeddf5;--on-tertiary-container:#2c0c39;--background:#fcfcfc;--on-surface:#1c1c1c;--outline:#767676;--outline-variant:#c7c7c7;--outline-soft:#e8e8e8;--surface-container-1:#ffffff;--surface-container-2:#f5f5f5;--surface-container-3:#eeeeee;--surface-container-4:#e7e7e7;--surface-container-5:#e2e2e2;--profit:#146c2e;--loss:#b3261e;--warning:#7a5900}"},
+		{Dark, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#161d27;--primary-line:#2c3e56;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#141414;--on-surface:#e3e3e3;--outline:#919191;--outline-variant:#343434;--outline-soft:#232323;--surface-container-1:#171717;--surface-container-2:#1a1a1a;--surface-container-3:#1d1d1d;--surface-container-4:#202020;--surface-container-5:#232323;--profit:#6dd58c;--loss:#f2b8b5;--warning:#ffdf9e}"},
+		{OLED, ":root{color-scheme:dark;--primary:#7daeec;--on-primary:#203550;--primary-container:#1b4a83;--on-primary-container:#d4e6fd;--surface-tint:#7daeec;--inverse-primary:#35639c;--primary-surface:#0a1019;--primary-line:#25384f;--secondary:#adcaef;--on-secondary:#1b324e;--secondary-container:#334966;--on-secondary-container:#d6e5f8;--tertiary:#e4b5f9;--on-tertiary:#432151;--tertiary-container:#5c376c;--on-tertiary-container:#eeddf5;--background:#000000;--on-surface:#e7e7e7;--outline:#6c6c6c;--outline-variant:#232323;--outline-soft:#171717;--surface-container-1:#060606;--surface-container-2:#0a0a0a;--surface-container-3:#0e0e0e;--surface-container-4:#121212;--surface-container-5:#161616;--profit:#6dd58c;--loss:#ffb4ab;--warning:#ffdf9e}"},
 	}
 	for _, tc := range cases {
 		got, err := CSS(tc.theme, "blue")

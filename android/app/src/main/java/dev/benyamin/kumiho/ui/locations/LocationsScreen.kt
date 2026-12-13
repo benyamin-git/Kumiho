@@ -56,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -77,14 +76,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
-import dev.benyamin.kumiho.ui.i18n.BidiText
-import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.engine.City
 import dev.benyamin.kumiho.engine.Country
 import dev.benyamin.kumiho.engine.Server
+import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoEmptyState
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.glassPageColor
+import dev.benyamin.kumiho.ui.components.glassTier
+import dev.benyamin.kumiho.ui.i18n.BidiText
+import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -606,13 +608,11 @@ private fun FastestRow(
     modifier: Modifier = Modifier,
 ) {
     val shape = MaterialTheme.shapes.medium
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = Dimens.RowHeight)
+            .glassTier(GlassTier.Sub, shape)
             .then(
                 if (enabled) {
                     Modifier.clickable(role = Role.Button, onClick = onSelect)
@@ -737,18 +737,18 @@ private fun ServerRow(
 ) {
     val server = row.server
     val house = LocalKumihoColors.current
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(
-            1.dp,
-            if (selected) {
-                house.primaryLine
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .glassTier(
+                tier = GlassTier.Sub,
+                shape = MaterialTheme.shapes.medium,
+                borderColor = if (selected) {
+                    house.primaryLine
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+            ),
     ) {
         Row(
             modifier = Modifier
@@ -1036,7 +1036,7 @@ private fun NoMatchContent(query: String, onClear: () -> Unit) {
 private fun LocationsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = glassPageColor(),
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (error == null) {
