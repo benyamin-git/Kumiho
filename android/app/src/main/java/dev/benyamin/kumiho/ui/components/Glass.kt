@@ -207,14 +207,12 @@ fun Modifier.glassTier(
     val glass = LocalGlass.current
     if (glass == null || !glass.enabled) {
         val bordered = tier == GlassTier.Panel || tier == GlassTier.Sub
-        return background(fallback, shape)
-            .then(
-                if (bordered) {
-                    border(1.dp, borderColor, shape)
-                } else {
-                    Modifier
-                },
-            )
+        val base = background(fallback, shape)
+        return if (bordered) {
+            base.border(1.dp, borderColor, shape)
+        } else {
+            base
+        }
     }
     return glassSurface(glass, tier, shape, lift, borderColor)
 }
