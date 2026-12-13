@@ -418,15 +418,15 @@ them locally for any change under `android/`, `mobile/` or
   `GlassRoot`) and one Haze-backed material at a single 9 dp blur tier. Chrome
   (top bar, bottom bar, rail) and page cards blur; grouped settings panels,
   server rows, guide cards and check rows are sub (tint, no blur); chips are
-  the control tint. A sheet opens in its own dialog window and cannot sample
-  the field, so it asks the platform for the same 9 dp blur behind that window
-  and keeps the thin sheet fill, falling back to the opaque sheet rung when
-  cross-window blur is unavailable; dialogs stay on the solid dialog rung. The
-  Settings **Appearance** block owns the **Glass effects** switch, default on
-  and resolved before first paint; off hides the field and returns every
-  surface to its opaque rung. The Home accent deck stays solid
-  (`primary-surface` + `primary-line`), as do switches, logs rows, theme
-  preview cards and the WebView. A device without backdrop blur keeps the
+  the control tint. A sheet opens in its own dialog window, so the glass root
+  registers the whole screen as a second Haze source and the sheet samples it
+  across that window at the same 9 dp tier with the thin sheet fill; without
+  backdrop blur it falls back to the opaque sheet rung. Dialogs stay on the
+  solid dialog rung. The Settings **Appearance** block owns the **Glass
+  effects** switch, default on and resolved before first paint; off hides the
+  field and returns every surface to its opaque rung. The Home accent deck
+  stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
+  theme preview cards and the WebView. A device without backdrop blur keeps the
   field, fill and sheen and drops only the blur pass. GUI, TUI and TV glass are
   out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the

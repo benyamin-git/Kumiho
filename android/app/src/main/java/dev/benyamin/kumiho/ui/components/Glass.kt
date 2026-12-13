@@ -1,11 +1,5 @@
 package dev.benyamin.kumiho.ui.components
 
-import android.content.Context
-import android.os.Build
-import android.view.View
-import android.view.ViewParent
-import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,10 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,15 +28,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogWindowProvider
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
 import dev.benyamin.kumiho.ui.theme.GlassColors
 import dev.benyamin.kumiho.ui.theme.GlassState
+import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
 import dev.benyamin.kumiho.ui.theme.LocalGlass
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.ThemeId
@@ -63,9 +54,15 @@ enum class GlassTier { Panel, Sub, Control, Chrome }
 
 /**
  * The single phone glass root. It mounts the one quiet field behind the whole
- * app shell, hands the haze source to every panel tier through [LocalGlass],
+ * app shell, hands the haze sources to every panel tier through [LocalGlass],
  * and keeps the page colour painted when glass is off. It is never applied to
  * the TV shell.
+ *
+ * There are two sources. The field is the in-window source the chrome and the
+ * page cards blur. The whole screen is a second source, because a modal sheet
+ * opens in its own dialog window and cannot draw the field: Haze samples that
+ * screen source across the window boundary, so the sheet blurs the real page
+ * instead of asking the platform for a blur the device may not support.
  */
 @Composable
 fun GlassRoot(
@@ -75,18 +72,20 @@ fun GlassRoot(
     content: @Composable () -> Unit,
 ) {
     val hazeState = rememberHazeState()
+    val screenHazeState = rememberHazeState()
     val colors = remember(theme) { glassColors(theme) }
     // A device without reliable backdrop blur keeps the field, the tint, the
     // sheen and the hairline, and drops only the blur pass.
     val blurAvailable = remember { HazeBlurDefaults.isBlurEnabledByDefault() }
-    val state = remember(enabled, colors, hazeState, blurAvailable) {
-        GlassState(enabled, colors, hazeState, blurAvailable)
+    val state = remember(enabled, colors, hazeState, screenHazeState, blurAvailable) {
+        GlassState(enabled, colors, hazeState, screenHazeState, blurAvailable)
     }
     CompositionLocalProvider(LocalGlass provides state) {
+        val root = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
         Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+            modifier = if (enabled) root.hazeSource(screenHazeState) else root,
         ) {
             if (enabled) {
                 QuietField(
@@ -343,118 +342,83 @@ fun GlassPanel(
 }
 
 /**
- * The sheet fill: the thin glass fill over the platform blur behind the sheet
- * window; the opaque rung-4 fill when glass is off or the device cannot blur
- * across windows.
- */
-@Composable
-fun glassSheetColor(): Color {
-    val glass = LocalGlass.current
-    val context = LocalContext.current
-    return if (glass?.enabled == true && crossWindowBlurEnabled(context)) {
-        glass.colors.sheet
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-}
-
-/**
- * The dialog fill: the solid rung-4 fill. A dialog is its own window and cannot
- * sample the quiet field, so it never trades contrast for a translucent fill.
+ * The dialog fill: the solid rung-4 fill. A dialog is a small window and stays
+ * opaque so its text never trades contrast for a translucent plate.
  */
 @Composable
 fun glassDialogColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
 
 /**
  * The body of a modal sheet. Material's ModalBottomSheet opens its own dialog
- * window, so Haze cannot sample the quiet field there; the body asks the
- * platform to blur the app behind that window at the same 9dp tier, which
- * lights up the thin fill [glassSheetColor] already chose. If that window
- * cannot take the blur the body paints the opaque rung-4 fill over it, so the
- * sheet is never see-through.
+ * window, so the quiet field is not drawable there; the body samples the
+ * whole-screen source across the window boundary at the same 9dp tier, which
+ * turns the thin [GlassColors.sheet] fill into frosted glass over the real
+ * page. Without backdrop blur it paints the opaque rung-4 fill instead, so the
+ * sheet is never see-through. It paints the whole plate, including the visual
+ * drag handle, because the sheet call site gives the Material surface a
+ * transparent container.
  */
 @Composable
 fun GlassSheetBody(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glassOn = LocalGlass.current?.enabled == true
-    val blurred = rememberSheetBlurBehind(glassOn)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                if (glassOn && !blurred) {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                } else {
-                    Color.Transparent
-                },
-            )
-            .navigationBarsPadding()
-            .padding(bottom = Dimens.Space3)
-            .then(modifier),
-        content = content,
-    )
+            .glassSheetSurface(KumihoSheetShape),
+    ) {
+        BottomSheetDefaults.DragHandle()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = Dimens.Space3)
+                .then(modifier),
+            content = content,
+        )
+    }
 }
 
 /**
- * Blurs the screen behind the dialog window this composable is placed in, and
- * reports whether the blur is active. A sheet or dialog composes in its own
- * window, where the app's Haze source is not available; the platform blur is
- * the same idea one window down. Nothing happens outside a Compose dialog.
+ * The sheet plate: one 9dp blur of the screen behind the dialog window, the
+ * thin sheet tint, a faint sheen, the hairline and the top edge. With glass
+ * off, or on a device that cannot blur, it is the opaque rung-4 fill.
  */
 @Composable
-private fun rememberSheetBlurBehind(enabled: Boolean): Boolean {
-    val view = LocalView.current
-    val context = LocalContext.current
-    // Resolve every composition: the parent chain is already in place when the
-    // sheet content composes, and a cached null would pin the opaque fallback.
-    val window = view.dialogWindow()
-    val radiusPx = with(LocalDensity.current) { GlassBlurRadius.roundToPx() }
-    val blurred = enabled && window != null && crossWindowBlurEnabled(context)
-    DisposableEffect(window, blurred, radiusPx) {
-        if (window != null) {
-            if (blurred) window.applyBlurBehind(radiusPx) else window.clearBlurBehind()
+private fun Modifier.glassSheetSurface(shape: Shape): Modifier {
+    val glass = LocalGlass.current
+    if (glass == null || !glass.enabled) {
+        return background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+    }
+    val style = remember(glass) {
+        HazeBlurStyle {
+            blurRadius(GlassBlurRadius)
+            backgroundColor(Color.Transparent)
+            colorEffects(listOf(HazeColorEffect.tint(glass.colors.sheet)))
         }
-        onDispose { window?.clearBlurBehind() }
     }
-    return blurred
-}
-
-/**
- * The provider window Compose dialogs expose from inside their own view tree.
- * Material's modal sheet is forked from the same dialog layout, so the sheet's
- * view is the provider itself.
- */
-private fun View.dialogWindow(): Window? {
-    if (this is DialogWindowProvider) return window
-    var parent: ViewParent? = this.parent
-    while (parent != null) {
-        if (parent is DialogWindowProvider) return parent.window
-        parent = parent.parent
+    val sheen = remember(glass) { sheenBrush(glass.colors, GlassTier.Panel) }
+    var result = clip(shape)
+    result = if (glass.blur) {
+        // Haze promotes this effect to screen coordinates because the source
+        // lives in the window behind the dialog.
+        result.hazeBlur(HazeInput.Sources(glass.screenHazeState), style)
+    } else {
+        result.background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
     }
-    return null
-}
-
-/** The platform contract shared by the sheet fill and its blur behind. */
-private fun crossWindowBlurEnabled(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        return context.getSystemService(WindowManager::class.java).isCrossWindowBlurEnabled()
-    }
-    return false
-}
-
-private fun Window.applyBlurBehind(radiusPx: Int) {
-    addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        attributes = attributes.also { it.blurBehindRadius = radiusPx }
-    }
-}
-
-private fun Window.clearBlurBehind() {
-    clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        attributes = attributes.also { it.blurBehindRadius = 0 }
+    result = result
+        .background(sheen, shape)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+    return result.drawWithContent {
+        drawContent()
+        val stroke = 1.dp.toPx()
+        drawLine(
+            color = glass.colors.edge,
+            start = Offset(0f, stroke / 2f),
+            end = Offset(size.width, stroke / 2f),
+            strokeWidth = stroke,
+        )
     }
 }
 

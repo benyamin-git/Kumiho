@@ -52,3 +52,6 @@ val KumihoShapes = Shapes(
 
 /** An explicit pill radius, for chips and progress bars. */
 val PillShape = RoundedCornerShape(percent = 50)
+
+/** The modal sheet plate: the large radius on the top corners only. */
+val KumihoSheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)

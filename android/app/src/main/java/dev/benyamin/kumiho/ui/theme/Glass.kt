@@ -53,8 +53,8 @@ val GlassBlurRadius: Dp = 9.dp
  * The ClyTrade glass values retinted to the house greys. Light glass stays
  * light with opaque fills; Dark and OLED fields are bounded dark, so the thin
  * 14/10% fills are enough. A sheet opens in its own dialog window, so its
- * plate stays thin over the platform blur behind that window instead of
- * sampling the field; without platform blur it falls back to the opaque rung.
+ * plate samples the whole-screen source across that window instead of the
+ * field; without backdrop blur it falls back to the opaque rung.
  */
 fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     ThemeId.LIGHT -> GlassColors(
@@ -145,8 +145,10 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
 
 /**
  * The resolved glass mode for the current composition. [enabled] turns the
- * backdrop, blur, sheen and lift on or off; [hazeState] is the one source the
- * panel tier samples. The value is null outside the phone glass root, so the
+ * backdrop, blur, sheen and lift on or off; [hazeState] is the quiet-field
+ * source the chrome and cards sample in their own window, and
+ * [screenHazeState] is the whole-screen source a sheet samples across its
+ * dialog window. The value is null outside the phone glass root, so the
  * shared components fall back to the opaque rungs (TV never opts in).
  */
 @Immutable
@@ -154,6 +156,7 @@ class GlassState(
     val enabled: Boolean,
     val colors: GlassColors,
     val hazeState: HazeState,
+    val screenHazeState: HazeState,
     /** False on a device where Haze cannot blur; the tint tier still applies. */
     val blur: Boolean,
 )

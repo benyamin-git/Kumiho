@@ -2,12 +2,12 @@ package dev.benyamin.kumiho.ui.dashboard
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -29,8 +30,8 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.GlassSheetBody
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.KumihoSettingRow
-import dev.benyamin.kumiho.ui.components.glassSheetColor
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /**
@@ -65,10 +66,13 @@ fun ConnectOptionsSheet(
         onDismissRequest = onClose,
         modifier = modifier.testTag(DashboardTags.SHEET),
         sheetState = sheetState,
-        shape = MaterialTheme.shapes.large,
-        containerColor = glassSheetColor(),
+        shape = KumihoSheetShape,
+        // The glass body paints the whole plate, including the handle, so the
+        // Material surface itself stays transparent.
+        containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
+        dragHandle = null,
+        windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         // The sheet composes in its own window; re-provide the localized
         // context captured above so stringResource stays Persian there.

@@ -240,10 +240,10 @@ The whole phone app sits on one static quiet field, and its chrome and page
 cards use a single Haze-backed glass material at one 9 dp blur; grouped
 settings panels, server rows, guide cards and doctor check rows use the
 tint-only sub tier, and chips use the control tint. A sheet opens in its own
-dialog window, cannot sample the field, and asks the platform for the same
-9 dp blur behind that window while keeping the thin sheet fill; without
-cross-window blur it uses the opaque sheet rung. Dialogs stay on the solid
-dialog rung. The Home accent deck, switches, logs rows and theme preview cards
+dialog window, so the glass root registers the whole screen as a second Haze
+source and the sheet blurs the real page across that window at the same 9 dp
+tier with the thin sheet fill; without backdrop blur it uses the opaque sheet
+rung. Dialogs stay on the solid dialog rung. The Home accent deck, switches, logs rows and theme preview cards
 stay solid. The **Appearance** block in Settings carries the theme, accent,
 font and **Glass effects** switch; glass defaults on, and
 turning it off hides the field and returns every surface to its opaque rung.
