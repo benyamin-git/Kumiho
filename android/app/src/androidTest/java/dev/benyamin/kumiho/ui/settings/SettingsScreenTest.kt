@@ -335,8 +335,10 @@ class SettingsScreenTest {
     fun bothVersionsAreVisible() {
         show()
 
+        scrollTo(SettingsTags.VERSION_APP)
         rule.onNodeWithTag(SettingsTags.VERSION_APP)
             .assertTextEquals(rule.activity.getString(R.string.settings_version_app, "0.5.0-debug"))
+        scrollTo(SettingsTags.VERSION_ENGINE)
         rule.onNodeWithTag(SettingsTags.VERSION_ENGINE)
             .assertTextEquals(rule.activity.getString(R.string.settings_version_engine, "0.5.0"))
     }
@@ -427,6 +429,7 @@ class SettingsScreenTest {
             ),
         )
 
+        scrollTo(SettingsTags.NOTIFICATIONS_STATE)
         rule.onNodeWithTag(SettingsTags.NOTIFICATIONS_STATE)
             .assertTextEquals(text(R.string.settings_notifications_missing))
         scrollTo(SettingsTags.BATTERY_STATE)
@@ -643,7 +646,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
         scrollTo(SettingsTags.APPEARANCE)
         rule.onNodeWithTag(SettingsTags.APPEARANCE).assertExists()
-        scrollTo(SettingsTags.GROUP_APP)
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED).assertDoesNotExist()
@@ -659,7 +662,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag(SettingsTags.LIST).assertExists()
         scrollTo(SettingsTags.APPEARANCE)
         rule.onNodeWithTag(SettingsTags.APPEARANCE).assertExists()
-        scrollTo(SettingsTags.GROUP_APP)
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.settings_retry)).performClick()
