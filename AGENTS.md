@@ -246,11 +246,11 @@ them locally for any change under `android/`, `mobile/` or
   root in `ui/App.kt` replaces `LocalContext` with a localized configuration
   context, so it must capture and re-provide
   `LocalActivityResultRegistryOwner`; otherwise setup's VPN and notification
-  launchers throw before first paint. The Settings language and theme rows are
-  keyed on `LocalLayoutDirection`: Material3 caches the segmented buttons'
-  directional outline, so an RTL/LTR switch must remount them or the old
-  corners remain. `README.fa.md` and `docs/translations/fa.md` are part of the
-  release. The TUI, CLI and logs stay English.
+  launchers throw before first paint. The Settings language row is keyed on
+  `LocalLayoutDirection`: Material3 caches the segmented buttons' directional
+  outline, so an RTL/LTR switch must remount it or the old corners remain.
+  `README.fa.md` and `docs/translations/fa.md` are part of the release. The
+  TUI, CLI and logs stay English.
 - **v0.9.0 region truth**: `internal/relay` is an `http.RoundTripper` that
   sends a control-plane request through the user's Worker only after HTTP 451,
   with exactly one retry, the five-host allowlist and
@@ -344,7 +344,12 @@ them locally for any change under `android/`, `mobile/` or
   rows, 21 writes plus the Test relay
   action, and 2 Android-owned read-only rows); the Region group owns
   `allow_locked`, `relay_url`, the write-only `relay_token` and `relay_test`,
-  and a **Blocked region** guide action outside the catalog. The app-scoped
+  and a **Blocked region** guide action outside the catalog. Below the account
+  card and above the setting groups, the standalone appearance block
+  (`ui/settings/AppearanceSettings.kt`) owns
+  theme, accent, font and the **Glass effects** switch; `data/GlassRepository`
+  resolves that switch before the shell paints, and `ui/components/Glass.kt`
+  owns the phone material. The app-scoped
   `GuideController`/`AppContainer.guide` overlay is shared by phone and TV and
   is opened from setup consent, Settings → Region and the dashboard notice.
   Fastest and locked are shared engine state rendered by
@@ -376,7 +381,10 @@ them locally for any change under `android/`, `mobile/` or
 
 ## Design
 
-- Palette: skill `design` — six accents, default blue
+- Palette: skill `design` — six accents, default blue; pure-grey house
+  neutrals (Light `#fcfcfc`, Dark `#141414`, OLED `#000000`; rungs
+  `#ffffff/#f5f5f5/#eeeeee/#e7e7e7/#e2e2e2` and their dark/OLED ladders),
+  retinted 2026-12-13
 - Direction: Full — Light / Dark / OLED, six accents, App / System font
 - Font setting: App (JetBrains Mono with Vazirmatn) or System (platform UI
   font) in Windows GUI Settings and Android phone/TV Settings; sizes, weights
@@ -400,21 +408,34 @@ them locally for any change under `android/`, `mobile/` or
   bordered layers use `outline-variant`, grouped-row dividers use
   `outline-soft`.
 - Locations: Android phone and Android TV draw every server as its own house
-  card (rung-2 fill, 1 dp outline-variant hairline, 12 dp radius, 8 dp gaps);
-  the selected row adds the primary-line outline and a check, and the TV card
-  keeps the focus ring as its only inner outline (v0.9.1, rung/type updated
-  v1.5.0).
-- Phone Home glass (issue #4, phone only): a static neutral quiet field behind
-  the Dashboard content (one soft pool + vignette, theme-matched, no accent,
-  no art) and the live-rates and connection-facts panels as Haze-backed glass
-  (9 dp blur, approved tints; docs/mockups/glass-home). The accent deck, top
-  bar, actions, inputs, menus and dialogs stay opaque; a device without
-  backdrop blur falls back to the solid rung-2 card, and the disconnected
-  screen shows only the quiet field behind the solid deck. GUI, TUI and TV
+  card (rung-2 fill, or the tint-only glass sub on the phone; 1 dp
+  outline-variant hairline, 12 dp radius, 8 dp gaps); the selected row adds
+  the primary-line outline and a check, and the TV card keeps the focus ring
+  as its only inner outline (v0.9.1, rung/type updated v1.5.0, phone glass
+  2026-12-13).
+- Phone glass (issue #4, Android phone only; reworked 2026-12-13): one static
+  quiet field behind the whole phone app (`ui/components/Glass.kt`,
+  `GlassRoot`) and one Haze-backed material at a single 9 dp blur tier. Chrome
+  (top bar, bottom bar, rail) and page cards blur; grouped settings panels,
+  server rows, guide cards and check rows are sub (tint, no blur); chips are
+  the control tint. Sheets and dialogs open in their own window, so they carry
+  the denser sheet fill over the modal scrim while the blur tier stays with the
+  in-window chrome and cards. The Settings **Appearance** block owns the
+  **Glass effects** switch, default on and resolved before first paint; off
+  hides the field and returns every surface to its opaque rung. The Home accent deck
+  stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
+  theme preview cards and the WebView. A device without backdrop blur keeps
+  the field, fill and sheen and drops only the blur pass. GUI, TUI and TV
   glass are out of scope.
+- Phone appearance (2026-12-13): the Settings appearance block follows the
+  ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
+  theme with a solid real-token miniature, a three-per-row accent grid with
+  real primary/secondary/tertiary triads, App/System font specimen cards, and
+  the glass toggle. No apply button; every choice persists immediately.
 - Approved: 2026-10-15; locations redesign approved 2026-10-29; v1.5.0
   design-system pass 2026-12-04; glass home and App/System font approved
-  2026-12-12
+  2026-12-12; app-wide phone glass and the appearance rebuild approved
+  2026-12-13
 
 ## Vendor policy
 
