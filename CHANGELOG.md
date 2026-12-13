@@ -27,9 +27,9 @@ engine, IPC and protocol v1 are unchanged.
   source and the sheet blurs the real page across that window at the same 9 dp
   tier with the thin sheet fill; without backdrop blur it falls back to the
   opaque sheet rung. Dialogs stay on the solid dialog rung, and the Home
-  accent deck stays solid. A device without backdrop blur
-  keeps the field, fill, sheen and hairline and drops only the blur pass. TV
-  and the Windows GUI stay opaque.
+  accent deck stays solid. A device without backdrop blur keeps the field,
+  fill, sheen and hairline and drops only the blur pass. TV and the Windows
+  GUI stay opaque.
 - **Phone Settings gains a rebuilt Appearance block.** Below the account card,
   an info line and the `THEMES` eyebrow lead into one live card per theme drawn
   with that theme's real tokens, a six-accent grid with the real primary,
