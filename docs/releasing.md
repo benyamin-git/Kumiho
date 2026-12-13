@@ -109,3 +109,7 @@ keep working during testing. After publication, switch the README table to the
 new versioned assets. Do not add `--prerelease` unless you deliberately want
 to break the `/releases/latest` compatibility links until the next full
 release.
+
+Moving a tag and rerunning the workflow replaces the draft for that tag: the
+workflow deletes any stale drafts first and creates one replacement. It
+refuses to replace a release that is already published.

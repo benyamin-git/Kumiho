@@ -216,6 +216,28 @@ jobs:
           } > "$notes"
           cat "$notes"
 
+      - name: Remove stale draft releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Moving a tag reruns this workflow, and GitHub allows several
+          # drafts for one tag, so delete the previous draft before creating
+          # the replacement. A published release is never replaced.
+          releases=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq ".[] | \"\(.id) \(.draft) \(.tag_name)\"")
+          if awk -v tag="$GITHUB_REF_NAME" \
+              '$2 == "false" && $3 == tag { found = 1 } END { exit !found }' <<<"$releases"; then
+            echo "::error::a published release already exists for ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          while read -r id draft tag; do
+            [ "$tag" = "$GITHUB_REF_NAME" ] || continue
+            [ "$draft" = "true" ] || continue
+            echo "Deleting stale draft release ${id}"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
+          done <<<"$releases"
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
