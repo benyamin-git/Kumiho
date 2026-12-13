@@ -240,12 +240,13 @@ The whole phone app sits on one static quiet field, and its chrome and page
 cards use a single Haze-backed glass material at one 9 dp blur; grouped
 settings panels, server rows, guide cards and doctor check rows use the
 tint-only sub tier, and chips use the control tint. Sheets and dialogs open in
-their own window and carry the denser glass sheet fill over the modal scrim. The Home accent
-deck, switches, logs rows and theme preview cards stay solid. The
-**Appearance** block in Settings carries the theme, accent, font and **Glass
-effects** switch; glass defaults on, and turning it off hides the field and
-returns every surface to its opaque rung. On devices where backdrop blur is
-unavailable the field, tint and sheen stay and only the blur pass is dropped.
+their own window, cannot sample the field, and carry a near-opaque sheet rung
+over the modal scrim. The Home accent deck, switches, logs rows and theme
+preview cards stay solid. The **Appearance** block in Settings carries the
+theme, accent, font and **Glass effects** switch; glass defaults on, and
+turning it off hides the field and returns every surface to its opaque rung.
+On devices where backdrop blur is unavailable the field, tint and sheen stay
+and only the blur pass is dropped.
 While connected the Ledger home shows the live down/up rates and the session
 total in a glass summary panel, then one glass fact panel. The panel lists the
 real location, server, exit IP with its country, DNS, IPv6 and quota;

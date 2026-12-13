@@ -418,15 +418,15 @@ them locally for any change under `android/`, `mobile/` or
   `GlassRoot`) and one Haze-backed material at a single 9 dp blur tier. Chrome
   (top bar, bottom bar, rail) and page cards blur; grouped settings panels,
   server rows, guide cards and check rows are sub (tint, no blur); chips are
-  the control tint. Sheets and dialogs open in their own window, so they carry
-  the denser sheet fill over the modal scrim while the blur tier stays with the
-  in-window chrome and cards. The Settings **Appearance** block owns the
-  **Glass effects** switch, default on and resolved before first paint; off
-  hides the field and returns every surface to its opaque rung. The Home accent deck
-  stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
-  theme preview cards and the WebView. A device without backdrop blur keeps
-  the field, fill and sheen and drops only the blur pass. GUI, TUI and TV
-  glass are out of scope.
+  the control tint. Sheets and dialogs open in their own window and cannot
+  sample the field, so they carry a near-opaque sheet rung over the modal
+  scrim; the blur tier stays with the in-window chrome and cards. The Settings
+  **Appearance** block owns the **Glass effects** switch, default on and
+  resolved before first paint; off hides the field and returns every surface
+  to its opaque rung. The Home accent deck stays solid (`primary-surface` +
+  `primary-line`), as do switches, logs rows, theme preview cards and the
+  WebView. A device without backdrop blur keeps the field, fill and sheen and
+  drops only the blur pass. GUI, TUI and TV glass are out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the
   ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
   theme with a solid real-token miniature, a three-per-row accent grid with

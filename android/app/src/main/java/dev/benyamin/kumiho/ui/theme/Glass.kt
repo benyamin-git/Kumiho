@@ -52,12 +52,14 @@ val GlassBlurRadius: Dp = 9.dp
 /**
  * The ClyTrade glass values retinted to the house greys. Light glass stays
  * light with opaque fills; Dark and OLED fields are bounded dark, so the thin
- * 14/10% fills are enough.
+ * 14/10% fills are enough. Sheets and dialogs open in their own window and
+ * cannot sample the field, so they use the near-opaque sheet rung instead of
+ * the panel fill.
  */
 fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     ThemeId.LIGHT -> GlassColors(
         panel = Color.White.copy(alpha = 0.60f),
-        sheet = Color.White.copy(alpha = 0.80f),
+        sheet = Color.White.copy(alpha = 0.96f),
         panelSub = Color.White.copy(alpha = 0.48f),
         tint = Color.White.copy(alpha = 0.30f),
         tile = Color(0xFF1C1C1C).copy(alpha = 0.045f),
@@ -85,7 +87,7 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     )
     ThemeId.DARK -> GlassColors(
         panel = Color(0xFF141414).copy(alpha = 0.14f),
-        sheet = Color(0xFF141414).copy(alpha = 0.14f),
+        sheet = Color(0xFF202020).copy(alpha = 0.96f),
         panelSub = Color(0xFF0A0A0A).copy(alpha = 0.10f),
         tint = Color.White.copy(alpha = 0.055f),
         tile = Color.White.copy(alpha = 0.045f),
@@ -113,7 +115,7 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     )
     ThemeId.OLED -> GlassColors(
         panel = Color(0xFF141414).copy(alpha = 0.14f),
-        sheet = Color(0xFF141414).copy(alpha = 0.14f),
+        sheet = Color(0xFF121212).copy(alpha = 0.96f),
         panelSub = Color(0xFF0A0A0A).copy(alpha = 0.10f),
         tint = Color.White.copy(alpha = 0.06f),
         tile = Color.White.copy(alpha = 0.06f),

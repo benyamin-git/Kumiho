@@ -23,7 +23,7 @@ engine, IPC and protocol v1 are unchanged.
   tier backs the top bar, bottom bar, navigation rail and page cards. Grouped
   settings panels, server rows, guide cards and diagnostics checks use the
   tint-only sub tier and chips the control tint. Sheets and dialogs open in
-  their own window, so they carry the denser sheet fill over the modal scrim,
+  their own window, so they carry a near-opaque sheet fill over the modal scrim,
   and the Home accent deck stays solid. A device without backdrop blur keeps
   the field, fill, sheen and hairline and drops only the blur pass. TV and the
   Windows GUI stay opaque.

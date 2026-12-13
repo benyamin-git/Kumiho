@@ -15,6 +15,6 @@
 **Approved:** 2026-12-13
 **Direction:** Full; pure-grey house neutrals (supersedes the purplish neutrals in `glass-home`)
 **Scope:** Android phone only. TV, TUI and Windows GUI keep their surfaces; the GUI inherits the shared palette retint.
-**Glass:** one quiet field and one 9 dp Haze material for the whole phone app. Chrome and page cards blur; sheets and dialogs carry the denser sheet fill over the modal scrim; grouped settings panels, server rows and doctor checks are tint-only sub panels; chips are the control tint. The Home accent deck, switches, logs rows and theme previews stay solid. The Settings **Appearance** block owns the **Glass effects** switch, default on.
+**Glass:** one quiet field and one 9 dp Haze material for the whole phone app. Chrome and page cards blur; sheets and dialogs carry a near-opaque sheet rung over the modal scrim; grouped settings panels, server rows and doctor checks are tint-only sub panels; chips are the control tint. The Home accent deck, switches, logs rows and theme previews stay solid. The Settings **Appearance** block owns the **Glass effects** switch, default on.
 **Appearance:** ClyTrade anatomy — info line, `THEMES` eyebrow, one live theme card per theme, a three-per-row accent grid with real triads, font specimen cards, glass toggle. No apply button.
 **Departures:** Ban 2 (glass) is now app-wide on the phone. The earlier `glass-home` mockups are superseded by the pure-grey palette and must not be reused as-is.
