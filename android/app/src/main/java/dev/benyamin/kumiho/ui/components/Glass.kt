@@ -1,5 +1,11 @@
 package dev.benyamin.kumiho.ui.components
 
+import android.content.Context
+import android.os.Build
+import android.view.View
+import android.view.ViewParent
+import android.view.Window
+import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,11 +14,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,7 +34,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
 import dev.benyamin.kumiho.ui.theme.GlassColors
 import dev.benyamin.kumiho.ui.theme.GlassState
@@ -328,25 +342,119 @@ fun GlassPanel(
     )
 }
 
-/** The sheet fill for a ModalBottomSheet container; the menu rung when glass is off. */
+/**
+ * The sheet fill: the thin glass fill over the platform blur behind the sheet
+ * window; the opaque rung-4 fill when glass is off or the device cannot blur
+ * across windows.
+ */
 @Composable
 fun glassSheetColor(): Color {
     val glass = LocalGlass.current
-    return if (glass?.enabled == true) {
+    val context = LocalContext.current
+    return if (glass?.enabled == true && crossWindowBlurEnabled(context)) {
         glass.colors.sheet
     } else {
         MaterialTheme.colorScheme.surfaceContainerHigh
     }
 }
 
-/** The dialog fill: the denser sheet glass over the modal scrim, the dialog rung off. */
+/**
+ * The dialog fill: the solid rung-4 fill. A dialog is its own window and cannot
+ * sample the quiet field, so it never trades contrast for a translucent fill.
+ */
 @Composable
-fun glassDialogColor(): Color {
-    val glass = LocalGlass.current
-    return if (glass?.enabled == true) {
-        glass.colors.sheet
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
+fun glassDialogColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
+
+/**
+ * The body of a modal sheet. Material's ModalBottomSheet opens its own dialog
+ * window, so Haze cannot sample the quiet field there; the body asks the
+ * platform to blur the app behind that window at the same 9dp tier, which
+ * lights up the thin fill [glassSheetColor] already chose. If that window
+ * cannot take the blur the body paints the opaque rung-4 fill over it, so the
+ * sheet is never see-through.
+ */
+@Composable
+fun GlassSheetBody(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val glassOn = LocalGlass.current?.enabled == true
+    val blurred = rememberSheetBlurBehind(glassOn)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                if (glassOn && !blurred) {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                } else {
+                    Color.Transparent
+                },
+            )
+            .navigationBarsPadding()
+            .padding(bottom = Dimens.Space3)
+            .then(modifier),
+        content = content,
+    )
+}
+
+/**
+ * Blurs the screen behind the dialog window this composable is placed in, and
+ * reports whether the blur is active. A sheet or dialog composes in its own
+ * window, where the app's Haze source is not available; the platform blur is
+ * the same idea one window down. Nothing happens outside a Compose dialog.
+ */
+@Composable
+private fun rememberSheetBlurBehind(enabled: Boolean): Boolean {
+    val view = LocalView.current
+    val context = LocalContext.current
+    // Resolve every composition: the parent chain is already in place when the
+    // sheet content composes, and a cached null would pin the opaque fallback.
+    val window = view.dialogWindow()
+    val radiusPx = with(LocalDensity.current) { GlassBlurRadius.roundToPx() }
+    val blurred = enabled && window != null && crossWindowBlurEnabled(context)
+    DisposableEffect(window, blurred, radiusPx) {
+        if (window != null) {
+            if (blurred) window.applyBlurBehind(radiusPx) else window.clearBlurBehind()
+        }
+        onDispose { window?.clearBlurBehind() }
+    }
+    return blurred
+}
+
+/**
+ * The provider window Compose dialogs expose from inside their own view tree.
+ * Material's modal sheet is forked from the same dialog layout, so the sheet's
+ * view is the provider itself.
+ */
+private fun View.dialogWindow(): Window? {
+    if (this is DialogWindowProvider) return window
+    var parent: ViewParent? = this.parent
+    while (parent != null) {
+        if (parent is DialogWindowProvider) return parent.window
+        parent = parent.parent
+    }
+    return null
+}
+
+/** The platform contract shared by the sheet fill and its blur behind. */
+private fun crossWindowBlurEnabled(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        return context.getSystemService(WindowManager::class.java).isCrossWindowBlurEnabled()
+    }
+    return false
+}
+
+private fun Window.applyBlurBehind(radiusPx: Int) {
+    addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        attributes = attributes.also { it.blurBehindRadius = radiusPx }
+    }
+}
+
+private fun Window.clearBlurBehind() {
+    clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        attributes = attributes.also { it.blurBehindRadius = 0 }
     }
 }
 

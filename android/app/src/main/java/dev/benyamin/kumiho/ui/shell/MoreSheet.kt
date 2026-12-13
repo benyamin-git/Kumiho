@@ -1,9 +1,5 @@
 package dev.benyamin.kumiho.ui.shell
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -15,12 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.GlassSheetBody
 import dev.benyamin.kumiho.ui.components.KumihoRow
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.destinationIcon
 import dev.benyamin.kumiho.ui.components.glassSheetColor
 import dev.benyamin.kumiho.ui.components.moreRouteIcon
-import dev.benyamin.kumiho.ui.theme.Dimens
 
 /**
  * The More sheet. Pages outside the bottom bar sit here first, so Settings is
@@ -50,12 +46,7 @@ fun MoreSheet(
         // The sheet composes in its own window; re-provide the localized
         // context captured above so stringResource stays Persian there.
         CompositionLocalProvider(LocalContext provides localizedContext) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(bottom = Dimens.Space3),
-            ) {
+            GlassSheetBody {
                 KumihoSectionHeader(title = stringResource(R.string.more_title))
                 overflow.forEach { destination ->
                     KumihoRow(

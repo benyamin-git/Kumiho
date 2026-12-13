@@ -22,11 +22,13 @@ engine, IPC and protocol v1 are unchanged.
   sits behind the whole app, and one Haze-backed material at a single 9 dp blur
   tier backs the top bar, bottom bar, navigation rail and page cards. Grouped
   settings panels, server rows, guide cards and diagnostics checks use the
-  tint-only sub tier and chips the control tint. Sheets and dialogs open in
-  their own window, so they carry a near-opaque sheet fill over the modal scrim,
-  and the Home accent deck stays solid. A device without backdrop blur keeps
-  the field, fill, sheen and hairline and drops only the blur pass. TV and the
-  Windows GUI stay opaque.
+  tint-only sub tier and chips the control tint. A sheet opens in its own
+  dialog window, so it asks the platform for the same 9 dp blur behind that
+  window and keeps the thin sheet fill, falling back to the opaque sheet rung
+  where cross-window blur is unavailable; dialogs stay on the solid dialog
+  rung, and the Home accent deck stays solid. A device without backdrop blur
+  keeps the field, fill, sheen and hairline and drops only the blur pass. TV
+  and the Windows GUI stay opaque.
 - **Phone Settings gains a rebuilt Appearance block.** Below the account card,
   an info line and the `THEMES` eyebrow lead into one live card per theme drawn
   with that theme's real tokens, a six-accent grid with the real primary,
