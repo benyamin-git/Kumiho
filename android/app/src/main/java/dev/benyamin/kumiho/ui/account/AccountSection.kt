@@ -54,6 +54,7 @@ import dev.benyamin.kumiho.engine.AccountSummary
 import dev.benyamin.kumiho.ui.components.glassDialogColor
 import dev.benyamin.kumiho.ui.setup.SignInPane
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /** Test tags for the Account section inside Settings. */
 object AccountTags {
