@@ -62,7 +62,7 @@ Android در تم روشن. تصاویر فارسی رابط، نسخهٔ راس
 
 | داشبورد | تنظیمات |
 | --- | --- |
-| <img src="screenshots/fa/android-phone/dashboard.png" width="260" alt="داشبورد فارسی Android: خانهٔ Ledger با وضعیت متصل، نرخ‌های زنده و یک پنل اطلاعات"> | <img src="screenshots/fa/android-phone/settings.png" width="260" alt="تنظیمات فارسی Android: کارت حساب، زبان، تم و کارت برنامه"> |
+| <img src="screenshots/fa/android-phone/dashboard.png" width="260" alt="داشبورد فارسی Android: خانهٔ Ledger با وضعیت متصل، نرخ‌های زنده و یک پنل اطلاعات"> | <img src="screenshots/fa/android-phone/settings.png" width="260" alt="تنظیمات فارسی Android: کارت حساب و بخش ظاهر با کارت‌های تم و فونت"> |
 
 ### Android TV
 
