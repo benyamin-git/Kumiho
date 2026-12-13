@@ -8,22 +8,31 @@ and this project adheres to
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-12
+## [1.6.0] - 2026-12-13
 
-A typography and design release: the approved phone Home glass treatment and an
-App/System font setting shared by the Windows GUI and the Android phone and TV
-apps. The engine, IPC and protocol v1 are unchanged.
+A design release: the Android phone app moves to an app-wide glass material and
+a rebuilt appearance block, the house neutrals become pure greys, and the
+Windows GUI and Android phone and TV apps gain an App/System font setting. The
+engine, IPC and protocol v1 are unchanged.
 
 ### Added
 
-- **The phone Home uses the approved glass treatment.** A static, theme-matched
+- **The Android phone app is glass end to end.** One static, theme-matched
   quiet field (one soft pool and a vignette, grayscale, no accent and no art)
-  sits behind the dashboard, and the live-rates and connection-facts panels
-  become 9 dp-blurred glass with the approved tints, sheen and hairline. The
-  accent deck, top bar, actions, inputs, menus and dialogs stay opaque; a device
-  without backdrop blur falls back to the solid rung-2 card, and the
-  disconnected screen shows only the quiet field behind the solid deck. GUI,
-  TUI and TV glass are out of scope.
+  sits behind the whole app, and one Haze-backed material at a single 9 dp blur
+  tier backs the top bar, bottom bar, navigation rail and page cards. Grouped
+  settings panels, server rows, guide cards and diagnostics checks use the
+  tint-only sub tier and chips the control tint. Sheets and dialogs open in
+  their own window, so they carry the denser sheet fill over the modal scrim,
+  and the Home accent deck stays solid. A device without backdrop blur keeps
+  the field, fill, sheen and hairline and drops only the blur pass. TV and the
+  Windows GUI stay opaque.
+- **Phone Settings gains a rebuilt Appearance block.** Below the account card,
+  an info line and the `THEMES` eyebrow lead into one live card per theme drawn
+  with that theme's real tokens, a six-accent grid with the real primary,
+  secondary and tertiary triads, App/System font specimen cards and the **Glass
+  effects** switch (default on, resolved before first paint). Every choice
+  applies at once; the old segmented theme, accent and font rows are gone.
 - **The GUI and Android apps gain an App/System font setting.** The Windows GUI
   **Settings → Kumiho app** group and the Android phone/TV **Settings** show a
   **Font** row: **App font** keeps JetBrains Mono with Vazirmatn, **System font**
@@ -35,9 +44,11 @@ apps. The engine, IPC and protocol v1 are unchanged.
 
 ### Changed
 
-- **The phone rates and facts share the new summary surfaces.** The rates and
-  session total sit in one glass panel above the glass fact panel instead of
-  between hairlines.
+- **The house neutrals are pure greys.** Light is `#fcfcfc`, Dark `#141414` and
+  OLED `#000000`, with the `#ffffff/#f5f5f5/#eeeeee/#e7e7e7/#e2e2e2` ladder and
+  its dark/OLED steps shared by the Windows GUI, Android and the GUI logs tint.
+- **The phone Home summary surfaces use the same glass.** The rates and session
+  total sit in one panel above the session facts, both on the glass tier.
 
 ## [1.5.1] - 2026-12-05
 
