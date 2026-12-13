@@ -22,10 +22,11 @@ share.
   publication.
 - [ ] Update `README.fa.md` with the same user-facing changes as the English
   README and confirm its `screenshots/fa/` paths exist.
-- [ ] Regenerate the English and Persian screenshots. The committed Persian
-  subset is the GUI dashboard and settings, the phone dashboard and settings,
-  and the TV home screen; the full review matrix stays in
-  `/tmp/opencode/fa-captures`.
+- [ ] Regenerate the English and Persian screenshots with the **Screenshots**
+  workflow (Actions → Screenshots), then commit the downloaded desktop and
+  Android captures. The committed Persian subset is the GUI dashboard and
+  settings, the phone dashboard and settings, and the TV home screen; the full
+  review matrix stays in `/tmp/opencode/fa-captures`.
 - [ ] Complete the Persian UI review gate: every changed catalog string and
   every committed screenshot must be checked in the running GUI, phone and TV
   before the tag.

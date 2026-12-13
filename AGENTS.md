@@ -128,8 +128,10 @@ them locally for any change under `android/`, `mobile/` or
   - `android-tv` (ubuntu-24.04): the same JVM/lint/assemble build and the
     API 36 Google TV connected suite (`tv_1080p`, `scripts/android-tv-connected-test.sh`).
 - `.github/workflows/screenshots.yml` — manual `workflow_dispatch` capture of
-  the README's Android phone and TV screenshots on the same emulators; it
-  runs `scripts/android-capture.sh` and uploads the PNG trees as artifacts.
+  the README's desktop (Windows GUI, Linux TUI) and Android phone and TV
+  screenshots; the desktop job runs `scripts/screenshots/capture.sh`, the
+  emulator matrix runs `scripts/android-capture.sh`, and both upload the PNG
+  trees as artifacts.
 - `.github/workflows/release.yml` — on `v*` tags: builds linux/amd64,
   linux/arm64 and windows/amd64; packages zips (CLI, `kumiho-gui.exe`,
   `wintun.dll`, `install.sh`/`install.ps1`, systemd units, licenses including

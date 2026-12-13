@@ -1,5 +1,13 @@
 # README screenshots
 
+Actions → **Screenshots** → **Run workflow** captures the complete README set
+without a local toolchain. The `desktop` job runs `capture.sh` for the English
+GUI/TUI images and the Persian GUI subset; the `android` matrix runs
+`scripts/android-capture.sh` on the phone and TV emulators. Download the
+`desktop-captures`, `android-phone-captures` and `android-tv-captures`
+artifacts, then copy the files in the tables below into `screenshots/`. The
+local instructions remain the fallback.
+
 `capture.sh` regenerates the eight English desktop images under `screenshots/`
 and, with `--lang fa`, the Persian review matrix:
 
@@ -102,12 +110,11 @@ copies only the selected desktop images into `screenshots/`.
 
 ## Android captures
 
-The `Screenshots` workflow (Actions → Screenshots → Run workflow) runs the same
-tests on the CI phone and TV emulators and uploads `android-phone-captures` and
-`android-tv-captures`. Download the artifact from the run and copy the files
-below; the manual commands remain the local fallback. The workflow rewrites the
-debug `app_name` to `Kumiho` before building, so the English TV capture never
-shows `Kumiho Debug`.
+The `Screenshots` workflow runs the same tests on the CI phone and TV
+emulators. Download the artifact from the run and copy the files below; the
+manual commands remain the local fallback. The workflow rewrites the debug
+`app_name` to `Kumiho` before building, so the English TV capture never shows
+`Kumiho Debug`.
 
 Run the phone screenshots on the phone emulator and the TV screenshots on the
 TV emulator. The AGP connected task uninstalls the app after the run, which

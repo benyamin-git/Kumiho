@@ -1,13 +1,15 @@
 name: Screenshots
 
-# Manual capture of the README's Android phone and TV screenshots. The regular
-# connected suite also renders these PNGs, but AGP uninstalls the app at the
-# end, taking the app's external files with it. This workflow installs the
-# debug APKs and runs only the screenshot tests so the PNGs can be pulled.
+# Manual capture of the README screenshots: the Windows GUI and Linux TUI on
+# the desktop job, and the Android phone and TV images on the emulator matrix.
+# The regular connected suite also renders the Android PNGs, but AGP uninstalls
+# the app at the end, taking the app's external files with it; the capture
+# script installs the debug APKs and runs only the screenshot tests so they can
+# be pulled.
 #
-# Download the android-phone-captures and android-tv-captures artifacts from
-# the run, then follow scripts/screenshots/README.md to pick the committed
-# files.
+# Download the desktop-captures, android-phone-captures and
+# android-tv-captures artifacts from the run, then follow
+# scripts/screenshots/README.md to pick the committed files.
 
 on:
   workflow_dispatch:
@@ -16,6 +18,50 @@ permissions:
   contents: read
 
 jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # git describe supplies the release label for the GUI capture.
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install screenshot prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-color-emoji
+          npx -y playwright@1.64.1 install --with-deps chromium-headless-shell
+
+      - name: Capture desktop screenshots
+        run: |
+          version="$(git describe --tags --abbrev=0)"
+          KUMIHO_CAPTURE_VERSION="$version" scripts/screenshots/capture.sh
+          KUMIHO_CAPTURE_VERSION="$version" scripts/screenshots/capture.sh --lang fa --commit-subset
+
+      - name: Upload captures
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-captures
+          path: |
+            screenshots/windows-gui
+            screenshots/linux-tui
+            screenshots/fa/windows-gui
+          if-no-files-found: ignore
+
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
