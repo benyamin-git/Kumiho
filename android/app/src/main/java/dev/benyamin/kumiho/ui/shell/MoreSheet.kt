@@ -45,7 +45,9 @@ fun MoreSheet(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,
-        windowInsets = WindowInsets(0, 0, 0, 0),
+        // The plate owns the navigation-bar padding, so the Material column
+        // does not add the safe-drawing inset a second time.
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         // The sheet composes in its own window; re-provide the localized
         // context captured above so stringResource stays Persian there.

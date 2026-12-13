@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -358,6 +360,7 @@ fun glassDialogColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
  * drag handle, because the sheet call site gives the Material surface a
  * transparent container.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassSheetBody(
     modifier: Modifier = Modifier,
@@ -368,7 +371,9 @@ fun GlassSheetBody(
             .fillMaxWidth()
             .glassSheetSurface(KumihoSheetShape),
     ) {
-        BottomSheetDefaults.DragHandle()
+        BottomSheetDefaults.DragHandle(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -399,13 +404,16 @@ private fun Modifier.glassSheetSurface(shape: Shape): Modifier {
         }
     }
     val sheen = remember(glass) { sheenBrush(glass.colors, GlassTier.Panel) }
-    var result = clip(shape)
-    result = if (glass.blur) {
-        // Haze promotes this effect to screen coordinates because the source
-        // lives in the window behind the dialog.
-        result.hazeBlur(HazeInput.Sources(glass.screenHazeState), style)
-    } else {
-        result.background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+    // The opaque rung sits under the blur. It is invisible while the blur
+    // draws, and becomes the fallback plate if a device fails the blur pass at
+    // runtime, so the sheet never turns into bare text on the page.
+    var result = background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+    if (glass.blur) {
+        // Haze resolves screen coordinates because the source lives in the
+        // window behind the dialog.
+        result = result
+            .clip(shape)
+            .hazeBlur(HazeInput.Sources(glass.screenHazeState), style)
     }
     result = result
         .background(sheen, shape)
