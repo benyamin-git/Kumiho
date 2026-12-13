@@ -36,8 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,11 +48,15 @@ import dev.benyamin.kumiho.engine.DoctorCheck
 import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.permissions.PermissionController
+import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.glassDialogColor
+import dev.benyamin.kumiho.ui.components.glassPageColor
+import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.vpn.SplitMode
@@ -537,42 +539,39 @@ private fun ShortcutButton(label: String, onClick: () -> Unit, tag: String) {
 
 @Composable
 private fun CheckRow(check: DoctorCheck, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium)
+            .padding(Dimens.Space3),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
     ) {
-        Column(
-            modifier = Modifier.padding(Dimens.Space3),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-            ) {
-                Text(
-                    text = checkTitle(check.name),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                KumihoStatusChip(
-                    tone = check.status.tone(),
-                    label = stringResource(check.status.labelRes()),
-                )
-            }
             Text(
-                text = check.detail,
-                style = MaterialTheme.typography.bodyMedium,
+                text = checkTitle(check.name),
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
             )
-            if (!check.remediation.isNullOrBlank()) {
-                Text(
-                    text = stringResource(R.string.diagnostics_remediation, check.remediation),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            KumihoStatusChip(
+                tone = check.status.tone(),
+                label = stringResource(check.status.labelRes()),
+            )
+        }
+        Text(
+            text = check.detail,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (!check.remediation.isNullOrBlank()) {
+            Text(
+                text = stringResource(R.string.diagnostics_remediation, check.remediation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -646,6 +645,8 @@ private fun ResetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(DiagnosticsTags.RESET_DIALOG),
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.diagnostics_reset_title)) },
         text = { Text(stringResource(R.string.diagnostics_reset_text)) },
         confirmButton = {
@@ -721,7 +722,7 @@ private fun DiagnosticsBanner(
 
 @Composable
 private fun DiagnosticsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier.fillMaxSize(), color = glassPageColor()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (error == null) {
                 KumihoLoadingState(

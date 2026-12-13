@@ -1,10 +1,11 @@
 package dev.benyamin.kumiho.ui.guide
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
@@ -57,11 +58,13 @@ import dev.benyamin.kumiho.engine.RegionHost
 import dev.benyamin.kumiho.engine.RelayTest
 import dev.benyamin.kumiho.engine.Settings
 import dev.benyamin.kumiho.ui.components.CardLevel
+import dev.benyamin.kumiho.ui.components.GlassTier
+import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
-import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -282,7 +285,9 @@ fun BlockedRegionGuideContent(
         modifier = modifier
             .fillMaxSize()
             .testTag("guide_screen"),
-        color = MaterialTheme.colorScheme.background,
+        // Transparent inside the phone glass root so the quiet field shows
+        // through the guide; the opaque background everywhere else.
+        color = glassPageColor(),
     ) {
         Column(
             modifier = Modifier
@@ -689,29 +694,17 @@ private fun CollapsibleHeader(
 private fun GuideCard(
     level: CardLevel,
     tag: String,
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val house = LocalKumihoColors.current
-    val color = when (level) {
-        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.surfaceContainerLow
-        CardLevel.Accent -> house.primarySurface
-    }
-    val border = when (level) {
-        CardLevel.Accent -> house.primaryLine
-        CardLevel.Base, CardLevel.Low -> MaterialTheme.colorScheme.outlineVariant
-    }
-    Surface(
+    KumihoCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(tag),
-        shape = MaterialTheme.shapes.medium,
-        color = color,
-        border = BorderStroke(1.dp, border),
+        contentPadding = PaddingValues(Dimens.Space4),
+        level = level,
+        tier = GlassTier.Sub,
     ) {
-        Column(
-            modifier = Modifier.padding(Dimens.Space4),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space2)) {
             content()
         }
     }

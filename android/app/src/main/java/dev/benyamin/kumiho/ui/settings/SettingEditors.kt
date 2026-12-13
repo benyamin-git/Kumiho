@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.glassDialogColor
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -323,6 +324,8 @@ fun SettingEditorDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(SettingsTags.DIALOG),
         shape = MaterialTheme.shapes.large,
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = {
             Text(
                 text = stringResource(

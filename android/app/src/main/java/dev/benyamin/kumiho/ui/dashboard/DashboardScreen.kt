@@ -45,10 +45,10 @@ import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.glassDialogColor
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 
 /**
  * The dashboard entry point. It waits for the app-scoped coordinator to bind the
@@ -168,9 +168,9 @@ data class DashboardActions(
  * sheet and the lockdown explanation when they are open. It makes no engine,
  * service or Android call, so a Compose test renders it from fake state.
  *
- * The approved glass treatment is phone-home only: a static quiet field behind
- * the content, sampled by the two glass summary panels (live rates and
- * connection facts). The accent deck, actions and every overlay stay opaque.
+ * The glass treatment is app-wide: the root quiet field sits behind the
+ * content, and the two summary panels (live rates and connection facts) are
+ * panel-tier glass. The accent deck and actions stay solid.
  */
 @Composable
 fun DashboardScreen(
@@ -178,20 +178,11 @@ fun DashboardScreen(
     actions: DashboardActions,
     modifier: Modifier = Modifier,
 ) {
-    val hazeState = rememberHazeState()
     Box(
         modifier = modifier
             .fillMaxSize()
             .testTag(DashboardTags.SCREEN),
     ) {
-        QuietField(
-            colors = LocalKumihoColors.current,
-            modifier = Modifier
-                .matchParentSize()
-                .hazeSource(hazeState)
-                .testTag(DashboardTags.FIELD),
-        )
-
         // The header, rates and ledger scroll together; the two actions stay
         // pinned at the bottom like the approved Ledger study. The normal
         // connected screen fits the phone viewport; the scroll is the safety net
@@ -214,7 +205,7 @@ fun DashboardScreen(
                     onPower = actions.onPower,
                 )
                 if (state.phase.active && (state.showTrafficCards || state.status?.totals != null)) {
-                    LedgerRates(state = state, hazeState = hazeState)
+                    LedgerRates(state = state)
                 }
                 state.notice?.let { notice ->
                     NoticeRow(
@@ -223,7 +214,7 @@ fun DashboardScreen(
                         onDismiss = actions.onDismissNotice,
                     )
                 }
-                LedgerFacts(state = state, hazeState = hazeState)
+                LedgerFacts(state = state)
             }
             LedgerActions(
                 state = state,
@@ -388,6 +379,8 @@ private fun LockdownDialog(
 ) {
     val loss = LocalKumihoColors.current.loss
     AlertDialog(
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         onDismissRequest = onCancel,
         title = {
             Text(
@@ -439,7 +432,7 @@ private fun LockdownDialog(
 private fun DashboardWaitingSurface(error: String?, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = glassPageColor(),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             if (error == null) {

@@ -1,8 +1,8 @@
 package dev.benyamin.kumiho.ui.settings
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
-import android.app.ActivityManager
 import android.os.Build
 import android.os.PowerManager
 import androidx.compose.foundation.BorderStroke
@@ -57,10 +57,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.core.net.toUri
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.BuildConfig
 import dev.benyamin.kumiho.R
@@ -73,13 +73,16 @@ import dev.benyamin.kumiho.ui.account.AccountSection
 import dev.benyamin.kumiho.ui.account.AccountSectionDialogs
 import dev.benyamin.kumiho.ui.account.AccountSectionUi
 import dev.benyamin.kumiho.ui.account.rememberAccountSection
-import dev.benyamin.kumiho.ui.components.KumihoErrorState
+import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.settingsGroupIcon
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
+import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
@@ -169,20 +172,32 @@ fun SettingsRoute(
     val colors = (paletteState as? PaletteState.Ready)?.colors
     val theme = colors?.theme ?: ThemeId.LIGHT
     val accent = colors?.accent ?: KumihoAccent.Default
+    val glassEnabled by container.glassRepository.enabled.collectAsStateWithLifecycle()
     val previews by produceState(
-        initialValue = emptyMap<KumihoAccent, Color>(),
-        key1 = theme,
+        initialValue = PalettePreviews(),
+        theme,
+        accent,
     ) {
         value = withContext(Dispatchers.Default) {
-            KumihoAccent.entries.mapNotNull { candidate ->
+            val themePreviews = ThemeId.entries.mapNotNull { candidate ->
+                runCatching {
+                    PaletteMapping.fromJson(
+                        Mobile.palette(candidate.id, accent.id),
+                        candidate,
+                        accent,
+                    )
+                }.getOrNull()?.let { candidate to it }
+            }.toMap()
+            val accentPalettes = KumihoAccent.entries.mapNotNull { candidate ->
                 runCatching {
                     PaletteMapping.fromJson(
                         Mobile.palette(theme.id, candidate.id),
                         theme,
                         candidate,
-                    ).primary
+                    )
                 }.getOrNull()?.let { candidate to it }
             }.toMap()
+            PalettePreviews(themePreviews = themePreviews, accentPalettes = accentPalettes)
         }
     }
 
@@ -214,7 +229,10 @@ fun SettingsRoute(
         theme = theme,
         accent = accent,
         font = font,
-        accentPreviews = previews,
+        glassEnabled = glassEnabled ?: true,
+        themePreviews = previews.themePreviews,
+        accentPalettes = previews.accentPalettes,
+        accentPreviews = previews.accentPalettes.mapValues { (_, palette) -> palette.primary },
         alwaysOn = serviceState.alwaysOn,
         lockdown = serviceState.lockdown,
         notificationsAllowed = notificationsAllowed,
@@ -242,6 +260,7 @@ fun SettingsRoute(
         onThemeSelected = container.themeRepository::setTheme,
         onAccentSelected = container.themeRepository::setAccent,
         onFontSelected = container.fontRepository::setFont,
+        onGlassChanged = container.glassRepository::setEnabled,
         onCheckForUpdates = container.updateManager::check,
         onTestRelay = settingsViewModel::testRelay,
         onLanguageSelected = { value ->
@@ -418,6 +437,9 @@ private fun SettingsList(
                 )
             }
         }
+        item(key = "appearance") {
+            AppearanceSettings(state = appState, actions = actions)
+        }
         item(key = "app_card") {
             val expanded = state.isGroupExpanded(SettingsGroup.APP)
             SettingsCard(
@@ -435,52 +457,39 @@ private fun SettingsList(
                 divider = expanded,
             ) {
                 if (expanded) {
-                LanguageSetting(
-                    preference = appState.languagePreference,
-                    effective = appState.effectiveLanguage,
-                    applying = state.applyingKey == "language",
-                    rawError = state.errorFor("language")?.text,
-                    onSelected = actions.onLanguageSelected,
-                    onRetry = actions.onRetryLanguage,
-                )
-                ThemeSetting(
-                    theme = appState.theme,
-                    onThemeSelected = actions.onThemeSelected,
-                )
-                FontSetting(
-                    font = appState.font,
-                    onFontSelected = actions.onFontSelected,
-                )
-                AccentSetting(
-                    accent = appState.accent,
-                    previews = appState.accentPreviews,
-                    onAccentSelected = actions.onAccentSelected,
-                )
-                VersionBlock(state)
-                UpdateBlock(state, actions)
-                NotificationStateRow(
-                    allowed = appState.notificationsAllowed,
-                    onOpenSettings = actions.onOpenNotificationSettings,
-                )
-                BatteryStateRow(
-                    state = appState.battery,
-                    onOpenSettings = actions.onOpenBatterySettings,
-                )
-                AlwaysOnStateRow(
-                    alwaysOn = appState.alwaysOn,
-                    onOpenSettings = actions.onOpenVpnSettings,
-                )
-                // App-level and deliberately outside the engine snapshot: the split
-                // selection and the allow-bypass choice live in DataStore and stay
-                // reachable while engine settings load or fail.
-                SplitTunnelRow(
-                    appState = appState,
-                    onClick = actions.onOpenSplitTunneling,
-                )
-                BypassSettingRow(
-                    appState = appState,
-                    onToggle = actions.onToggleBypass,
-                )
+                    LanguageSetting(
+                        preference = appState.languagePreference,
+                        effective = appState.effectiveLanguage,
+                        applying = state.applyingKey == "language",
+                        rawError = state.errorFor("language")?.text,
+                        onSelected = actions.onLanguageSelected,
+                        onRetry = actions.onRetryLanguage,
+                    )
+                    VersionBlock(state)
+                    UpdateBlock(state, actions)
+                    NotificationStateRow(
+                        allowed = appState.notificationsAllowed,
+                        onOpenSettings = actions.onOpenNotificationSettings,
+                    )
+                    BatteryStateRow(
+                        state = appState.battery,
+                        onOpenSettings = actions.onOpenBatterySettings,
+                    )
+                    AlwaysOnStateRow(
+                        alwaysOn = appState.alwaysOn,
+                        onOpenSettings = actions.onOpenVpnSettings,
+                    )
+                    // App-level and deliberately outside the engine snapshot: the split
+                    // selection and the allow-bypass choice live in DataStore and stay
+                    // reachable while engine settings load or fail.
+                    SplitTunnelRow(
+                        appState = appState,
+                        onClick = actions.onOpenSplitTunneling,
+                    )
+                    BypassSettingRow(
+                        appState = appState,
+                        onToggle = actions.onToggleBypass,
+                    )
                 }
             }
         }
@@ -619,6 +628,7 @@ private fun SettingsCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     KumihoCard(
+        tier = GlassTier.Sub,
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -1624,7 +1634,7 @@ private fun ErrorContent(error: String, onRetry: () -> Unit) {
 private fun SettingsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color = glassPageColor(),
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (error == null) {
@@ -1666,3 +1676,9 @@ private fun SettingsWaitingSurface(error: String?, modifier: Modifier = Modifier
         }
     }
 }
+
+/** The two palette projections the appearance cards draw. */
+private data class PalettePreviews(
+    val themePreviews: Map<ThemeId, KumihoColors> = emptyMap(),
+    val accentPalettes: Map<KumihoAccent, KumihoColors> = emptyMap(),
+)

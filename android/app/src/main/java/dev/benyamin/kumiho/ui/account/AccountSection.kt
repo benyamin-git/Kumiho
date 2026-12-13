@@ -51,9 +51,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.AccountSummary
+import dev.benyamin.kumiho.ui.components.glassDialogColor
 import dev.benyamin.kumiho.ui.setup.SignInPane
 import dev.benyamin.kumiho.ui.theme.Dimens
-import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /** Test tags for the Account section inside Settings. */
 object AccountTags {
@@ -607,6 +607,8 @@ private fun AddAccountDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.ADD_DIALOG),
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_add_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
@@ -657,6 +659,8 @@ private fun RenameAccountDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.RENAME_DIALOG),
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_rename_title)) },
         text = {
             OutlinedTextField(
@@ -699,6 +703,8 @@ private fun RemoveAccountDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.REMOVE_DIALOG),
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_remove_title)) },
         text = {
             Text(
@@ -746,6 +752,8 @@ private fun SignOutDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.DIALOG),
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_sign_out_title)) },
         text = {
             Text(

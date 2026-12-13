@@ -35,12 +35,18 @@ fun KumihoChip(
     modifier: Modifier = Modifier,
 ) {
     val house = LocalKumihoColors.current
+    val shape = MaterialTheme.shapes.extraSmall
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraSmall,
+        modifier = modifier.glassTier(
+            tier = GlassTier.Control,
+            shape = shape,
+            lift = false,
+            fallback = Color.Transparent,
+        ),
+        shape = shape,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Transparent,
             labelColor = MaterialTheme.colorScheme.onSurface,

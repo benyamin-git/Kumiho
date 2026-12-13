@@ -18,6 +18,7 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoRow
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.destinationIcon
+import dev.benyamin.kumiho.ui.components.glassSheetColor
 import dev.benyamin.kumiho.ui.components.moreRouteIcon
 import dev.benyamin.kumiho.ui.theme.Dimens
 
@@ -42,7 +43,7 @@ fun MoreSheet(
         modifier = modifier,
         sheetState = sheetState,
         shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = glassSheetColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {

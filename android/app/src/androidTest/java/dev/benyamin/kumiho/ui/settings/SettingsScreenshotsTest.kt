@@ -23,6 +23,7 @@ import dev.benyamin.kumiho.engine.Accounts
 import dev.benyamin.kumiho.engine.Settings
 import dev.benyamin.kumiho.ui.account.AccountSectionUi
 import dev.benyamin.kumiho.ui.account.AccountUiState
+import dev.benyamin.kumiho.ui.components.GlassRoot
 import dev.benyamin.kumiho.ui.shell.AppShell
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.ShellNavState
@@ -55,6 +56,7 @@ class SettingsScreenshotsTest {
     private var theme by mutableStateOf(ThemeId.LIGHT)
     private var state by mutableStateOf(sceneState())
     private var app by mutableStateOf(appState(ThemeId.LIGHT))
+    private var glass by mutableStateOf(true)
 
     @Test
     fun captureTheSettingsScreensInEveryTheme() {
@@ -66,22 +68,24 @@ class SettingsScreenshotsTest {
                     KumihoAccent.BLUE,
                 ),
             ) {
-                // The real shell, so the capture shows the same top and bottom
-                // bars the app draws.
-                AppShell(
-                    state = ShellNavState(tab = Destination.Settings),
-                    onSelectTab = {},
-                    onOpenMoreRoute = {},
-                    onBack = { false },
-                    settings = {
-                        SettingsScreen(
-                            state = state,
-                            appState = app,
-                            actions = noOpActions(),
-                            account = accountSection(),
-                        )
-                    },
-                )
+                // The real glass root and shell, so the capture shows the
+                // quiet field, the chrome and the same bars the app draws.
+                GlassRoot(enabled = glass, theme = theme) {
+                    AppShell(
+                        state = ShellNavState(tab = Destination.Settings),
+                        onSelectTab = {},
+                        onOpenMoreRoute = {},
+                        onBack = { false },
+                        settings = {
+                            SettingsScreen(
+                                state = state,
+                                appState = app,
+                                actions = noOpActions(),
+                                account = accountSection(),
+                            )
+                        },
+                    )
+                }
             }
         }
         val output = InstrumentationRegistry.getInstrumentation()
@@ -97,6 +101,12 @@ class SettingsScreenshotsTest {
         }
         rule.waitForIdle()
         capture(output, "app")
+        // The same top of the list with the material turned off.
+        rule.runOnIdle { glass = false }
+        rule.waitForIdle()
+        capture(output, "app-flat")
+        rule.runOnIdle { glass = true }
+        rule.waitForIdle()
 
         // 2. The Android rows, the Advanced header and its overridden first row.
         rule.runOnIdle {
@@ -178,6 +188,20 @@ class SettingsScreenshotsTest {
                 theme,
                 accent,
             ).primary
+        },
+        themePreviews = ThemeId.entries.associateWith { candidate ->
+            PaletteMapping.fromJson(
+                dev.benyamin.kumiho.go.mobile.Mobile.palette(candidate.id, KumihoAccent.BLUE.id),
+                candidate,
+                KumihoAccent.BLUE,
+            )
+        },
+        accentPalettes = KumihoAccent.entries.associateWith { accent ->
+            PaletteMapping.fromJson(
+                dev.benyamin.kumiho.go.mobile.Mobile.palette(theme.id, accent.id),
+                theme,
+                accent,
+            )
         },
         alwaysOn = true,
         lockdown = true,

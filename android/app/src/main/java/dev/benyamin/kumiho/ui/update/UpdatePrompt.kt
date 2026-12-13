@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.glassDialogColor
 import dev.benyamin.kumiho.ui.settings.UpdateState
 import dev.benyamin.kumiho.ui.settings.updateFailureText
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -120,6 +121,8 @@ fun UpdatePromptHost(container: AppContainer) {
     val failure = (current as? UpdateState.Available)?.installError
 
     AlertDialog(
+        containerColor = glassDialogColor(),
+        tonalElevation = 0.dp,
         onDismissRequest = { if (dismissible) dismiss() },
         modifier = Modifier.testTag("update_prompt"),
         properties = DialogProperties(

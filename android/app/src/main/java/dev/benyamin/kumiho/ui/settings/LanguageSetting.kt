@@ -23,8 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import dev.benyamin.kumiho.R
-import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
 import dev.benyamin.kumiho.data.AppLanguage
+import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
 import dev.benyamin.kumiho.ui.theme.Dimens
 
 /** The three engine language values, in the order the control shows them. */
@@ -67,8 +67,8 @@ fun LanguageSetting(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // See ThemeSetting: a pure RTL/LTR change leaves the cached directional
-        // outline stale, so remount the row when the direction changes.
+        // The segmented row caches its directional outline, so remount it
+        // when the layout direction changes.
         key(LocalLayoutDirection.current) {
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier

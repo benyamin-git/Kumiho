@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
@@ -31,11 +31,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.destinationIcon
+import dev.benyamin.kumiho.ui.components.glassChrome
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.moreRouteIcon
 import dev.benyamin.kumiho.ui.screens.HomePlaceholder
 import dev.benyamin.kumiho.ui.screens.PlaceholderScreen
@@ -126,7 +130,10 @@ fun AppShell(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.background,
+            // The quiet field lives in the app root; inside the glass root the
+            // scaffold is transparent so it never paints over the field, and
+            // outside it (previews, tests) it paints the page colour.
+            containerColor = glassPageColor(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 KumihoTopBar(
@@ -217,8 +224,11 @@ private fun BottomBar(
     // A page that has moved into the More sheet keeps More marked.
     val marked = if (selected in tabs) selected else Destination.More
     NavigationBar(
-        modifier = modifier.testTag(ShellTags.BOTTOM_BAR),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+            .glassChrome(fallback = MaterialTheme.colorScheme.surfaceContainer)
+            .testTag(ShellTags.BOTTOM_BAR),
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
     ) {
         tabs.forEach { destination ->
             NavigationBarItem(
@@ -240,8 +250,10 @@ private fun NavRail(
     modifier: Modifier = Modifier,
 ) {
     NavigationRail(
-        modifier = modifier.testTag(ShellTags.RAIL),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+            .glassChrome(fallback = MaterialTheme.colorScheme.surfaceContainer)
+            .testTag(ShellTags.RAIL),
+        containerColor = Color.Transparent,
     ) {
         Destination.tabs.forEach { destination ->
             NavigationRailItem(

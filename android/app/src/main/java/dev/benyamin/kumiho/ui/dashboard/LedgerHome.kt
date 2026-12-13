@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.CardLevel
+import dev.benyamin.kumiho.ui.components.GlassPanel
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoPowerButton
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
@@ -39,7 +40,6 @@ import dev.benyamin.kumiho.ui.i18n.BidiText
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
-import dev.chrisbanes.haze.HazeState
 
 /**
  * The Ledger home: a status header with the compact power control, the live
@@ -164,7 +164,6 @@ internal fun LedgerHeader(
 @Composable
 internal fun LedgerRates(
     state: DashboardState,
-    hazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status
@@ -172,7 +171,6 @@ internal fun LedgerRates(
     val totalsLabel = DashboardFormat.totalsLabel(status?.totals, LocalAppLanguage.current)
 
     GlassPanel(
-        hazeState = hazeState,
         modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.GLASS_RATES),
@@ -268,7 +266,6 @@ private fun LedgerRate(
 @Composable
 internal fun LedgerFacts(
     state: DashboardState,
-    hazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status ?: return
@@ -334,7 +331,6 @@ internal fun LedgerFacts(
     if (facts.isEmpty()) return
 
     GlassPanel(
-        hazeState = hazeState,
         modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.LEDGER),
