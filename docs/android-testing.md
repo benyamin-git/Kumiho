@@ -226,6 +226,9 @@ writes Home, setup, the card Locations list and Settings captures in Light,
 Dark and OLED to
 `/sdcard/Android/data/dev.benyamin.kumiho.debug/files/tv-screenshots`; pull
 them with `adb pull` and review the real flags, overscan, focus and contrast.
+The manual `Screenshots` workflow runs the same capture classes on the CI TV
+emulator and uploads them; see
+[scripts/screenshots/README.md](../scripts/screenshots/README.md).
 
 The TV physical checklist is in [docs/android-tv.md](android-tv.md#physical-tv-checklist-sony-x90l-api-31).
 

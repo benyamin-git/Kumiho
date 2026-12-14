@@ -230,6 +230,14 @@ Android TV, Windows GUI and the TUI.
     `BuildConfig.VERSION_NAME`, so its settings capture no longer shows
     version 0.12.0.
 
+- [x] **C12 — Regenerate the v1.6.0 screenshots through CI**
+  - Done 2026-12-14: the manual `Screenshots` workflow captures the Windows
+    GUI and Linux TUI in a desktop job and the phone/TV sets on the API 36
+    emulators. All README images were regenerated from its artifacts. The
+    workflow now replaces the debug TV app name with `Kumiho` and the Persian
+    settings capture supplies the appearance preview palettes, so the
+    committed images match the release.
+
 ## Decisions captured on 2026-10-29
 
 - Target the next release, **v0.8.0**.
