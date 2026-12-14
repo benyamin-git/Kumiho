@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-14
+
+### Changed
+
+- The phone app's quiet field carries a static 3% grain, so the wide pool
+  gradient no longer shows as visible 8-bit bands.
+- Phone chrome is the field itself, frosted: the top bar, bottom bar, rail and
+  setup action bar lose their fill, sheen, lift and top edge. A single 1px soft
+  outline marks where the chrome ends, so the top bar no longer reads as a
+  lighter slab against the page.
+
 ## [1.6.0] - 2026-12-13
 
 A design release: the Android phone app moves to an app-wide glass material and
@@ -1369,7 +1380,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.1
 [1.6.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.0
 [1.5.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.1
 [1.5.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.0
