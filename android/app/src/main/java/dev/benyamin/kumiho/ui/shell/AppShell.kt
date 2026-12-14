@@ -225,7 +225,10 @@ private fun BottomBar(
     val marked = if (selected in tabs) selected else Destination.More
     NavigationBar(
         modifier = modifier
-            .glassChrome(fallback = MaterialTheme.colorScheme.surfaceContainer)
+            .glassChrome(
+                fallback = MaterialTheme.colorScheme.surfaceContainer,
+                dividerTop = true,
+            )
             .testTag(ShellTags.BOTTOM_BAR),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,

@@ -37,7 +37,10 @@ fun KumihoTopBar(
     Surface(
         color = Color.Transparent,
         modifier = modifier
-            .glassChrome(fallback = MaterialTheme.colorScheme.background)
+            .glassChrome(
+                fallback = MaterialTheme.colorScheme.background,
+                dividerBottom = true,
+            )
             .testTag(ShellTags.TOP_BAR),
     ) {
         Row(

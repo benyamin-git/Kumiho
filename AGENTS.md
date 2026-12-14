@@ -436,8 +436,12 @@ them locally for any change under `android/`, `mobile/` or
   field and returns every surface to its opaque rung. The Home accent deck
   stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
   theme preview cards and the WebView. A device without backdrop blur keeps the
-  field, fill and sheen and drops only the blur pass. GUI, TUI and TV glass are
-  out of scope.
+  field, fill and sheen and drops only the blur pass. The field carries a
+  static 1 px grain at 3% (`QuietField`) so the wide pool has no 8-bit bands.
+  Chrome is the field frosted — blur only, no fill, sheen, edge or lift — and a
+  1 px `outline-soft` divider states where it ends: under the top bar
+  (`glassChrome(dividerBottom = true)`) and above the bottom bar and setup
+  action bar (`dividerTop = true`). GUI, TUI and TV glass are out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the
   ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
   theme with a solid real-token miniature, a three-per-row accent grid with
@@ -446,7 +450,7 @@ them locally for any change under `android/`, `mobile/` or
 - Approved: 2026-10-15; locations redesign approved 2026-10-29; v1.5.0
   design-system pass 2026-12-04; glass home and App/System font approved
   2026-12-12; app-wide phone glass and the appearance rebuild approved
-  2026-12-13
+  2026-12-13; field grain and frosted chrome divider 2026-12-14
 
 ## Vendor policy
 

@@ -538,7 +538,10 @@ private fun SetupActions(
 ) {
     Surface(
         color = Color.Transparent,
-        modifier = Modifier.glassChrome(fallback = MaterialTheme.colorScheme.background),
+        modifier = Modifier.glassChrome(
+            fallback = MaterialTheme.colorScheme.background,
+            dividerTop = true,
+        ),
     ) {
         Column(
             modifier = Modifier

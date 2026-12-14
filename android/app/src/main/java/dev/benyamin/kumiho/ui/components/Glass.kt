@@ -26,8 +26,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
@@ -47,6 +52,7 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlin.random.Random
 
 /**
  * The four glass treatments (glass skill): one material, one blur tier.
@@ -114,6 +120,7 @@ fun QuietField(
     glass: GlassColors,
     modifier: Modifier = Modifier,
 ) {
+    val grain = remember { grainBrush() }
     Canvas(modifier = modifier) {
         drawRect(background)
         // The skill's own breakpoint: phones take the wide, flat pool in the
@@ -146,7 +153,29 @@ fun QuietField(
             rx = size.width * 1.26f,
             ry = size.height * 0.98f,
         )
+        drawRect(brush = grain, alpha = GrainAlpha)
     }
+}
+
+/** One device pixel of grain, tiled: the pool bands in 8-bit output. */
+private const val GrainTile = 128
+private const val GrainAlpha = 0.03f
+
+private fun grainBrush(): ShaderBrush {
+    val random = Random(1)
+    val pixels = IntArray(GrainTile * GrainTile) {
+        val value = random.nextInt(256)
+        (0xFF shl 24) or (value shl 16) or (value shl 8) or value
+    }
+    val bitmap = android.graphics.Bitmap.createBitmap(
+        GrainTile,
+        GrainTile,
+        android.graphics.Bitmap.Config.ARGB_8888,
+    )
+    bitmap.setPixels(pixels, 0, GrainTile, 0, 0, GrainTile, GrainTile)
+    return ShaderBrush(
+        ImageShader(bitmap.asImageBitmap(), TileMode.Repeated, TileMode.Repeated),
+    )
 }
 
 private fun DrawScope.drawPool(
@@ -218,6 +247,8 @@ fun Modifier.glassTier(
         GlassTier.Control -> MaterialTheme.colorScheme.surfaceContainer
     },
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    dividerTop: Boolean = false,
+    dividerBottom: Boolean = false,
 ): Modifier {
     val glass = LocalGlass.current
     if (glass == null || !glass.enabled) {
@@ -229,7 +260,7 @@ fun Modifier.glassTier(
             base
         }
     }
-    return glassSurface(glass, tier, shape, lift, borderColor)
+    return glassSurface(glass, tier, shape, lift, borderColor, dividerTop, dividerBottom)
 }
 
 @Composable
@@ -239,16 +270,35 @@ private fun Modifier.glassSurface(
     shape: Shape,
     lift: Boolean,
     borderColor: Color,
+    dividerTop: Boolean,
+    dividerBottom: Boolean,
 ): Modifier {
     val colors = glass.colors
+    // Frosted chrome is the field itself: blur only, no fill, no sheen, and one
+    // divider where the chrome ends. Without backdrop blur it keeps the tint.
+    val chrome = tier == GlassTier.Chrome && glass.blur
     val style = remember(glass, tier) {
         HazeBlurStyle {
             blurRadius(GlassBlurRadius)
             backgroundColor(Color.Transparent)
-            colorEffects(listOf(HazeColorEffect.tint(glass.colors.panel)))
+            colorEffects(
+                if (tier == GlassTier.Chrome) {
+                    emptyList()
+                } else {
+                    listOf(HazeColorEffect.tint(colors.panel))
+                },
+            )
         }
     }
+    val fill = SolidColor(
+        when (tier) {
+            GlassTier.Panel, GlassTier.Chrome -> colors.panel
+            GlassTier.Sub -> colors.panelSub
+            GlassTier.Control -> colors.tint
+        },
+    )
     val sheen = remember(colors, tier) { sheenBrush(colors, tier) }
+    val dividerColor = LocalKumihoColors.current.outlineSoft
     val edge = if (tier == GlassTier.Control) colors.controlEdge else colors.edge
     val shade = colors.controlShade
     var result = this
@@ -270,35 +320,50 @@ private fun Modifier.glassSurface(
         )
     }
     result = result.clip(shape)
-    if (glass.blur && (tier == GlassTier.Panel || tier == GlassTier.Chrome)) {
+    val blurred = glass.blur && (tier == GlassTier.Panel || tier == GlassTier.Chrome)
+    if (blurred) {
         result = result.hazeBlur(HazeInput.Sources(glass.hazeState), style)
-    } else {
-        // No blur, or a tier that never blurs: the fill alone, same family.
-        result = result.background(
-            when (tier) {
-                GlassTier.Panel, GlassTier.Chrome -> colors.panel
-                GlassTier.Sub -> colors.panelSub
-                GlassTier.Control -> colors.tint
-            },
-            shape,
-        )
     }
-    result = result.background(sheen, shape)
+    if (!chrome) {
+        // No blur, or a tier that never blurs: the fill alone, same family.
+        if (!blurred) {
+            result = result.background(fill, shape)
+        }
+        result = result.background(sheen, shape)
+    }
     if (tier == GlassTier.Panel || tier == GlassTier.Sub) {
         result = result.border(1.dp, borderColor, shape)
     }
     return result.drawWithContent {
         drawContent()
         val stroke = 1.dp.toPx()
-        drawLine(
-            color = edge,
-            start = Offset(0f, stroke / 2f),
-            end = Offset(size.width, stroke / 2f),
-            strokeWidth = stroke,
-        )
+        if (!chrome) {
+            drawLine(
+                color = edge,
+                start = Offset(0f, stroke / 2f),
+                end = Offset(size.width, stroke / 2f),
+                strokeWidth = stroke,
+            )
+        }
         if (tier == GlassTier.Control) {
             drawLine(
                 color = shade,
+                start = Offset(0f, size.height - stroke / 2f),
+                end = Offset(size.width, size.height - stroke / 2f),
+                strokeWidth = stroke,
+            )
+        }
+        if (dividerTop) {
+            drawLine(
+                color = dividerColor,
+                start = Offset(0f, stroke / 2f),
+                end = Offset(size.width, stroke / 2f),
+                strokeWidth = stroke,
+            )
+        }
+        if (dividerBottom) {
+            drawLine(
+                color = dividerColor,
                 start = Offset(0f, size.height - stroke / 2f),
                 end = Offset(size.width, size.height - stroke / 2f),
                 strokeWidth = stroke,
@@ -441,16 +506,25 @@ fun glassPageColor(): Color {
 }
 
 /**
- * Chrome that is not a card: the top bar and the navigation bars keep the
- * panel fill, sheen, edge and blur but no lift and no rounded corners.
+ * Chrome that is not a card: the top bar, bottom bars and the rail are the
+ * field itself, frosted by the blur with no fill, sheen, lift or rounded
+ * corners. [dividerTop] and [dividerBottom] draw the 1px line that states
+ * where the chrome ends: the top bar ends at its bottom, a bottom bar or
+ * action bar at its top.
  */
 @Composable
-fun Modifier.glassChrome(fallback: Color = MaterialTheme.colorScheme.background): Modifier =
+fun Modifier.glassChrome(
+    fallback: Color = MaterialTheme.colorScheme.background,
+    dividerTop: Boolean = false,
+    dividerBottom: Boolean = false,
+): Modifier =
     glassTier(
         tier = GlassTier.Chrome,
         shape = RectangleShape,
         lift = false,
         fallback = fallback,
+        dividerTop = dividerTop,
+        dividerBottom = dividerBottom,
     )
 
 
