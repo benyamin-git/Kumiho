@@ -167,8 +167,9 @@ them locally for any change under `android/`, `mobile/` or
   2026-11-16, the `v1.2.0` release on 2026-11-17, the `v1.3.0` release on
   2026-11-27, the `v1.4.0` release on 2026-12-01, the `v1.4.1` documentation
   release on 2026-12-02, the `v1.5.0` design-system release on 2026-12-04, the
-  `v1.5.1` phone and TV polish release on 2026-12-05, and the `v1.6.0` design
-  release on 2026-12-13; each release workflow uploaded the desktop and Android
+  `v1.5.1` phone and TV polish release on 2026-12-05, the `v1.6.0` design
+  release on 2026-12-13, and the `v1.6.1` glass chrome release on 2026-12-14;
+  each release workflow uploaded the desktop and Android
   assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
