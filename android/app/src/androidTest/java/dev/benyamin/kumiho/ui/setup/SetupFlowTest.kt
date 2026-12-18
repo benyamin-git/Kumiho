@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.semantics.getOrNull
+import androidx.test.espresso.Espresso
 import dev.benyamin.kumiho.engine.Accounts
 import dev.benyamin.kumiho.engine.EngineStatus
 import dev.benyamin.kumiho.engine.LoginState
@@ -88,17 +89,17 @@ class SetupFlowTest {
         // empty the moment the submit is pressed, so the user's secret never
         // survives even a failed attempt.
         rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL).performTextInput(EMAIL)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_EMAIL_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.PASSWORD }
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextInput(SECRET)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.error != null }
         assertEquals("the password field must be cleared on submit", "", passwordText())
         assertEquals(SECRET, engine.passwordCalls.single())
 
         // A good password signs in; the wizard then lets the user continue.
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextInput("hunter2")
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signedIn }
         rule.waitForIdle()
         rule.onNodeWithTag(SetupTags.SIGN_IN_ACCOUNT).assertExists()
@@ -217,10 +218,10 @@ class SetupFlowTest {
         walkToSignIn(viewModel)
 
         rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL).performTextInput(EMAIL)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_EMAIL_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.PASSWORD }
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextInput("hunter2")
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) {
             viewModel.state.value.signIn.phase == SignInPhase.EMAIL_LINK_WAITING
         }
@@ -273,10 +274,10 @@ class SetupFlowTest {
         walkToSignIn(viewModel)
 
         rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL).performTextInput(EMAIL)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_EMAIL_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.PASSWORD }
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextInput(SECRET)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.CAPTCHA }
 
         // The inline image is shown; an empty answer cannot be submitted.
@@ -286,7 +287,7 @@ class SetupFlowTest {
 
         // A wrong answer is a new round, not a dead end.
         rule.onNodeWithTag(SetupTags.SIGN_IN_CAPTCHA).performTextInput("wrong")
-        rule.onNodeWithTag(SetupTags.SIGN_IN_CAPTCHA_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_CAPTCHA_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.error != null }
         rule.waitForIdle()
         assertEquals("wrong", engine.captchaCalls.single())
@@ -295,7 +296,7 @@ class SetupFlowTest {
 
         // The right answer completes the sign-in.
         rule.onNodeWithTag(SetupTags.SIGN_IN_CAPTCHA).performTextInput("abc123")
-        rule.onNodeWithTag(SetupTags.SIGN_IN_CAPTCHA_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_CAPTCHA_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signedIn }
         assertEquals(listOf("wrong", "abc123"), engine.captchaCalls)
     }
@@ -329,10 +330,10 @@ class SetupFlowTest {
         walkToSignIn(viewModel)
 
         rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL).performTextInput(EMAIL)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_EMAIL_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.PASSWORD }
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextInput(SECRET)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.CAPTCHA }
 
         rule.onNodeWithTag(SetupTags.SIGN_IN_CAPTCHA_BROWSER).performScrollTo().performClick()
@@ -369,12 +370,24 @@ class SetupFlowTest {
         rule.waitUntil(TIMEOUT) { viewModel.state.value.step == SetupStep.SIGN_IN }
     }
 
+    /**
+     * The emulator IME can still cover a submit button after text entry; hide
+     * it first so the scroll and tap land on the app's button, not the
+     * keyboard window.
+     */
+    private fun submitWithKeyboardDismissed(tag: String) {
+        rule.waitForIdle()
+        Espresso.closeSoftKeyboard()
+        rule.waitForIdle()
+        rule.onNodeWithTag(tag).performScrollTo().performClick()
+    }
+
     private fun signInWithPassword(viewModel: SetupViewModel) {
         rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL).performTextInput(EMAIL)
-        rule.onNodeWithTag(SetupTags.SIGN_IN_EMAIL_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_EMAIL_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signIn.phase == SignInPhase.PASSWORD }
         rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD).performTextReplacement("hunter2")
-        rule.onNodeWithTag(SetupTags.SIGN_IN_PASSWORD_SUBMIT).performScrollTo().performClick()
+        submitWithKeyboardDismissed(SetupTags.SIGN_IN_PASSWORD_SUBMIT)
         rule.waitUntil(TIMEOUT) { viewModel.state.value.signedIn }
         rule.waitForIdle()
     }
