@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BlurMaskFilter
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -36,8 +40,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -47,6 +51,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Outline
@@ -55,14 +60,17 @@ import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -74,6 +82,7 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
 import dev.benyamin.kumiho.ui.theme.GlassColors
+import dev.benyamin.kumiho.ui.theme.GlassLift
 import dev.benyamin.kumiho.ui.theme.GlassScrimAlpha
 import dev.benyamin.kumiho.ui.theme.GlassState
 import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
@@ -91,8 +100,11 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -276,9 +288,12 @@ private val GrainTileSize: Dp = 160.dp
 /**
  * The exact ClyTrade noise SVG (`feTurbulence fractalNoise baseFrequency=0.9
  * numOctaves=1 stitchTiles=stitch` + `feColorMatrix saturate=0`) rasterized
- * into a seamless 4x tile and scaled to 160dp. It carries per-pixel alpha and
- * mean-neutral grey, so at 4%/3% opacity it dithers the pool without shifting
- * its tone. Loaded from `drawable-nodpi`; the tile pixels match the CSS size.
+ * into a wrap-seamless 4x tile and scaled to 160dp. Its 160 user-unit filter
+ * region (`0 0 160 160`, `userSpaceOnUse`) aligns `stitchTiles` with the tile
+ * border, so the wrap edge stays as smooth as any interior pixel. It carries
+ * per-pixel alpha and mean-neutral grey, so at 4%/3% opacity it dithers the
+ * pool without shifting its tone. Loaded from `drawable-nodpi`; the tile
+ * pixels match the CSS size.
  */
 private fun grainBrush(context: Context, tilePx: Int): ShaderBrush? {
     val source = BitmapFactory.decodeResource(
@@ -429,38 +444,39 @@ private fun blurStyle(fill: Color, fallbackTint: Color, dimBackdrop: Boolean): H
 }
 
 /**
- * Shapes the shadow of an inset (negative-spread) layer. CSS shrinks the
- * shadow box and its corner radii by the spread magnitude; Compose's drop
- * shadow only grows positive spreads, so the inset is expressed in the shape.
+ * Shapes one CSS box-shadow layer. CSS adjusts the shadow box and its corner
+ * radii by the spread: negative spread insets them (the chrome stack lift's
+ * negative spread) and positive spread expands them.
  */
-private data class InsetGlassShape(
+private data class SpreadGlassShape(
     private val base: Shape,
-    private val inset: Dp,
+    private val spread: Dp,
 ) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
-        val insetPx = with(density) { inset.toPx() }
+        val spreadPx = with(density) { spread.toPx() }
+        if (spreadPx == 0f) return base.createOutline(size, layoutDirection, density)
         return when (val outline = base.createOutline(size, layoutDirection, density)) {
             is Outline.Rectangle -> {
                 val rect = outline.rect
-                val left = rect.left + insetPx
-                val top = rect.top + insetPx
-                val right = max(left, rect.right - insetPx)
-                val bottom = max(top, rect.bottom - insetPx)
+                val left = rect.left - spreadPx
+                val top = rect.top - spreadPx
+                val right = max(left, rect.right + spreadPx)
+                val bottom = max(top, rect.bottom + spreadPx)
                 Outline.Rectangle(Rect(left, top, right, bottom))
             }
             is Outline.Rounded -> {
                 val round = outline.roundRect
-                val left = round.left + insetPx
-                val top = round.top + insetPx
-                val right = max(left, round.right - insetPx)
-                val bottom = max(top, round.bottom - insetPx)
-                fun insetCorner(corner: CornerRadius) = CornerRadius(
-                    (corner.x - insetPx).coerceAtLeast(0f),
-                    (corner.y - insetPx).coerceAtLeast(0f),
+                val left = round.left - spreadPx
+                val top = round.top - spreadPx
+                val right = max(left, round.right + spreadPx)
+                val bottom = max(top, round.bottom + spreadPx)
+                fun spreadCorner(corner: CornerRadius) = CornerRadius(
+                    (corner.x + spreadPx).coerceAtLeast(0f),
+                    (corner.y + spreadPx).coerceAtLeast(0f),
                 )
                 Outline.Rounded(
                     RoundRect(
@@ -468,10 +484,10 @@ private data class InsetGlassShape(
                         top = top,
                         right = right,
                         bottom = bottom,
-                        topLeftCornerRadius = insetCorner(round.topLeftCornerRadius),
-                        topRightCornerRadius = insetCorner(round.topRightCornerRadius),
-                        bottomRightCornerRadius = insetCorner(round.bottomRightCornerRadius),
-                        bottomLeftCornerRadius = insetCorner(round.bottomLeftCornerRadius),
+                        topLeftCornerRadius = spreadCorner(round.topLeftCornerRadius),
+                        topRightCornerRadius = spreadCorner(round.topRightCornerRadius),
+                        bottomRightCornerRadius = spreadCorner(round.bottomRightCornerRadius),
+                        bottomLeftCornerRadius = spreadCorner(round.bottomLeftCornerRadius),
                     ),
                 )
             }
@@ -481,16 +497,155 @@ private data class InsetGlassShape(
 }
 
 /**
- * CSS blur radius is `2 * sigma`, while Compose's drop shadow feeds the
- * radius to Android's `BlurMaskFilter`, which maps `r` to `sigma = 0.57735 *
- * r + 0.5` px. Convert the CSS blur radius to the mask radius that renders
- * the same Gaussian at the current density.
+ * CSS blur radius is `2 * sigma`, while Android's `BlurMaskFilter` maps the
+ * mask radius `r` to `sigma = 0.57735 * r + 0.5` px. Convert the CSS blur
+ * radius to the mask radius that renders the same Gaussian at the current
+ * density. The result is in pixels.
  */
-private fun cssShadowMaskRadius(blur: Dp, density: Density): Dp {
-    if (blur.value <= 0f) return 0.dp
+private fun cssShadowMaskRadiusPx(blur: Dp, density: Density): Float {
+    if (blur.value <= 0f) return 0f
     val blurPx = with(density) { blur.toPx() }
-    val maskPx = ((blurPx / 2f - 0.5f) / 0.57735026f).coerceAtLeast(0f)
-    return with(density) { maskPx.toDp() }
+    return ((blurPx / 2f - 0.5f) / 0.57735026f).coerceAtLeast(0f)
+}
+
+private fun Outline.toAndroidPath(): android.graphics.Path = when (this) {
+    is Outline.Rectangle -> android.graphics.Path().apply {
+        addRect(rect.left, rect.top, rect.right, rect.bottom, android.graphics.Path.Direction.CW)
+    }
+    is Outline.Rounded -> android.graphics.Path().apply {
+        val round = roundRect
+        addRoundRect(
+            android.graphics.RectF(round.left, round.top, round.right, round.bottom),
+            floatArrayOf(
+                round.topLeftCornerRadius.x,
+                round.topLeftCornerRadius.y,
+                round.topRightCornerRadius.x,
+                round.topRightCornerRadius.y,
+                round.bottomRightCornerRadius.x,
+                round.bottomRightCornerRadius.y,
+                round.bottomLeftCornerRadius.x,
+                round.bottomLeftCornerRadius.y,
+            ),
+            android.graphics.Path.Direction.CW,
+        )
+    }
+    is Outline.Generic -> android.graphics.Path(path.asAndroidPath())
+}
+
+private data class GlassShadowLayer(
+    val image: ImageBitmap,
+    val left: Int,
+    val top: Int,
+    val alpha: Float,
+)
+
+/**
+ * Builds one CSS lift as an exterior-only shadow bitmap. The shadow path is
+ * the surface shape adjusted by the spread, moved down by the lift offset,
+ * blurred with `BlurMaskFilter` and drawn into an alpha-only bitmap. The
+ * surface's own outline is then cleared from that bitmap, so the shadow can
+ * never bleed under a translucent fill (Sub, Field or Track); only the
+ * exterior shadow remains, matching CSS `box-shadow` clipping to outside the
+ * border box. The bitmap is padded for the blur tail and drawn at its
+ * possibly negative offset so nothing is clipped to the layout bounds.
+ */
+private fun buildGlassShadowLayer(
+    shape: Shape,
+    surfacePath: android.graphics.Path,
+    lift: GlassLift,
+    shadowAlpha: Float,
+    size: Size,
+    layoutDirection: LayoutDirection,
+    density: Density,
+): GlassShadowLayer? {
+    val alpha = (lift.alpha * shadowAlpha).coerceIn(0f, 1f)
+    if (alpha <= 0f || size.width <= 0f || size.height <= 0f) return null
+    val outline = SpreadGlassShape(shape, lift.spread)
+        .createOutline(size, layoutDirection, density)
+    val maskRadiusPx = cssShadowMaskRadiusPx(lift.blur, density)
+    val blurPad = if (maskRadiusPx > 0f) maskRadiusPx * 2f + 1f else 1f
+    val offsetYPx = with(density) { lift.offsetY.toPx() }
+    val bounds = outline.bounds
+    val left = floor(bounds.left - blurPad).toInt()
+    val top = floor(bounds.top + offsetYPx - blurPad).toInt()
+    val right = ceil(bounds.right + blurPad).toInt()
+    val bottom = ceil(bounds.bottom + offsetYPx + blurPad).toInt()
+    val width = right - left
+    val height = bottom - top
+    if (width <= 0 || height <= 0) return null
+
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
+    val canvas = android.graphics.Canvas(bitmap)
+    val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.BLACK
+        style = Paint.Style.FILL
+        if (maskRadiusPx > 0f) {
+            maskFilter = BlurMaskFilter(maskRadiusPx, BlurMaskFilter.Blur.NORMAL)
+        }
+    }
+    val shadowPath = outline.toAndroidPath()
+    canvas.save()
+    canvas.translate(-left.toFloat(), -top.toFloat() + offsetYPx)
+    canvas.drawPath(shadowPath, shadowPaint)
+    canvas.restore()
+
+    val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+    }
+    canvas.save()
+    canvas.translate(-left.toFloat(), -top.toFloat())
+    canvas.drawPath(surfacePath, clearPaint)
+    canvas.restore()
+    return GlassShadowLayer(
+        image = bitmap.asImageBitmap(),
+        left = left,
+        top = top,
+        alpha = alpha,
+    )
+}
+
+/**
+ * Applies the CSS lift layers as exterior-only shadows. The reversed list is
+ * drawn in CSS order (first-listed shadow on top), and the caller's clip and
+ * fill resolve after the shadow has already painted behind them.
+ */
+private fun Modifier.exteriorGlassLift(
+    shape: Shape,
+    lifts: List<GlassLift>,
+    shadowColor: Color,
+): Modifier {
+    if (lifts.isEmpty()) return this
+    return drawWithCache {
+        if (size.width <= 0f || size.height <= 0f) {
+            return@drawWithCache onDrawBehind {}
+        }
+        val density: Density = this
+        val surfacePath = shape
+            .createOutline(size, layoutDirection, density)
+            .toAndroidPath()
+        val tint = ColorFilter.tint(shadowColor.copy(alpha = 1f))
+        val layers = lifts.asReversed().mapNotNull { lift ->
+            buildGlassShadowLayer(
+                shape = shape,
+                surfacePath = surfacePath,
+                lift = lift,
+                shadowAlpha = shadowColor.alpha,
+                size = size,
+                layoutDirection = layoutDirection,
+                density = density,
+            )
+        }
+        onDrawBehind {
+            layers.forEach { layer ->
+                drawImage(
+                    image = layer.image,
+                    topLeft = Offset(layer.left.toFloat(), layer.top.toFloat()),
+                    alpha = layer.alpha,
+                    colorFilter = tint,
+                )
+            }
+        }
+    }
 }
 
 /**
@@ -499,8 +654,9 @@ private fun cssShadowMaskRadius(blur: Dp, density: Density): Dp {
  * - Not in glass scope, or glass off: the opaque rung named by [fallback],
  *   with the usual hairline on panel/sub tiers. No blur, sheen or lift.
  * - Glass on: the 9dp blur (panel tier only) with the tier's fill, the top
- *   sheen inset one border inside the hairline, the CSS box-shadow lift(s);
- *   sub/control/track/field are tint, sheen, inset edge and sub lift only.
+ *   sheen inset one border inside the hairline, and the CSS box-shadow
+ *   lift(s) painted only outside the surface outline; sub/control/track/field
+ *   are tint, sheen, inset edge and sub lift only.
  * - A device without backdrop blur keeps the glass fill, sheen and lift and
  *   drops only the blur pass ("glass without blur").
  */
@@ -523,36 +679,21 @@ private fun Modifier.glassSurface(
     val layoutDirection = LocalLayoutDirection.current
     val trackBorder = controlOutlineColor()
 
-    var result = this
-    if (glass != null) {
-        val density = LocalDensity.current
-        val lifts = when (tier) {
-            GlassTier.Panel, GlassTier.Sheet, GlassTier.Menu -> listOf(glass.colors.lift)
-            GlassTier.Sub, GlassTier.Field, GlassTier.Track -> listOf(glass.colors.subLift)
-            GlassTier.Chrome -> if (stackLift) glass.colors.chromeLift else emptyList()
-            GlassTier.Tint, GlassTier.Tile -> emptyList()
-        }
-        // Inner modifiers draw last, so apply the reversed list to keep the
-        // CSS first-listed shadow on top.
-        lifts.asReversed().forEach { layer ->
-            val shadowShape = if (layer.spread.value < 0f) {
-                InsetGlassShape(base = shape, inset = (-layer.spread.value).dp)
-            } else {
-                shape
+    val liftModifier = remember(shape, tier, stackLift, glass?.colors) {
+        val liftColors = glass?.colors
+        if (liftColors == null) {
+            Modifier
+        } else {
+            val lifts = when (tier) {
+                GlassTier.Panel, GlassTier.Sheet, GlassTier.Menu -> listOf(liftColors.lift)
+                GlassTier.Sub, GlassTier.Field, GlassTier.Track -> listOf(liftColors.subLift)
+                GlassTier.Chrome -> if (stackLift) liftColors.chromeLift else emptyList()
+                GlassTier.Tint, GlassTier.Tile -> emptyList()
             }
-            result = result.dropShadow(
-                shape = shadowShape,
-                shadow = Shadow(
-                    radius = cssShadowMaskRadius(layer.blur, density),
-                    color = glass.colors.shadow,
-                    spread = if (layer.spread.value > 0f) layer.spread else 0.dp,
-                    offset = DpOffset(0.dp, layer.offsetY),
-                    alpha = layer.alpha,
-                ),
-            )
+            Modifier.exteriorGlassLift(shape, lifts, liftColors.shadow)
         }
     }
-    result = result.clip(shape)
+    var result = this.then(liftModifier).clip(shape)
 
     val blurTier = tier == GlassTier.Panel ||
         tier == GlassTier.Sheet ||
@@ -782,14 +923,17 @@ fun GlassSheetBody(
             ),
     ) {
         // ClyTrade's sheet pill: h-1 w-9 rounded-full bg-outline-variant,
-        // with Material's 22dp vertical spacing preserved.
+        // with Material's 22dp vertical spacing preserved and a localized
+        // drag-handle description for accessibility.
+        val handleDescription = stringResource(R.string.sheet_drag_handle)
         Box(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(vertical = 22.dp)
                 .size(width = 36.dp, height = 4.dp)
                 .clip(PillShape)
-                .background(MaterialTheme.colorScheme.outlineVariant),
+                .background(MaterialTheme.colorScheme.outlineVariant)
+                .semantics { contentDescription = handleDescription },
         )
         Column(
             modifier = Modifier

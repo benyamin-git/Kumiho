@@ -273,7 +273,7 @@ class AccountAccountsScreenTest {
             ),
         )
 
-        rule.onNodeWithText("Redirect URL").assertIsDisplayed()
+        rule.onNodeWithText("REDIRECT URL").assertIsDisplayed()
         rule.onNodeWithTag(AccountTags.BROWSER_PASTE_FIELD).assertIsDisplayed()
         rule.onNodeWithTag(AccountTags.BROWSER_PASTE_ERROR).assertIsDisplayed()
         rule.onNodeWithTag(AccountTags.BROWSER_PASTE_SUBMIT).performClick()

@@ -907,6 +907,10 @@
     <string name="settings_update_failure_apk">The downloaded file is not a valid Kumiho update.</string>
     <string name="settings_update_failure_install">Android could not open its installer.</string>
 
+    <!-- Shared field and sheet accessibility. -->
+    <string name="field_error_invalid">Invalid value</string>
+    <string name="sheet_drag_handle">Sheet drag handle</string>
+
     <string name="update_prompt_title">Kumiho %1$s is available</string>
     <string name="update_prompt_body">Download and install the update from GitHub? Your accounts and settings stay.</string>
     <string name="update_prompt_release_body">This release has no APK asset. Open the release page to download it.</string>

@@ -274,7 +274,7 @@ private fun SearchField(
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
                 .testTag(LocationsTags.SEARCH),
-            label = { Text(stringResource(R.string.locations_search_label)) },
+            label = stringResource(R.string.locations_search_label),
             placeholder = { Text(stringResource(R.string.locations_search_placeholder)) },
             singleLine = true,
             trailingIcon = {

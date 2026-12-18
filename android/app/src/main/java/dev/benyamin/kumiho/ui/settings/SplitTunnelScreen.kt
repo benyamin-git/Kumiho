@@ -568,7 +568,7 @@ private fun SearchField(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(SplitTunnelTags.SEARCH),
-        label = { Text(stringResource(R.string.split_search_label)) },
+        label = stringResource(R.string.split_search_label),
         singleLine = true,
         trailingIcon = {
             if (query.isNotEmpty()) {

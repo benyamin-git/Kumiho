@@ -663,7 +663,7 @@ private fun RenameAccountDialog(
             KumihoTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text(stringResource(R.string.account_rename_label)) },
+                label = stringResource(R.string.account_rename_label),
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()

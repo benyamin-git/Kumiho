@@ -9,7 +9,9 @@ import dev.chrisbanes.haze.HazeState
 
 /**
  * One CSS box-shadow lift layer: a `0 offset-y blur spread` black shadow at
- * [alpha], copied verbatim from ClyTrade v0.13.3's rules.
+ * [alpha], copied verbatim from ClyTrade v0.13.3's rules. The phone material
+ * paints it only outside the surface outline, so translucent fills never
+ * receive the shadow.
  */
 @Immutable
 data class GlassLift(

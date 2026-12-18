@@ -195,7 +195,7 @@ fun SignInPane(
                 KumihoTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text(stringResource(R.string.sign_in_email_label)) },
+                    label = stringResource(R.string.sign_in_email_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(
@@ -255,7 +255,7 @@ fun SignInPane(
                 KumihoTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text(stringResource(R.string.sign_in_password_label)) },
+                    label = stringResource(R.string.sign_in_password_label),
                     singleLine = true,
                     enabled = !state.busy,
                     visualTransformation = PasswordVisualTransformation(),
@@ -337,7 +337,7 @@ fun SignInPane(
                 KumihoTextField(
                     value = code,
                     onValueChange = { code = it },
-                    label = { Text(stringResource(R.string.sign_in_code_label)) },
+                    label = stringResource(R.string.sign_in_code_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(
@@ -414,7 +414,7 @@ fun SignInPane(
                 KumihoTextField(
                     value = captcha,
                     onValueChange = { captcha = it },
-                    label = { Text(stringResource(R.string.sign_in_captcha_label)) },
+                    label = stringResource(R.string.sign_in_captcha_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(

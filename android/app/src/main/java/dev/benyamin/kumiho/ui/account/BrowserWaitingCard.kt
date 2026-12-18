@@ -174,7 +174,7 @@ fun BrowserWaitingCard(
             KumihoTextField(
                 value = pasteValue,
                 onValueChange = onPasteChange,
-                label = { Text(stringResource(R.string.browser_waiting_paste_label)) },
+                label = stringResource(R.string.browser_waiting_paste_label),
                 singleLine = false,
                 minLines = 1,
                 maxLines = 3,

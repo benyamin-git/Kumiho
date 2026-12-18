@@ -563,7 +563,7 @@ fun BlockedRegionGuideContent(
                             KumihoTextField(
                                 value = state.relayUrl,
                                 onValueChange = actions.onRelayUrlChange,
-                                label = { Text(stringResource(R.string.guide_relay_url)) },
+                                label = stringResource(R.string.guide_relay_url),
                                 singleLine = true,
                                 textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
                                 modifier = Modifier.fillMaxWidth(),
@@ -579,7 +579,7 @@ fun BlockedRegionGuideContent(
                             KumihoTextField(
                                 value = state.relayToken,
                                 onValueChange = actions.onRelayTokenChange,
-                                label = { Text(stringResource(R.string.guide_relay_token)) },
+                                label = stringResource(R.string.guide_relay_token),
                                 singleLine = true,
                                 textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
                                 modifier = Modifier.fillMaxWidth(),

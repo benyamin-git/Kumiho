@@ -298,7 +298,7 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
         KumihoTextField(
             value = state.search,
             onValueChange = actions.onSearchChange,
-            label = { Text(stringResource(R.string.logs_search_label)) },
+            label = stringResource(R.string.logs_search_label),
             singleLine = true,
             trailingIcon = {
                 if (state.search.isNotEmpty()) {

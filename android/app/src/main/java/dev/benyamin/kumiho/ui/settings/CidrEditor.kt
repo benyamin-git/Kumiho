@@ -52,7 +52,7 @@ fun CidrEditor(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(SettingsTags.DIALOG_FIELD),
-            label = { Text(stringResource(R.string.settings_cidr_label)) },
+            label = stringResource(R.string.settings_cidr_label),
             enabled = enabled,
             isError = invalid != null,
             minLines = 3,
