@@ -430,49 +430,75 @@ them locally for any change under `android/`, `mobile/` or
   0% / 52% / 78%; Light `rgba(53,99,156,.32)` → `.15`, Dark
   `rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular
   vignette (`circle 75vmax at 50% 46%`, transparent 55%; Light
-  `rgba(28,28,28,.16)`, Dark/OLED black `.45`) and a static 160 px grain
-  tile at 4% Light / 3% Dark/OLED. No paper scrim; the cool pool stays
+  `rgba(28,28,28,.16)`, Dark/OLED black `.45`) and ClyTrade's exact SVG
+  `feTurbulence` (`baseFrequency=0.9`, one octave, `stitchTiles=stitch`,
+  `saturate=0`) rasterized to `res/drawable-nodpi/glass_grain.png` (640 px,
+  from a scaled `viewBox`), tiled at 160 dp at 4% Light / 3% Dark/OLED.
+  The grain is mean-neutral with per-pixel alpha; the cool pool stays
   fixed to the default blue and never follows the active accent. One
   9 dp blur tier (`9dp saturate 115%`) for chrome, panel, sheet and menu;
   sub, tint, field and track are fill, 160deg sheen and hairline only.
   ClyTrade v0.13.3 tokens copied per theme: `glass-panel` (Light white
   .36, Dark/OLED `#141414` .14), `glass-sheet` (white .74, .14, .14),
   `glass-menu` (.64, .68, .68), `glass-chrome` (.64, .68 `#141414`, .68
-  black), `glass-panel-sub` (.24, .10 `#0a0a0a`, .10), `glass-tint`
+  black), `glass-panel-sub` (.24, `.10` `#0a0a0a`, .10), `glass-tint`
   (.18, .055, .06), `glass-tile` (.045, .045, .06), `glass-hover`,
   `glass-sheen`/`glass-sheen-sub`, `glass-edge`, control
-  sheen/soft/edge/shade, lift 14 dp (.07/.22/.22), sub lift 2 dp and
-  chrome lift (8 dp/.16, 10 dp/.50, 8 dp/.35). A sheet, dialog or menu
-  samples the whole-screen Haze source across its window; page cards
-  sample the quiet field. Chrome is one floating stack: the shell top
-  bar (`KumihoTopBar`) and bottom bar/rail use the glass-chrome fill,
-  blur and panel sheen with one chrome stack lift; the top bar floats
-  over scrolling content, the scroll areas are offset by the chrome
-  height through `LocalShellInsets`, and stacked bars draw only the 1 px
-  `outline-soft` divider between them — the last bar has no border in
-  glass-on. Off/unavailable restores opaque `surface-container-low` bars
-  with per-bar `outline-soft` hairlines and drops the stack lift.
+  sheen/soft/edge/shade, and the exact CSS lifts (`GlassLift`: panel/sheet/
+  menu `0 14px 36px` `.07`/`.22`/`.22`, sub/field/track `0 2px 10px` `.12`,
+  chrome two layers Light `0 8px 20px -6px .16, 0 2px 6px .04`, Dark
+  `0 10px 24px -8px .50, 0 2px 8px .24`, OLED `0 8px 20px -6px .35,
+  0 2px 6px .18`). Lifts use `Modifier.dropShadow` with an inset shape for
+  negative spread and convert CSS blur radius to Android `BlurMaskFilter`
+  sigma; tint/tile cast none and glass-off drops lifts. Lit top edges and
+  control edge/shade lines are inset one full 1 dp border inside the
+  outer hairline. A sheet, dialog or menu samples the whole-screen Haze
+  source across its window; page cards sample the quiet field. Chrome is
+  one floating stack: the shell top bar (`KumihoTopBar`) and bottom
+  bar/rail use the glass-chrome fill, blur and panel sheen with one chrome
+  stack lift; the top bar floats over scrolling content, the scroll areas
+  are offset by the chrome height through `LocalShellInsets`, and stacked
+  bars draw only the 1 px `outline-soft` divider between them — the last
+  bar has no border in glass-on. Off/unavailable restores opaque
+  `surface-container-low` bars with per-bar `outline-soft` hairlines and
+  drops the stack lift. Sheets and dialogs share ClyTrade's 50% modal
+  scrim (`GlassScrimAlpha`; sheet `scrimColor`, dialog
+  `DialogProperties.scrimAlpha`) and the sheet Haze effects bake that 50%
+  black scrim into the sampled backdrop before the sheet fill; menus get
+  no scrim. Overlay windows (dialogs, sheets, dropdown menus, the browser
+  dialog) capture and re-provide `LocalContext`, `LocalConfiguration` and
+  `LocalLayoutDirection` inside their content (`rememberOverlayLocals`/
+  `ProvideOverlayLocals`) so Persian strings and RTL stay intact. The
+  sheet drag handle is a 36 × 4 dp `outline-variant` pill with Material's
+  22 dp vertical spacing. Text fields put their label above and apply
+  `glassField` only to the input/outline box; selected chips are solid
+  primary without `glassTint`; unselected chips and the Logs Follow/Clear
+  buttons use `controlOutlineColor()`.
   Coverage: panel cards (`KumihoCard` panel, dashboard rates/facts,
   diagnostics service/split, setup permission/always-on, browser waiting
   card), glass sheets (`GlassSheetBody`, 16 dp top radius), glass dialogs
-  (`KumihoAlertDialog`, 16 dp), glass menus (`KumihoDropdownMenu`),
-  sub panels (grouped settings, locations server/fastest rows, guide
-  cards, diagnostics checks, split mode cards and notice banners),
-  control tint (chips, status chips, tonal buttons, account method
-  badges, icon fallback tiles), glass fields on every input and
-  glass-track segmented controls (solid primary active option with
-  check). Control borders use `control-outline` (`outline-variant`
-  glass-on, theme `outline` glass-off). Solid exceptions: switches,
-  theme preview/selection cards, accent feature panels, the opaque rung-1
-  logs console and the WebView. The Settings **Appearance** block's
-  **Glass effects** switch defaults on and resolves from DataStore before
-  first paint; off hides the field, maps panel/sub/chrome to rung 2,
+  (`KumihoAlertDialog` rebuilt on `BasicAlertDialog` with the same layout),
+  glass menus (`KumihoDropdownMenu`), sub panels (grouped settings,
+  locations server/fastest rows, guide cards, diagnostics checks, split
+  mode cards and notice banners), control tint (chips, status chips,
+  tonal buttons, account method badges, icon fallback tiles), glass fields
+  on every input and glass-track segmented controls (solid primary active
+  option with check). Control borders use `control-outline`
+  (`outline-variant` glass-on, theme `outline` glass-off). Solid exceptions:
+  switches, theme preview/selection cards, accent feature panels, the
+  opaque rung-1 logs console and the WebView. The Settings **Appearance**
+  block's **Glass effects** switch defaults on and resolves from DataStore
+  before first paint; off hides the field, maps panel/sub/chrome to rung 2,
   sheet rung 4, menu/tint/track rung 3 and field rung 1, and switches
   control borders to the theme outline. Without backdrop blur the field,
   fills, sheen and lift remain and only the blur pass drops ("glass
-  without blur"). `GlassTokensTest` pins the 22 tokens and the
-  control-outline and composite contrast. GUI, TUI and TV glass remain
-  out of scope.
+  without blur"). `GlassTokensTest` pins the 22 tokens, the CSS lift
+  geometry, and control-outline/composite contrast. Deliberate departures:
+  Settings enum rows keep the modal glass radio editor instead of
+  ClyTrade's combobox listbox, the setup action bar samples the field
+  rather than page content, and Persian screenshot captures run under
+  `GlassRoot` with glass-on dialog and More-sheet shots plus glass-off
+  overlay shots. GUI, TUI and TV glass remain out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the
   ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
   theme with a solid real-token miniature, a three-per-row accent grid with

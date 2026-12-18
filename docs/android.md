@@ -239,12 +239,22 @@ state word beside it is the service's own state:
 The whole phone app sits on one static quiet field: one centered cool pool
 (`circle 62dvh at 50% 46%`; Light `rgba(53,99,156,.32)` → `.15`, Dark
 `rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular vignette
-(Light `rgba(28,28,28,.16)`, Dark/OLED black `.45` from 55%) and a static
-grain tile at 4% Light / 3% Dark/OLED, with no paper scrim. The pool stays
-fixed to the default blue whatever the active accent. One Haze-backed glass
-material at a single 9 dp blur (`9dp saturate 115%`) covers the floating
+(Light `rgba(28,28,28,.16)`, Dark/OLED black `.45` from 55%) and ClyTrade's
+exact SVG `feTurbulence` grain (`baseFrequency=0.9`, one octave, stitched,
+desaturated) rasterized to a 640 px `drawable-nodpi` tile and tiled at 160 dp
+at 4% Light / 3% Dark/OLED. The grain is mean-neutral and subtle; the pool
+stays fixed to the default blue whatever the active accent. One Haze-backed
+glass material at a single 9 dp blur (`9dp saturate 115%`) covers the floating
 chrome stack, page panels, sheets, dialogs and menus; sub panels, control
 tints, fields and segmented tracks are fill, 160deg sheen and hairline only.
+The lit top edge and control top/bottom edge sit one full 1 dp border inside
+the outer hairline (`inset 0 1px 0` at `stroke + stroke/2`), never under the
+border. Lifts are the exact CSS box-shadows (`0 14px 36px rgba(0,0,0,.07)`
+Light / `.22` Dark and OLED for panel/sheet/menu; `0 2px 10px rgba(0,0,0,.12)`
+for sub/field/track; the two-layer chrome stack lift with its negative spread,
+e.g. Light `0 8px 20px -6px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.04)`),
+rendered as Gaussian shadows converted from CSS blur to Android sigma rather
+than Material elevation shadows; tint and tile tiers cast none.
 The top bar and bottom bar/rail use the ClyTrade `glass-chrome` fill (Light
 `.64` white, Dark `.68` `#141414`, OLED `.68` black), the top bar floats over
 scrolling content whose scroll areas are offset by the chrome height, and the
@@ -252,15 +262,29 @@ stack casts one lift; the last bar has no border while glass is on. ClyTrade
 v0.13.3's per-theme panel, sheet, menu, sub, tint, tile, sheen, hover, lift
 and grain tokens are copied in `ui/theme/Glass.kt`; control borders use
 `control-outline` (`outline-variant` glass-on, theme `outline` glass-off).
-Sheets and dialogs sample the whole-screen Haze source across their dialog
-window with the sheet fill (`glass-sheet`), menus use the denser
-`glass-menu` fill, and page cards sample the field. The Home accent deck,
-switches, theme preview cards, log console and WebView stay solid. The
-**Appearance** block in Settings carries the theme, accent, font and **Glass
-effects** switch; glass defaults on, and turning it off hides the field and
-returns every surface to its opaque rung with the theme-outline control
-borders. On devices where backdrop blur is unavailable the field, fills,
-sheen and lift stay and only the blur pass is dropped.
+Sheets and dialogs use ClyTrade's 50% modal scrim (`bg-scrim/50`) — the
+sheet passes it as `scrimColor` and the dialog as `DialogProperties.scrimAlpha`
+— and their Haze plate samples the whole-screen source with that 50% black
+scrim baked in before the sheet fill (`glass-sheet`). Menus use the denser
+`glass-menu` fill without a scrim, and page cards sample the field. Overlay
+windows re-provide the captured localized context, configuration and layout
+direction inside the dialog/sheet/popup, so Persian strings and RTL survive
+those windows; the sheet's drag handle is a 36 × 4 dp `outline-variant` pill
+(`h-1 w-9 rounded-full`). Text fields put their label above and apply
+`glass-field` only to the input/outline box. Selected chips are solid primary
+with no glass tint; unselected chips and the Logs Follow/Clear buttons use
+`control-outline` so glass-off borders stay at theme `outline`. The Home accent deck, switches, theme preview cards, log console
+and WebView stay solid. The **Appearance** block in Settings carries the
+theme, accent, font and **Glass effects** switch; glass defaults on, and
+turning it off hides the field and returns every surface to its opaque rung
+with the theme-outline control borders. On devices where backdrop blur is
+unavailable the field, fills, sheen and lift stay and only the blur pass is
+dropped ("glass without blur"). Deliberate departures from ClyTrade: Settings
+enum rows keep the modal glass radio editor rather than a glass-field
+combobox listbox, the setup action bar samples the field rather than page
+content, and the Persian screenshot matrix now runs inside `GlassRoot` with
+glass-on dialog and More-sheet captures alongside the glass-off overlay
+captures.
 While connected the Ledger home shows the live down/up rates and the session
 total in a glass summary panel, then one glass fact panel. The panel lists the
 real location, server, exit IP with its country, DNS, IPv6 and quota;

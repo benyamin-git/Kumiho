@@ -140,6 +140,13 @@ class SettingsScreenshotsTest {
         rule.onNodeWithTag(SettingsTags.DIALOG_APPLY).performClick()
         rule.waitForIdle()
         capture(output, "editor")
+        // The same editor dialog with the material off: opaque dialog rung
+        // plus the 50% scrim and the same localized layout.
+        rule.runOnIdle { glass = false }
+        rule.waitForIdle()
+        capture(output, "editor-flat")
+        rule.runOnIdle { glass = true }
+        rule.waitForIdle()
     }
 
     private fun capture(output: File, scene: String) {

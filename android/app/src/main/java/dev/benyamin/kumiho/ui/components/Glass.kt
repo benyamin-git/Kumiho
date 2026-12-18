@@ -1,21 +1,31 @@
 package dev.benyamin.kumiho.ui.components
 
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -25,8 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -34,6 +47,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
@@ -41,19 +55,27 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
 import dev.benyamin.kumiho.ui.theme.GlassColors
+import dev.benyamin.kumiho.ui.theme.GlassScrimAlpha
 import dev.benyamin.kumiho.ui.theme.GlassState
 import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
 import dev.benyamin.kumiho.ui.theme.LocalGlass
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.PillShape
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.ui.theme.glassColors
 import dev.chrisbanes.haze.HazeInput
@@ -68,7 +90,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
-import kotlin.random.Random
 
 /**
  * The glass treatments (glass skill, ClyTrade v0.13.3): one material, one
@@ -89,6 +110,41 @@ data class ShellInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
 
 /** Chrome height prepared by the shell; zero outside it (previews, tests). */
 val LocalShellInsets = staticCompositionLocalOf { ShellInsets() }
+
+/**
+ * The localized context, configuration and layout direction captured outside
+ * an overlay window. Compose dialogs, sheets and popups compose in their own
+ * window and reset these platform locals to the Activity's, so every overlay
+ * must re-provide them inside its content. Otherwise Persian strings and RTL
+ * layout reset to the OS language and LTR there.
+ */
+data class OverlayLocals(
+    val context: Context,
+    val configuration: Configuration,
+    val layoutDirection: LayoutDirection,
+)
+
+/** Captures the app's localized platform locals before an overlay opens. */
+@Composable
+fun rememberOverlayLocals(): OverlayLocals {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val layoutDirection = LocalLayoutDirection.current
+    return remember(context, configuration, layoutDirection) {
+        OverlayLocals(context, configuration, layoutDirection)
+    }
+}
+
+/** Re-provides [locals] inside an overlay window's content. */
+@Composable
+fun ProvideOverlayLocals(locals: OverlayLocals, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalContext provides locals.context,
+        LocalConfiguration provides locals.configuration,
+        LocalLayoutDirection provides locals.layoutDirection,
+        content = content,
+    )
+}
 
 /**
  * The single phone glass root. It owns the haze states and resolves the
@@ -150,7 +206,7 @@ fun GlassRoot(
 
 /**
  * The quiet field: the page colour, one centered oversized cool pool, a
- * circular vignette and a static grain tile. Mounted once per full-screen
+ * circular vignette and the ClyTrade grain tile. Mounted once per full-screen
  * route; attached to the panel haze source so cards sample it.
  */
 @Composable
@@ -172,7 +228,10 @@ fun QuietField(
     glass: GlassColors,
     modifier: Modifier = Modifier,
 ) {
-    val grain = remember { grainBrush() }
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val tilePx = with(density) { GrainTileSize.roundToPx() }.coerceAtLeast(1)
+    val grain = remember(context, tilePx) { grainBrush(context, tilePx) }
     Canvas(modifier = modifier) {
         drawRect(background)
         val center = Offset(size.width * 0.50f, size.height * 0.46f)
@@ -201,27 +260,41 @@ fun QuietField(
                 radius = vignetteRadius,
             ),
         )
-        drawRect(brush = grain, alpha = glass.noiseOpacity)
+        if (grain != null) {
+            drawRect(brush = grain, alpha = glass.noiseOpacity)
+        }
     }
 }
 
-/** One device pixel of grain, tiled: dithers the pool's 8-bit bands. */
-private const val GrainTile = 160
+/** ClyTrade's `background-size: 160px 160px` grain tile, in dp. */
+private val GrainTileSize: Dp = 160.dp
 
-private fun grainBrush(): ShaderBrush {
-    val random = Random(1)
-    val pixels = IntArray(GrainTile * GrainTile) {
-        val value = random.nextInt(256)
-        (0xFF shl 24) or (value shl 16) or (value shl 8) or value
+/**
+ * The exact ClyTrade noise SVG (`feTurbulence fractalNoise baseFrequency=0.9
+ * numOctaves=1 stitchTiles=stitch` + `feColorMatrix saturate=0`) rasterized
+ * into a seamless 4x tile and scaled to 160dp. It carries per-pixel alpha and
+ * mean-neutral grey, so at 4%/3% opacity it dithers the pool without shifting
+ * its tone. Loaded from `drawable-nodpi`; the tile pixels match the CSS size.
+ */
+private fun grainBrush(context: Context, tilePx: Int): ShaderBrush? {
+    val source = BitmapFactory.decodeResource(
+        context.resources,
+        R.drawable.glass_grain,
+        BitmapFactory.Options().apply { inScaled = false },
+    ) ?: return null
+    val tile = if (source.width == tilePx && source.height == tilePx) {
+        source
+    } else {
+        Bitmap.createScaledBitmap(source, tilePx, tilePx, true).also {
+            if (it !== source) source.recycle()
+        }
     }
-    val bitmap = android.graphics.Bitmap.createBitmap(
-        GrainTile,
-        GrainTile,
-        android.graphics.Bitmap.Config.ARGB_8888,
-    )
-    bitmap.setPixels(pixels, 0, GrainTile, 0, 0, GrainTile, GrainTile)
     return ShaderBrush(
-        ImageShader(bitmap.asImageBitmap(), TileMode.Repeated, TileMode.Repeated),
+        ImageShader(
+            image = tile.asImageBitmap(),
+            tileModeX = TileMode.Repeated,
+            tileModeY = TileMode.Repeated,
+        ),
     )
 }
 
@@ -310,6 +383,10 @@ fun controlOutlineColor(): Color {
     return glass?.controlOutline ?: MaterialTheme.colorScheme.outline
 }
 
+/** The 50% modal scrim shared by sheets and dialogs (ClyTrade `bg-scrim/50`). */
+@Composable
+fun glassScrimColor(): Color = MaterialTheme.colorScheme.scrim.copy(alpha = GlassScrimAlpha)
+
 private fun resolvedSource(glass: GlassState, tier: GlassTier, source: GlassSource) =
     when (source) {
         GlassSource.Auto -> when (tier) {
@@ -323,23 +400,93 @@ private fun resolvedSource(glass: GlassState, tier: GlassTier, source: GlassSour
     }
 
 @Composable
-private fun blurStyle(fill: Color, fallbackTint: Color): HazeBlurStyle {
+private fun blurStyle(fill: Color, fallbackTint: Color, dimBackdrop: Boolean): HazeBlurStyle {
     val saturation = remember { ColorMatrix().apply { setToSaturation(1.15f) } }
     val filter = remember(saturation) { ColorFilter.colorMatrix(saturation) }
-    return remember(fill, fallbackTint, filter) {
+    return remember(fill, fallbackTint, dimBackdrop, filter) {
+        val effects = buildList {
+            add(HazeColorEffect.colorFilter(filter))
+            // Modal sheets sit over the same 50% scrim sibling as ClyTrade,
+            // but their Haze source is the un-scrimmed Activity window, so
+            // darken the blurred page before the sheet fill composites.
+            if (dimBackdrop) {
+                add(HazeColorEffect.tint(Color.Black.copy(alpha = GlassScrimAlpha)))
+            }
+            add(HazeColorEffect.tint(fill))
+        }
         HazeBlurStyle {
             blurRadius(GlassBlurRadius)
             noiseFactor(0f)
             backgroundColor(Color.Transparent)
-            colorEffects(
-                listOf(
-                    HazeColorEffect.colorFilter(filter),
-                    HazeColorEffect.tint(fill),
-                ),
-            )
+            colorEffects(effects)
             fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
         }
     }
+}
+
+/**
+ * Shapes the shadow of an inset (negative-spread) layer. CSS shrinks the
+ * shadow box and its corner radii by the spread magnitude; Compose's drop
+ * shadow only grows positive spreads, so the inset is expressed in the shape.
+ */
+private data class InsetGlassShape(
+    private val base: Shape,
+    private val inset: Dp,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val insetPx = with(density) { inset.toPx() }
+        return when (val outline = base.createOutline(size, layoutDirection, density)) {
+            is Outline.Rectangle -> {
+                val rect = outline.rect
+                val left = rect.left + insetPx
+                val top = rect.top + insetPx
+                val right = max(left, rect.right - insetPx)
+                val bottom = max(top, rect.bottom - insetPx)
+                Outline.Rectangle(Rect(left, top, right, bottom))
+            }
+            is Outline.Rounded -> {
+                val round = outline.roundRect
+                val left = round.left + insetPx
+                val top = round.top + insetPx
+                val right = max(left, round.right - insetPx)
+                val bottom = max(top, round.bottom - insetPx)
+                fun insetCorner(corner: CornerRadius) = CornerRadius(
+                    (corner.x - insetPx).coerceAtLeast(0f),
+                    (corner.y - insetPx).coerceAtLeast(0f),
+                )
+                Outline.Rounded(
+                    RoundRect(
+                        left = left,
+                        top = top,
+                        right = right,
+                        bottom = bottom,
+                        topLeftCornerRadius = insetCorner(round.topLeftCornerRadius),
+                        topRightCornerRadius = insetCorner(round.topRightCornerRadius),
+                        bottomRightCornerRadius = insetCorner(round.bottomRightCornerRadius),
+                        bottomLeftCornerRadius = insetCorner(round.bottomLeftCornerRadius),
+                    ),
+                )
+            }
+            is Outline.Generic -> outline
+        }
+    }
+}
+
+/**
+ * CSS blur radius is `2 * sigma`, while Compose's drop shadow feeds the
+ * radius to Android's `BlurMaskFilter`, which maps `r` to `sigma = 0.57735 *
+ * r + 0.5` px. Convert the CSS blur radius to the mask radius that renders
+ * the same Gaussian at the current density.
+ */
+private fun cssShadowMaskRadius(blur: Dp, density: Density): Dp {
+    if (blur.value <= 0f) return 0.dp
+    val blurPx = with(density) { blur.toPx() }
+    val maskPx = ((blurPx / 2f - 0.5f) / 0.57735026f).coerceAtLeast(0f)
+    return with(density) { maskPx.toDp() }
 }
 
 /**
@@ -348,7 +495,8 @@ private fun blurStyle(fill: Color, fallbackTint: Color): HazeBlurStyle {
  * - Not in glass scope, or glass off: the opaque rung named by [fallback],
  *   with the usual hairline on panel/sub tiers. No blur, sheen or lift.
  * - Glass on: the 9dp blur (panel tier only) with the tier's fill, the top
- *   sheen, the hairline and one lift; sub/control/track/field are tint only.
+ *   sheen inset one border inside the hairline, the CSS box-shadow lift(s);
+ *   sub/control/track/field are tint, sheen, inset edge and sub lift only.
  * - A device without backdrop blur keeps the glass fill, sheen and lift and
  *   drops only the blur pass ("glass without blur").
  */
@@ -373,24 +521,30 @@ private fun Modifier.glassSurface(
 
     var result = this
     if (glass != null) {
-        val lift = when (tier) {
-            GlassTier.Panel, GlassTier.Sheet, GlassTier.Menu -> glass.colors.lift to glass.colors.liftAlpha
-            GlassTier.Sub, GlassTier.Field, GlassTier.Track ->
-                glass.colors.subLift to glass.colors.subLiftAlpha
-            GlassTier.Chrome -> if (stackLift) {
-                glass.colors.chromeLift to glass.colors.chromeLiftAlpha
-            } else {
-                null
-            }
-            GlassTier.Tint, GlassTier.Tile -> null
+        val density = LocalDensity.current
+        val lifts = when (tier) {
+            GlassTier.Panel, GlassTier.Sheet, GlassTier.Menu -> listOf(glass.colors.lift)
+            GlassTier.Sub, GlassTier.Field, GlassTier.Track -> listOf(glass.colors.subLift)
+            GlassTier.Chrome -> if (stackLift) glass.colors.chromeLift else emptyList()
+            GlassTier.Tint, GlassTier.Tile -> emptyList()
         }
-        if (lift != null) {
-            result = result.shadow(
-                elevation = lift.first,
-                shape = shape,
-                clip = false,
-                ambientColor = Color.Transparent,
-                spotColor = glass.colors.shadow.copy(alpha = lift.second),
+        // Inner modifiers draw last, so apply the reversed list to keep the
+        // CSS first-listed shadow on top.
+        lifts.asReversed().forEach { layer ->
+            val shadowShape = if (layer.spread.value < 0f) {
+                InsetGlassShape(shape = shape, inset = (-layer.spread.value).dp)
+            } else {
+                shape
+            }
+            result = result.dropShadow(
+                shape = shadowShape,
+                shadow = Shadow(
+                    radius = cssShadowMaskRadius(layer.blur, density),
+                    color = glass.colors.shadow,
+                    spread = if (layer.spread.value > 0f) layer.spread else 0.dp,
+                    offset = DpOffset(0.dp, layer.offsetY),
+                    alpha = layer.alpha,
+                ),
             )
         }
     }
@@ -406,6 +560,7 @@ private fun Modifier.glassSurface(
         val style = blurStyle(
             fill = fill,
             fallbackTint = fallback.copy(alpha = 0.96f),
+            dimBackdrop = tier == GlassTier.Sheet,
         )
         result = result.hazeBlur(
             input = HazeInput.Sources(resolvedSource(glass, tier, source)),
@@ -457,19 +612,22 @@ private fun Modifier.glassSurface(
             GlassTier.Chrome, GlassTier.Tile -> Color.Transparent
         }
         val stroke = 1.dp.toPx()
+        // One full 1dp border inside the outer hairline, matching CSS
+        // `inset 0 1px 0` below the 1px border.
+        val edgeInset = stroke + stroke / 2f
         if (topEdge != Color.Transparent) {
             drawLine(
                 color = topEdge,
-                start = Offset(0f, stroke / 2f),
-                end = Offset(size.width, stroke / 2f),
+                start = Offset(0f, edgeInset),
+                end = Offset(size.width, edgeInset),
                 strokeWidth = stroke,
             )
         }
         if (tier == GlassTier.Tint) {
             drawLine(
                 color = paintColors.controlShade,
-                start = Offset(0f, size.height - stroke / 2f),
-                end = Offset(size.width, size.height - stroke / 2f),
+                start = Offset(0f, size.height - edgeInset),
+                end = Offset(size.width, size.height - edgeInset),
                 strokeWidth = stroke,
             )
         }
@@ -600,10 +758,10 @@ fun Modifier.glassNotice(
 /**
  * The body of a modal sheet. Material's ModalBottomSheet opens its own dialog
  * window, so the quiet field is not drawable there; the plate samples the
- * whole-screen source across the window boundary at the same 9dp tier, with
- * the denser sheet fill. With glass off it is the opaque rung-4 fill.
+ * whole-screen source across the window boundary, with the 50% modal scrim
+ * baked into the sample before the denser sheet fill (matching ClyTrade's
+ * scrim sibling under the sheet). With glass off it is the opaque rung-4 fill.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassSheetBody(
     modifier: Modifier = Modifier,
@@ -619,8 +777,15 @@ fun GlassSheetBody(
                 source = GlassSource.Screen,
             ),
     ) {
-        BottomSheetDefaults.DragHandle(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+        // ClyTrade's sheet pill: h-1 w-9 rounded-full bg-outline-variant,
+        // with Material's 22dp vertical spacing preserved.
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(vertical = 22.dp)
+                .size(width = 36.dp, height = 4.dp)
+                .clip(PillShape)
+                .background(MaterialTheme.colorScheme.outlineVariant),
         )
         Column(
             modifier = Modifier
@@ -645,10 +810,10 @@ fun glassPageColor(): Color {
 
 /**
  * A floating chrome bar: fills with glass-chrome, blurs its captured source,
- * draws the panel sheen and one stack lift, and keeps no per-bar edge or
- * top-edge highlight. In glass-on only the divider between stacked bars (a
- * non-end bar on its bottom edge) shows; the last bar has no border. Off it
- * is the opaque rung with its per-bar hairline and no lift.
+ * draws the panel sheen and the two-layer stack lift, and keeps no per-bar
+ * edge or top-edge highlight. In glass-on only the divider between stacked
+ * bars (a non-end bar on its bottom edge) shows; the last bar has no border.
+ * Off it is the opaque rung with its per-bar hairline and no lift.
  */
 @Composable
 fun Modifier.glassChrome(
@@ -669,7 +834,29 @@ fun Modifier.glassChrome(
     stackLift = stackLift,
 )
 
-/** A glass prompt dialog: a sheet-tier plate over the app's modal scrim. */
+/** Copies the caller's DialogProperties while fixing the modal scrim. */
+private fun DialogProperties.withScrimAlpha(alpha: Float): DialogProperties = DialogProperties(
+    dismissOnBackPress = dismissOnBackPress,
+    dismissOnClickOutside = dismissOnClickOutside,
+    securePolicy = securePolicy,
+    usePlatformDefaultWidth = usePlatformDefaultWidth,
+    decorFitsSystemWindows = decorFitsSystemWindows,
+    windowTitle = windowTitle,
+    windowType = windowType,
+    windowToken = windowToken,
+    blurBehindRadius = blurBehindRadius,
+    backgroundBlurRadius = backgroundBlurRadius,
+    scrimAlpha = alpha,
+    windowShape = windowShape,
+)
+
+/**
+ * A glass prompt dialog: a sheet-tier plate over the app's 50% modal scrim.
+ * The dialog window re-provides the caller's localized context,
+ * configuration and layout direction, so Persian strings and RTL survive the
+ * new window; the window dim uses the same 50% scrim as the sheets.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun KumihoAlertDialog(
     onDismissRequest: () -> Unit,
@@ -682,27 +869,139 @@ fun KumihoAlertDialog(
     shape: Shape = MaterialTheme.shapes.large,
     properties: DialogProperties = DialogProperties(),
 ) {
-    AlertDialog(
+    val overlayLocals = rememberOverlayLocals()
+    BasicAlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
         modifier = modifier.glassTier(
             tier = GlassTier.Sheet,
             shape = shape,
             fallback = MaterialTheme.colorScheme.surfaceContainerHigh,
             source = GlassSource.Screen,
         ),
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        properties = properties,
-    )
+        properties = properties.withScrimAlpha(GlassScrimAlpha),
+    ) {
+        ProvideOverlayLocals(overlayLocals) {
+            AlertDialogPlate(
+                confirmButton = confirmButton,
+                dismissButton = dismissButton,
+                icon = icon,
+                title = title,
+                text = text,
+                shape = shape,
+            )
+        }
+    }
 }
 
-/** A menu popover: the panel blur with the denser glass-menu fill. */
+/**
+ * Mirrors Material 3's AlertDialogContent layout with house tokens: 24dp
+ * padding, headline title, bodyMedium supporting text and a wrapped action
+ * row that keeps confirm first while mirroring in RTL.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AlertDialogPlate(
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)?,
+    icon: (@Composable () -> Unit)?,
+    title: (@Composable () -> Unit)?,
+    text: (@Composable () -> Unit)?,
+    shape: Shape,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(shape = shape, color = Color.Transparent, tonalElevation = 0.dp) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            if (icon != null) {
+                CompositionLocalProvider(LocalContentColor provides scheme.secondary) {
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 16.dp)
+                            .align(Alignment.CenterHorizontally),
+                    ) {
+                        icon()
+                    }
+                }
+            }
+            if (title != null) {
+                CompositionLocalProvider(
+                    LocalContentColor provides scheme.onSurface,
+                    LocalTextStyle provides MaterialTheme.typography.headlineSmall,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 16.dp)
+                            .align(
+                                if (icon == null) {
+                                    Alignment.Start
+                                } else {
+                                    Alignment.CenterHorizontally
+                                },
+                            ),
+                    ) {
+                        title()
+                    }
+                }
+            }
+            if (text != null) {
+                CompositionLocalProvider(
+                    LocalContentColor provides scheme.onSurfaceVariant,
+                    LocalTextStyle provides MaterialTheme.typography.bodyMedium,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(bottom = 24.dp)
+                            .align(Alignment.Start),
+                    ) {
+                        text()
+                    }
+                }
+            }
+            Box(modifier = Modifier.align(Alignment.End)) {
+                CompositionLocalProvider(
+                    LocalContentColor provides scheme.primary,
+                    LocalTextStyle provides MaterialTheme.typography.labelLarge,
+                ) {
+                    AlertDialogButtons(
+                        confirmButton = confirmButton,
+                        dismissButton = dismissButton,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Material's FlowRow flip: confirm ends on the trailing side horizontally. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AlertDialogButtons(
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)?,
+) {
+    val direction = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides direction.flip()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                confirmButton()
+                dismissButton?.invoke()
+            }
+        }
+    }
+}
+
+private fun LayoutDirection.flip(): LayoutDirection = when (this) {
+    LayoutDirection.Ltr -> LayoutDirection.Rtl
+    LayoutDirection.Rtl -> LayoutDirection.Ltr
+}
+
+/**
+ * A menu popover: the panel blur with the denser glass-menu fill. The popup
+ * window re-provides the caller's locale and layout direction for its labels.
+ */
 @Composable
 fun KumihoDropdownMenu(
     expanded: Boolean,
@@ -712,6 +1011,7 @@ fun KumihoDropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.medium
+    val overlayLocals = rememberOverlayLocals()
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -727,6 +1027,10 @@ fun KumihoDropdownMenu(
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = null,
-        content = content,
-    )
+    ) {
+        val scope = this
+        ProvideOverlayLocals(overlayLocals) {
+            scope.content()
+        }
+    }
 }

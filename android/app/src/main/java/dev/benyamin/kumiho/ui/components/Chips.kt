@@ -30,7 +30,8 @@ import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 /**
  * A selectable chip, for filters and multi-choice rows. Unselected chips use
  * the control tint (glass-tint); selected chips keep the solid primary fill,
- * on-primary content and a check mark so the state is never colour-only.
+ * on-primary content and a check mark so the state is never colour-only. The
+ * idle border is the control-outline role so glass-off keeps a 3:1 hairline.
  */
 @Composable
 fun KumihoChip(
@@ -42,6 +43,7 @@ fun KumihoChip(
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
+    val controlBorder = controlOutlineColor()
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -58,7 +60,10 @@ fun KumihoChip(
         } else {
             null
         },
-        modifier = modifier.glassTint(shape),
+        // Selected chips are solid primary, never a glass tint; unselected
+        // chips carry the control tint. The idle hairline is the control
+        // outline role (outline-variant glass-on, theme outline glass-off).
+        modifier = if (selected) modifier else modifier.glassTint(shape),
         shape = shape,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Transparent,
@@ -72,7 +77,7 @@ fun KumihoChip(
         border = FilterChipDefaults.filterChipBorder(
             enabled = enabled,
             selected = selected,
-            borderColor = scheme.outlineVariant,
+            borderColor = controlBorder,
             selectedBorderColor = scheme.primary,
             borderWidth = 1.dp,
             selectedBorderWidth = 1.dp,

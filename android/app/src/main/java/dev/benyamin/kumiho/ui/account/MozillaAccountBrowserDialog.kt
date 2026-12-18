@@ -16,6 +16,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import dev.benyamin.kumiho.ui.components.ProvideOverlayLocals
+import dev.benyamin.kumiho.ui.components.rememberOverlayLocals
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.ThemeId
 
@@ -40,6 +42,7 @@ fun MozillaAccountBrowserDialog(
     onClose: () -> Unit,
     onUnavailable: () -> Unit,
 ) {
+    val overlayLocals = rememberOverlayLocals()
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(
@@ -49,26 +52,30 @@ fun MozillaAccountBrowserDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
-        ApplyDialogSystemBars()
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag(MozillaAccountBrowserDialogTags.HOST),
-            color = MaterialTheme.colorScheme.background,
-        ) {
-            Box(
+        // The dialog window resets platform locals to the Activity's; restore
+        // the app's localized context, configuration and RTL direction.
+        ProvideOverlayLocals(overlayLocals) {
+            ApplyDialogSystemBars()
+            Surface(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                    .testTag(MozillaAccountBrowserDialogTags.HOST),
+                color = MaterialTheme.colorScheme.background,
             ) {
-                MozillaAccountBrowserScreen(
-                    loginId = loginId,
-                    url = url,
-                    onRedirect = onRedirect,
-                    onClose = onClose,
-                    onUnavailable = onUnavailable,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing),
+                ) {
+                    MozillaAccountBrowserScreen(
+                        loginId = loginId,
+                        url = url,
+                        onRedirect = onRedirect,
+                        onClose = onClose,
+                        onUnavailable = onUnavailable,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }

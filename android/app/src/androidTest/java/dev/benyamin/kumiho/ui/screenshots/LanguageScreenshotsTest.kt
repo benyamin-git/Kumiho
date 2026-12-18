@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.benyamin.kumiho.BuildConfig
@@ -49,6 +51,8 @@ import dev.benyamin.kumiho.ui.dashboard.DashboardPhase
 import dev.benyamin.kumiho.ui.dashboard.DashboardScreen
 import dev.benyamin.kumiho.ui.dashboard.DashboardState
 import dev.benyamin.kumiho.ui.dashboard.LocationLoad
+import dev.benyamin.kumiho.ui.components.GlassRoot
+import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsActions
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsScreen
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsUiState
@@ -72,6 +76,7 @@ import dev.benyamin.kumiho.ui.shell.AppShell
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.MoreRoute
 import dev.benyamin.kumiho.ui.shell.ShellNavState
+import dev.benyamin.kumiho.ui.shell.ShellTags
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.KumihoTheme
@@ -102,6 +107,7 @@ class LanguageScreenshotsTest {
         SETTINGS,
         LOGS,
         DIAGNOSTICS,
+        DIALOG,
     }
 
     @get:Rule
@@ -188,6 +194,17 @@ class LanguageScreenshotsTest {
                             )
                         },
                     )
+                    Scene.DIALOG -> Shell(
+                        state = ShellNavState(tab = Destination.Settings),
+                        content = {
+                            SettingsScreen(
+                                state = settingsState(),
+                                appState = appState(),
+                                actions = settingsActions(),
+                                account = accountSection(signOutDialog = true),
+                            )
+                        },
+                    )
                 }
             }
         }
@@ -199,6 +216,13 @@ class LanguageScreenshotsTest {
             rule.waitForIdle()
             write(entry.name.lowercase())
         }
+        // The More sheet in Arabic script over the RTL glass shell: Persian
+        // labels and the scrim/glass plate must survive its own window.
+        rule.runOnIdle { scene = Scene.SETTINGS }
+        rule.waitForIdle()
+        rule.onNodeWithTag(ShellTags.tab("more")).performClick()
+        rule.waitForIdle()
+        write("more-sheet")
     }
 
     @Composable
@@ -244,10 +268,15 @@ class LanguageScreenshotsTest {
             LocalLayoutDirection provides LayoutDirection.Rtl,
         ) {
             KumihoTheme(colors = palette(), language = AppLanguage.PERSIAN) {
-                androidx.compose.material3.Surface(
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    content()
+                // The real glass root and page paint, so every Persian capture
+                // exercises the quiet field, glass chrome, cards and overlays.
+                GlassRoot(enabled = true, theme = ThemeId.LIGHT) {
+                    androidx.compose.material3.Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = glassPageColor(),
+                    ) {
+                        content()
+                    }
                 }
             }
         }
@@ -387,8 +416,13 @@ class LanguageScreenshotsTest {
         onOpenSplitTunneling = {},
     )
 
-    private fun accountSection() = AccountSectionUi(
-        state = AccountUiState(loading = false, account = ACCOUNT, accounts = ACCOUNTS),
+    private fun accountSection(signOutDialog: Boolean = false) = AccountSectionUi(
+        state = AccountUiState(
+            loading = false,
+            account = ACCOUNT,
+            accounts = ACCOUNTS,
+            signOutDialog = signOutDialog,
+        ),
         actions = accountActions(),
     )
 

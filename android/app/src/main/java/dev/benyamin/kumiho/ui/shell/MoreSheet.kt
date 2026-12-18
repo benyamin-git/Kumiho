@@ -6,18 +6,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.GlassSheetBody
 import dev.benyamin.kumiho.ui.components.KumihoRow
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
+import dev.benyamin.kumiho.ui.components.ProvideOverlayLocals
 import dev.benyamin.kumiho.ui.components.destinationIcon
+import dev.benyamin.kumiho.ui.components.glassScrimColor
 import dev.benyamin.kumiho.ui.components.moreRouteIcon
+import dev.benyamin.kumiho.ui.components.rememberOverlayLocals
 import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
 
 /**
@@ -35,7 +36,8 @@ fun MoreSheet(
     onSelectTab: (Destination) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val localizedContext = LocalContext.current
+    val overlayLocals = rememberOverlayLocals()
+    val scrimColor = glassScrimColor()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
@@ -46,14 +48,16 @@ fun MoreSheet(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
+        scrimColor = scrimColor,
         dragHandle = null,
         // The plate owns the navigation-bar padding, so the Material column
         // does not add the safe-drawing inset a second time.
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         // The sheet composes in its own window; re-provide the localized
-        // context captured above so stringResource stays Persian there.
-        CompositionLocalProvider(LocalContext provides localizedContext) {
+        // context, configuration and layout direction captured outside it so
+        // strings and RTL stay correct there.
+        ProvideOverlayLocals(overlayLocals) {
             GlassSheetBody {
                 KumihoSectionHeader(title = stringResource(R.string.more_title))
                 overflow.forEach { destination ->

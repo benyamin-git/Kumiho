@@ -30,7 +30,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -501,7 +500,6 @@ private fun AccountListRow(
                 }
             }
         }
-        val localizedContext = LocalContext.current
         Box {
             IconButton(
                 onClick = { menu = true },
@@ -512,47 +510,44 @@ private fun AccountListRow(
                     contentDescription = stringResource(R.string.account_actions),
                 )
             }
+            // KumihoDropdownMenu re-provides the app's locale and layout
+            // direction inside its popup window, so its labels stay Persian.
             KumihoDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                // The menu composes in its own window; re-provide the
-                // localized context captured outside it so its labels stay
-                // Persian there.
-                CompositionLocalProvider(LocalContext provides localizedContext) {
-                    if (account.id != activeID) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.account_use)) },
-                            onClick = {
-                                menu = false
-                                actions.onUse(account.id)
-                            },
-                        )
-                    }
+                if (account.id != activeID) {
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.account_reauth)) },
+                        text = { Text(stringResource(R.string.account_use)) },
                         onClick = {
                             menu = false
-                            actions.onReauth(account)
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.account_rename)) },
-                        onClick = {
-                            menu = false
-                            actions.onRenameRequest(account)
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.account_remove),
-                                color = loss,
-                            )
-                        },
-                        onClick = {
-                            menu = false
-                            actions.onRemoveRequest(account)
+                            actions.onUse(account.id)
                         },
                     )
                 }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.account_reauth)) },
+                    onClick = {
+                        menu = false
+                        actions.onReauth(account)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.account_rename)) },
+                    onClick = {
+                        menu = false
+                        actions.onRenameRequest(account)
+                    },
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.account_remove),
+                            color = loss,
+                        )
+                    },
+                    onClick = {
+                        menu = false
+                        actions.onRemoveRequest(account)
+                    },
+                )
             }
         }
     }

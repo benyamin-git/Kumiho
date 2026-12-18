@@ -46,12 +46,15 @@ class GlassTokensTest {
         assertEquals(rgba(0xFFFFFF, 0.80f), g.controlEdge)
         assertEquals(Color.Black.copy(alpha = 0.05f), g.controlShade)
         assertEquals(Color.Black, g.shadow)
-        assertEquals(14.dp, g.lift)
-        assertEquals(0.07f, g.liftAlpha)
-        assertEquals(2.dp, g.subLift)
-        assertEquals(0.12f, g.subLiftAlpha)
-        assertEquals(8.dp, g.chromeLift)
-        assertEquals(0.16f, g.chromeLiftAlpha)
+        assertEquals(GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.07f), g.lift)
+        assertEquals(GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f), g.subLift)
+        assertEquals(
+            listOf(
+                GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.16f),
+                GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.04f),
+            ),
+            g.chromeLift,
+        )
         assertEquals(rgba(0x35639C, 0.32f), g.poolA)
         assertEquals(rgba(0x35639C, 0.15f), g.poolB)
         assertEquals(rgba(0x1C1C1C, 0.16f), g.vignette)
@@ -79,12 +82,15 @@ class GlassTokensTest {
         assertEquals(rgba(0xFFFFFF, 0.24f), g.controlEdge)
         assertEquals(Color.Black.copy(alpha = 0.40f), g.controlShade)
         assertEquals(Color.Black, g.shadow)
-        assertEquals(14.dp, g.lift)
-        assertEquals(0.22f, g.liftAlpha)
-        assertEquals(2.dp, g.subLift)
-        assertEquals(0.12f, g.subLiftAlpha)
-        assertEquals(10.dp, g.chromeLift)
-        assertEquals(0.50f, g.chromeLiftAlpha)
+        assertEquals(GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.22f), g.lift)
+        assertEquals(GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f), g.subLift)
+        assertEquals(
+            listOf(
+                GlassLift(offsetY = 10.dp, blur = 24.dp, spread = (-8).dp, alpha = 0.50f),
+                GlassLift(offsetY = 2.dp, blur = 8.dp, alpha = 0.24f),
+            ),
+            g.chromeLift,
+        )
         assertEquals(rgba(0x7DAEEC, 0.141f), g.poolA)
         assertEquals(rgba(0x7DAEEC, 0.05f), g.poolB)
         assertEquals(Color.Black.copy(alpha = 0.45f), g.vignette)
@@ -112,12 +118,15 @@ class GlassTokensTest {
         assertEquals(rgba(0xFFFFFF, 0.25f), g.controlEdge)
         assertEquals(Color.Black.copy(alpha = 0.42f), g.controlShade)
         assertEquals(Color.Black, g.shadow)
-        assertEquals(14.dp, g.lift)
-        assertEquals(0.22f, g.liftAlpha)
-        assertEquals(2.dp, g.subLift)
-        assertEquals(0.12f, g.subLiftAlpha)
-        assertEquals(8.dp, g.chromeLift)
-        assertEquals(0.35f, g.chromeLiftAlpha)
+        assertEquals(GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.22f), g.lift)
+        assertEquals(GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f), g.subLift)
+        assertEquals(
+            listOf(
+                GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.35f),
+                GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.18f),
+            ),
+            g.chromeLift,
+        )
         assertEquals(rgba(0x7DAEEC, 0.09f), g.poolA)
         assertEquals(rgba(0x7DAEEC, 0.032f), g.poolB)
         assertEquals(Color.Black.copy(alpha = 0.45f), g.vignette)

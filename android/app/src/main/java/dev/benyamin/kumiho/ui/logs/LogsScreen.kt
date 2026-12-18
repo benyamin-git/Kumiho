@@ -66,6 +66,7 @@ import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.controlOutlineColor
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -287,6 +288,7 @@ fun LogsScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LogsControls(state: LogsUiState, actions: LogsActions) {
+    val controlBorder = controlOutlineColor()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -349,7 +351,7 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                     if (state.follow) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.outlineVariant
+                        controlBorder
                     },
                 ),
                 modifier = Modifier
@@ -370,6 +372,10 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                 shape = MaterialTheme.shapes.small,
                 onClick = actions.onClear,
                 enabled = !state.clearing,
+                border = BorderStroke(
+                    1.dp,
+                    if (state.clearing) controlBorder.copy(alpha = 0.38f) else controlBorder,
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = Dimens.TouchTarget)

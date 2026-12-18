@@ -128,6 +128,13 @@ class DashboardScreenshotsTest {
             )
         }
         capture(output, "picker")
+        // The same options sheet with the material off: opaque sheet rung,
+        // no blur, and the same 50% scrim.
+        rule.runOnIdle { glass = false }
+        rule.waitForIdle()
+        capture(output, "picker-flat")
+        rule.runOnIdle { glass = true }
+        rule.waitForIdle()
     }
 
     private fun capture(output: File, screen: String) {

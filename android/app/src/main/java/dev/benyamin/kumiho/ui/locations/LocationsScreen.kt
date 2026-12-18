@@ -263,32 +263,37 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
-    KumihoTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .focusRequester(focusRequester)
-            .testTag(LocationsTags.SEARCH),
-        label = { Text(stringResource(R.string.locations_search_label)) },
-        placeholder = { Text(stringResource(R.string.locations_search_placeholder)) },
-        singleLine = true,
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(
-                    onClick = onClear,
-                    modifier = Modifier.testTag(LocationsTags.SEARCH_CLEAR),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Clear,
-                        contentDescription = stringResource(R.string.locations_search_clear),
-                    )
+    // The caller's layout padding wraps the label and field together; the
+    // field-only modifiers stay on the text input so its test tag keeps the
+    // text semantics.
+    Column(modifier = modifier.fillMaxWidth()) {
+        KumihoTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .testTag(LocationsTags.SEARCH),
+            label = { Text(stringResource(R.string.locations_search_label)) },
+            placeholder = { Text(stringResource(R.string.locations_search_placeholder)) },
+            singleLine = true,
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(
+                        onClick = onClear,
+                        modifier = Modifier.testTag(LocationsTags.SEARCH_CLEAR),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = stringResource(R.string.locations_search_clear),
+                        )
+                    }
                 }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-    )
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        )
+    }
 }
 
 @Composable

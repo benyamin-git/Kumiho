@@ -8,6 +8,18 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 
 /**
+ * One CSS box-shadow lift layer: a `0 offset-y blur spread` black shadow at
+ * [alpha], copied verbatim from ClyTrade v0.13.3's rules.
+ */
+@Immutable
+data class GlassLift(
+    val offsetY: Dp,
+    val blur: Dp,
+    val spread: Dp = 0.dp,
+    val alpha: Float,
+)
+
+/**
  * The phone glass material for one theme: the ClyTrade v0.13.3 Quill
  * quiet-field recipe (glass skill, reference snapshot). Every value is a
  * semantic glass role, never a component literal. The fills are the house
@@ -34,12 +46,10 @@ data class GlassColors(
     val controlEdge: Color,
     val controlShade: Color,
     val shadow: Color,
-    val lift: Dp,
-    val liftAlpha: Float,
-    val subLift: Dp,
-    val subLiftAlpha: Float,
-    val chromeLift: Dp,
-    val chromeLiftAlpha: Float,
+    // The CSS box-shadow lifts (offset-y, blur radius, spread and alpha).
+    val lift: GlassLift,
+    val subLift: GlassLift,
+    val chromeLift: List<GlassLift>,
     // The quiet field: one centered cool pool, a circular vignette and grain.
     val poolA: Color,
     val poolB: Color,
@@ -53,12 +63,17 @@ data class GlassColors(
 /** The one blur radius, shared by chrome and panels. */
 val GlassBlurRadius: Dp = 9.dp
 
+/** The shared modal scrim alpha: ClyTrade's `bg-scrim/50` for sheets and dialogs. */
+const val GlassScrimAlpha: Float = 0.50f
+
 /**
  * The ClyTrade v0.13.3 glass tokens mapped to the house greys. Light carries
  * thinner panel/sub fills over its bounded light field; Dark and OLED use
  * bounded dark fields, so their 14/10% fills are enough. The Light sheet,
  * menus and chrome carry denser fills because they cover scrolling or opaque
- * content. The 22 token values are copied from ClyTrade v0.13.3.
+ * content. The 22 token values are copied from ClyTrade v0.13.3, including
+ * the exact CSS shadow geometry (panel 0 14px 36px, sub 0 2px 10px, and the
+ * two-layer chrome stack lift with its negative spread).
  */
 fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     ThemeId.LIGHT -> GlassColors(
@@ -78,12 +93,12 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
         controlEdge = Color.White.copy(alpha = 0.80f),
         controlShade = Color.Black.copy(alpha = 0.05f),
         shadow = Color.Black,
-        lift = 14.dp,
-        liftAlpha = 0.07f,
-        subLift = 2.dp,
-        subLiftAlpha = 0.12f,
-        chromeLift = 8.dp,
-        chromeLiftAlpha = 0.16f,
+        lift = GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.07f),
+        subLift = GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f),
+        chromeLift = listOf(
+            GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.16f),
+            GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.04f),
+        ),
         poolA = Color(0xFF35639C).copy(alpha = 0.32f),
         poolB = Color(0xFF35639C).copy(alpha = 0.15f),
         vignette = Color(0xFF1C1C1C).copy(alpha = 0.16f),
@@ -108,12 +123,12 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
         controlEdge = Color.White.copy(alpha = 0.24f),
         controlShade = Color.Black.copy(alpha = 0.40f),
         shadow = Color.Black,
-        lift = 14.dp,
-        liftAlpha = 0.22f,
-        subLift = 2.dp,
-        subLiftAlpha = 0.12f,
-        chromeLift = 10.dp,
-        chromeLiftAlpha = 0.50f,
+        lift = GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.22f),
+        subLift = GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f),
+        chromeLift = listOf(
+            GlassLift(offsetY = 10.dp, blur = 24.dp, spread = (-8).dp, alpha = 0.50f),
+            GlassLift(offsetY = 2.dp, blur = 8.dp, alpha = 0.24f),
+        ),
         poolA = Color(0xFF7DAEEC).copy(alpha = 0.141f),
         poolB = Color(0xFF7DAEEC).copy(alpha = 0.05f),
         vignette = Color.Black.copy(alpha = 0.45f),
@@ -138,12 +153,12 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
         controlEdge = Color.White.copy(alpha = 0.25f),
         controlShade = Color.Black.copy(alpha = 0.42f),
         shadow = Color.Black,
-        lift = 14.dp,
-        liftAlpha = 0.22f,
-        subLift = 2.dp,
-        subLiftAlpha = 0.12f,
-        chromeLift = 8.dp,
-        chromeLiftAlpha = 0.35f,
+        lift = GlassLift(offsetY = 14.dp, blur = 36.dp, alpha = 0.22f),
+        subLift = GlassLift(offsetY = 2.dp, blur = 10.dp, alpha = 0.12f),
+        chromeLift = listOf(
+            GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.35f),
+            GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.18f),
+        ),
         poolA = Color(0xFF7DAEEC).copy(alpha = 0.09f),
         poolB = Color(0xFF7DAEEC).copy(alpha = 0.032f),
         vignette = Color.Black.copy(alpha = 0.45f),
