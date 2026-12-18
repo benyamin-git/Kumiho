@@ -7,11 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
-import dev.benyamin.kumiho.ui.components.kumihoSegmentColors
+import dev.benyamin.kumiho.ui.components.KumihoSegmentedControl
 import dev.benyamin.kumiho.ui.theme.Dimens
 
 /** The three engine language values, in the order the control shows them. */
@@ -36,7 +32,6 @@ internal val LANGUAGE_OPTIONS = listOf("system", "en", "fa")
  * `System` shows the language it actually resolves to, so the note never hides
  * the OS decision.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSetting(
     preference: String,
@@ -70,34 +65,22 @@ fun LanguageSetting(
         // The segmented row caches its directional outline, so remount it
         // when the layout direction changes.
         key(LocalLayoutDirection.current) {
-            SingleChoiceSegmentedButtonRow(
+            KumihoSegmentedControl(
+                options = LANGUAGE_OPTIONS,
+                selected = preference,
+                onSelect = onSelected,
+                enabled = !applying,
+                label = { option -> languageLabel(option) },
+                optionModifier = { option ->
+                    Modifier
+                        .defaultMinSize(minHeight = Dimens.TouchTarget)
+                        .testTag(SettingsTags.languageOption(option))
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Dimens.Space1)
                     .testTag(SettingsTags.LANGUAGE_CONTROL),
-            ) {
-                LANGUAGE_OPTIONS.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = option == preference,
-                        enabled = !applying,
-                        onClick = { onSelected(option) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = LANGUAGE_OPTIONS.size,
-                        ),
-                        colors = kumihoSegmentColors(),
-                        label = {
-                            Text(
-                                text = languageLabel(option),
-                                maxLines = 1,
-                            )
-                        },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = Dimens.TouchTarget)
-                            .testTag(SettingsTags.languageOption(option)),
-                    )
-                }
-            }
+            )
         }
         if (preference == "system") {
             Text(

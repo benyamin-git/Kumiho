@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,12 +50,14 @@ import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.GlassTier
+import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
-import dev.benyamin.kumiho.ui.components.glassDialogColor
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -197,8 +200,18 @@ fun DiagnosticsScreen(
     val report = state.report
     val checks = state.checks
     val message = diagnosticsMessageText(state.message)
+    val insets = LocalShellInsets.current
+    val hasBanner = message != null || launchError != null || (report != null && state.error != null)
+    val rootTopInset = hasBanner || report == null
+    val rootBottomInset = report == null
 
-    Column(modifier = modifier.fillMaxSize().testTag(DiagnosticsTags.SCREEN)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .then(if (rootTopInset) Modifier.padding(top = insets.top) else Modifier)
+            .then(if (rootBottomInset) Modifier.padding(bottom = insets.bottom) else Modifier)
+            .testTag(DiagnosticsTags.SCREEN),
+    ) {
         if (message != null || launchError != null || (report != null && state.error != null)) {
             DiagnosticsBanner(
                 title = message.orEmpty(),
@@ -233,6 +246,8 @@ fun DiagnosticsScreen(
                 state = state,
                 checks = checks,
                 actions = actions,
+                topInset = if (hasBanner) 0.dp else insets.top,
+                bottomInset = insets.bottom,
             )
             else -> KumihoLoadingState(label = stringResource(R.string.diagnostics_loading))
         }
@@ -256,10 +271,15 @@ private fun DiagnosticsList(
     state: DiagnosticsUiState,
     checks: List<DoctorCheck>,
     actions: DiagnosticsActions,
+    topInset: Dp,
+    bottomInset: Dp,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag(DiagnosticsTags.LIST),
-        contentPadding = PaddingValues(bottom = Dimens.Space6),
+        contentPadding = PaddingValues(
+            top = topInset,
+            bottom = bottomInset + Dimens.Space6,
+        ),
     ) {
         item(key = "header") {
             ReportSummary(
@@ -642,11 +662,9 @@ private fun DiagnosticsButtons(
 @Composable
 private fun ResetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val loss = LocalKumihoColors.current.loss
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(DiagnosticsTags.RESET_DIALOG),
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.diagnostics_reset_title)) },
         text = { Text(stringResource(R.string.diagnostics_reset_text)) },
         confirmButton = {
@@ -678,10 +696,11 @@ private fun DiagnosticsBanner(
 ) {
     val warning = LocalKumihoColors.current.warning
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .glassNotice(warning),
         shape = MaterialTheme.shapes.medium,
-        color = warning.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, warning.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Row(
             modifier = Modifier.padding(Dimens.Space3),
@@ -722,8 +741,14 @@ private fun DiagnosticsBanner(
 
 @Composable
 private fun DiagnosticsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
+    val insets = LocalShellInsets.current
     Surface(modifier = modifier.fillMaxSize(), color = glassPageColor()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = insets.top, bottom = insets.bottom),
+            contentAlignment = Alignment.Center,
+        ) {
             if (error == null) {
                 KumihoLoadingState(
                     label = stringResource(R.string.diagnostics_loading),

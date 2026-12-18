@@ -423,35 +423,71 @@ them locally for any change under `android/`, `mobile/` or
   the primary-line outline and a check, and the TV card keeps the focus ring
   as its only inner outline (v0.9.1, rung/type updated v1.5.0, phone glass
   2026-12-13).
-- Phone glass (issue #4, Android phone only; reworked 2026-12-13): one static
-  quiet field behind the whole phone app (`ui/components/Glass.kt`,
-  `GlassRoot`) and one Haze-backed material at a single 9 dp blur tier. Chrome
-  (top bar, bottom bar, rail) and page cards blur; grouped settings panels,
-  server rows, guide cards and check rows are sub (tint, no blur); chips are
-  the control tint. A sheet opens in its own dialog window, so the glass root
-  registers the whole screen as a second Haze source and the sheet samples it
-  across that window at the same 9 dp tier with the thin sheet fill; without
-  backdrop blur it falls back to the opaque sheet rung. Dialogs stay on the
-  solid dialog rung. The Settings **Appearance** block owns the **Glass
-  effects** switch, default on and resolved before first paint; off hides the
-  field and returns every surface to its opaque rung. The Home accent deck
-  stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
-  theme preview cards and the WebView. A device without backdrop blur keeps the
-  field, fill and sheen and drops only the blur pass. The field carries a
-  static 1 px grain at 3% (`QuietField`) so the wide pool has no 8-bit bands.
-  Chrome is the field frosted — blur only, no fill, sheen, edge or lift — and a
-  1 px `outline-soft` divider states where it ends: under the top bar
-  (`glassChrome(dividerBottom = true)`) and above the bottom bar and setup
-  action bar (`dividerTop = true`). GUI, TUI and TV glass are out of scope.
+- Phone glass (issue #4, Android phone only; redone to ClyTrade v0.13.3
+  2026-12-18): one static quiet field behind the whole phone app
+  (`ui/components/Glass.kt`, `GlassRoot`/`GlassBackdrop`): the theme
+  background, one centered cool pool (`circle 62dvh at 50% 46%`, stops
+  0% / 52% / 78%; Light `rgba(53,99,156,.32)` → `.15`, Dark
+  `rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular
+  vignette (`circle 75vmax at 50% 46%`, transparent 55%; Light
+  `rgba(28,28,28,.16)`, Dark/OLED black `.45`) and a static 160 px grain
+  tile at 4% Light / 3% Dark/OLED. No paper scrim; the cool pool stays
+  fixed to the default blue and never follows the active accent. One
+  9 dp blur tier (`9dp saturate 115%`) for chrome, panel, sheet and menu;
+  sub, tint, field and track are fill, 160deg sheen and hairline only.
+  ClyTrade v0.13.3 tokens copied per theme: `glass-panel` (Light white
+  .36, Dark/OLED `#141414` .14), `glass-sheet` (white .74, .14, .14),
+  `glass-menu` (.64, .68, .68), `glass-chrome` (.64, .68 `#141414`, .68
+  black), `glass-panel-sub` (.24, .10 `#0a0a0a`, .10), `glass-tint`
+  (.18, .055, .06), `glass-tile` (.045, .045, .06), `glass-hover`,
+  `glass-sheen`/`glass-sheen-sub`, `glass-edge`, control
+  sheen/soft/edge/shade, lift 14 dp (.07/.22/.22), sub lift 2 dp and
+  chrome lift (8 dp/.16, 10 dp/.50, 8 dp/.35). A sheet, dialog or menu
+  samples the whole-screen Haze source across its window; page cards
+  sample the quiet field. Chrome is one floating stack: the shell top
+  bar (`KumihoTopBar`) and bottom bar/rail use the glass-chrome fill,
+  blur and panel sheen with one chrome stack lift; the top bar floats
+  over scrolling content, the scroll areas are offset by the chrome
+  height through `LocalShellInsets`, and stacked bars draw only the 1 px
+  `outline-soft` divider between them — the last bar has no border in
+  glass-on. Off/unavailable restores opaque `surface-container-low` bars
+  with per-bar `outline-soft` hairlines and drops the stack lift.
+  Coverage: panel cards (`KumihoCard` panel, dashboard rates/facts,
+  diagnostics service/split, setup permission/always-on, browser waiting
+  card), glass sheets (`GlassSheetBody`, 16 dp top radius), glass dialogs
+  (`KumihoAlertDialog`, 16 dp), glass menus (`KumihoDropdownMenu`),
+  sub panels (grouped settings, locations server/fastest rows, guide
+  cards, diagnostics checks, split mode cards and notice banners),
+  control tint (chips, status chips, tonal buttons, account method
+  badges, icon fallback tiles), glass fields on every input and
+  glass-track segmented controls (solid primary active option with
+  check). Control borders use `control-outline` (`outline-variant`
+  glass-on, theme `outline` glass-off). Solid exceptions: switches,
+  theme preview/selection cards, accent feature panels, the opaque rung-1
+  logs console and the WebView. The Settings **Appearance** block's
+  **Glass effects** switch defaults on and resolves from DataStore before
+  first paint; off hides the field, maps panel/sub/chrome to rung 2,
+  sheet rung 4, menu/tint/track rung 3 and field rung 1, and switches
+  control borders to the theme outline. Without backdrop blur the field,
+  fills, sheen and lift remain and only the blur pass drops ("glass
+  without blur"). `GlassTokensTest` pins the 22 tokens and the
+  control-outline and composite contrast. GUI, TUI and TV glass remain
+  out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the
   ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
   theme with a solid real-token miniature, a three-per-row accent grid with
   real primary/secondary/tertiary triads, App/System font specimen cards, and
   the glass toggle. No apply button; every choice persists immediately.
+- Departures: Ban 2 (glass surfaces) — approved app-wide for the Android phone
+  app only; switches, theme preview/selection cards, accent feature panels, the
+  logs console and the WebView stay solid; GUI, TUI and TV glass remain out of
+  scope.
 - Approved: 2026-10-15; locations redesign approved 2026-10-29; v1.5.0
   design-system pass 2026-12-04; glass home and App/System font approved
   2026-12-12; app-wide phone glass and the appearance rebuild approved
-  2026-12-13; field grain and frosted chrome divider 2026-12-14
+  2026-12-13; field grain and frosted chrome divider 2026-12-14; phone
+  glass redone to ClyTrade v0.13.3 (floating glass chrome, dense menu/sheet
+  fills, control-outline and full tier coverage) approved 2026-12-18
 
 ## Vendor policy
 

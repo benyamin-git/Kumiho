@@ -8,6 +8,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- **The Android phone glass is redone to ClyTrade v0.13.3.** The quiet
+  field is now the centered cool pool (`62dvh` at 50% 46%), circular vignette
+  and 4%/3% grain with no scrim; the 22 glass/backdrop tokens per theme are
+  copied from ClyTrade (Light panel 36%/sub 24%/sheet 74%/chrome & menu 64%,
+  Dark and OLED 14/10% panels with 68% menu/chrome and black OLED chrome).
+  The top bar, bottom bar and rail float as one glass-chrome stack with the
+  panel sheen and one stack lift, the top bar over content offset by the
+  chrome height; sheets, dialogs and menus use the denser glass-sheet/menu
+  fills and the whole-screen Haze source. Sub panels, control tints, inputs,
+  segmented tracks and tonal buttons cover every screen; switches, theme
+  previews, accent panels, the logs console and the WebView stay solid.
+
 ## [1.6.1] - 2026-12-14
 
 ### Changed

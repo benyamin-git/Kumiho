@@ -61,8 +61,12 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.account.MozillaAccountBrowserDialog
 import dev.benyamin.kumiho.ui.account.openBrowserSignIn
+import dev.benyamin.kumiho.ui.components.ChromeEdge
+import dev.benyamin.kumiho.ui.components.GlassBackdrop
+import dev.benyamin.kumiho.ui.components.GlassSource
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.glassChrome
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -128,7 +132,9 @@ private fun SetupWaitingSurface(error: String?, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GlassBackdrop()
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             if (error == null) {
                 KumihoLoadingState(label = stringResource(R.string.setup_loading))
             } else {
@@ -161,6 +167,7 @@ private fun SetupWaitingSurface(error: String?, modifier: Modifier = Modifier) {
                         textAlign = TextAlign.Center,
                     )
                 }
+            }
             }
         }
     }
@@ -258,12 +265,14 @@ fun SetupFlow(
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GlassBackdrop()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
+                contentAlignment = Alignment.TopCenter,
+            ) {
             Column(
                 modifier = Modifier
                     .widthIn(max = Dimens.ContentMaxWidth)
@@ -358,6 +367,7 @@ fun SetupFlow(
                     onFinish = { viewModel.finish(connectNow = false) },
                     onConnectNow = { viewModel.finish(connectNow = true) },
                 )
+            }
             }
         }
     }
@@ -539,8 +549,11 @@ private fun SetupActions(
     Surface(
         color = Color.Transparent,
         modifier = Modifier.glassChrome(
-            fallback = MaterialTheme.colorScheme.background,
-            dividerTop = true,
+            edge = ChromeEdge.Top,
+            end = true,
+            stackLift = true,
+            source = GlassSource.Panel,
+            fallback = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(
@@ -555,9 +568,13 @@ private fun SetupActions(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(SetupTags.ERROR),
+                        .testTag(SetupTags.ERROR)
+                        .glassNotice(
+                            tone = MaterialTheme.colorScheme.error,
+                            shape = MaterialTheme.shapes.small,
+                        ),
                     shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.errorContainer,
+                    color = Color.Transparent,
                 ) {
                     Column(
                         modifier = Modifier.padding(Dimens.Space3),

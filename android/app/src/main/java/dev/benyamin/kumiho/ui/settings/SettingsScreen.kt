@@ -77,7 +77,10 @@ import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.settingsGroupIcon
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -336,10 +339,16 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var editing by remember { mutableStateOf<SettingSpec?>(null) }
+    val insets = LocalShellInsets.current
+    val headerVisible = state.notice != null ||
+        appState.launchError != null ||
+        state.showLoading ||
+        state.showError
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .then(if (headerVisible) Modifier.padding(top = insets.top) else Modifier)
             .testTag(SettingsTags.SCREEN),
     ) {
         state.notice?.let { notice ->
@@ -380,6 +389,10 @@ fun SettingsScreen(
                 appState = appState,
                 actions = actions,
                 account = account,
+                contentPadding = PaddingValues(
+                    top = if (headerVisible) 0.dp else insets.top,
+                    bottom = insets.bottom + Dimens.Space6,
+                ),
                 onEdit = { spec ->
                     actions.onClearError(spec.key)
                     editing = spec
@@ -413,13 +426,14 @@ private fun SettingsList(
     appState: SettingsAppState,
     actions: SettingsActions,
     account: AccountSectionUi,
+    contentPadding: PaddingValues,
     onEdit: (SettingSpec) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag(SettingsTags.LIST),
-        contentPadding = PaddingValues(bottom = Dimens.Space6),
+        contentPadding = contentPadding,
     ) {
         item(key = "account_card") {
             SettingsCard(
@@ -753,7 +767,7 @@ private fun BypassSettingRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag(SettingsTags.BYPASS_VALUE),
             )
-            Switch(
+            KumihoSwitch(
                 checked = appState.bypassEnabled,
                 onCheckedChange = onToggle,
                 enabled = appState.bypassLoaded,
@@ -1478,10 +1492,10 @@ private fun NoticeBanner(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(SettingsTags.NOTICE),
+            .testTag(SettingsTags.NOTICE)
+            .glassNotice(tint),
         shape = MaterialTheme.shapes.medium,
-        color = tint.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Column(modifier = Modifier.padding(Dimens.Space3)) {
             Row(
@@ -1549,10 +1563,10 @@ private fun LaunchErrorBanner(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(SettingsTags.LAUNCH_ERROR),
+            .testTag(SettingsTags.LAUNCH_ERROR)
+            .glassNotice(tint),
         shape = MaterialTheme.shapes.medium,
-        color = tint.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Column(modifier = Modifier.padding(Dimens.Space3)) {
             Row(
@@ -1632,11 +1646,17 @@ private fun ErrorContent(error: String, onRetry: () -> Unit) {
 /** Themed loading while the service binds, or the engine error it reported. */
 @Composable
 private fun SettingsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
+    val insets = LocalShellInsets.current
     Surface(
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = insets.top, bottom = insets.bottom),
+            contentAlignment = Alignment.Center,
+        ) {
             if (error == null) {
                 KumihoLoadingState(
                     label = stringResource(R.string.settings_loading),

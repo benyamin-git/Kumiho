@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,6 +46,7 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
@@ -592,7 +592,7 @@ private fun GlassRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(
+        KumihoSwitch(
             checked = enabled,
             onCheckedChange = onChanged,
             modifier = Modifier

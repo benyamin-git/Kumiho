@@ -236,19 +236,31 @@ state word beside it is the service's own state:
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
-The whole phone app sits on one static quiet field, and its chrome and page
-cards use a single Haze-backed glass material at one 9 dp blur; grouped
-settings panels, server rows, guide cards and doctor check rows use the
-tint-only sub tier, and chips use the control tint. A sheet opens in its own
-dialog window, so the glass root registers the whole screen as a second Haze
-source and the sheet blurs the real page across that window at the same 9 dp
-tier with the thin sheet fill; without backdrop blur it uses the opaque sheet
-rung. Dialogs stay on the solid dialog rung. The Home accent deck, switches, logs rows and theme preview cards
-stay solid. The **Appearance** block in Settings carries the theme, accent,
-font and **Glass effects** switch; glass defaults on, and
-turning it off hides the field and returns every surface to its opaque rung.
-On devices where backdrop blur is unavailable the field, tint and sheen stay
-and only the blur pass is dropped.
+The whole phone app sits on one static quiet field: one centered cool pool
+(`circle 62dvh at 50% 46%`; Light `rgba(53,99,156,.32)` → `.15`, Dark
+`rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular vignette
+(Light `rgba(28,28,28,.16)`, Dark/OLED black `.45` from 55%) and a static
+grain tile at 4% Light / 3% Dark/OLED, with no paper scrim. The pool stays
+fixed to the default blue whatever the active accent. One Haze-backed glass
+material at a single 9 dp blur (`9dp saturate 115%`) covers the floating
+chrome stack, page panels, sheets, dialogs and menus; sub panels, control
+tints, fields and segmented tracks are fill, 160deg sheen and hairline only.
+The top bar and bottom bar/rail use the ClyTrade `glass-chrome` fill (Light
+`.64` white, Dark `.68` `#141414`, OLED `.68` black), the top bar floats over
+scrolling content whose scroll areas are offset by the chrome height, and the
+stack casts one lift; the last bar has no border while glass is on. ClyTrade
+v0.13.3's per-theme panel, sheet, menu, sub, tint, tile, sheen, hover, lift
+and grain tokens are copied in `ui/theme/Glass.kt`; control borders use
+`control-outline` (`outline-variant` glass-on, theme `outline` glass-off).
+Sheets and dialogs sample the whole-screen Haze source across their dialog
+window with the sheet fill (`glass-sheet`), menus use the denser
+`glass-menu` fill, and page cards sample the field. The Home accent deck,
+switches, theme preview cards, log console and WebView stay solid. The
+**Appearance** block in Settings carries the theme, accent, font and **Glass
+effects** switch; glass defaults on, and turning it off hides the field and
+returns every surface to its opaque rung with the theme-outline control
+borders. On devices where backdrop blur is unavailable the field, fills,
+sheen and lift stay and only the blur pass is dropped.
 While connected the Ledger home shows the live down/up rates and the session
 total in a glass summary panel, then one glass fact panel. The panel lists the
 real location, server, exit IP with its country, DNS, IPv6 and quota;
@@ -412,8 +424,9 @@ immediately.
   secondary and tertiary circles for the active theme. Blue is the default.
 - **Font** — App font (the house families) or System font (the Android UI
   font), each led by a real specimen line; applies immediately on phone and TV.
-- **Glass effects** — on by default; off hides the field and returns every
-  surface to its opaque rung.
+- **Glass effects** — on by default (ClyTrade v0.13.3 quiet field and
+  app-wide glass); off hides the field and returns every surface to its opaque
+  rung with opaque chrome hairlines and theme-outline control borders.
 
 ### Kumiho app
 

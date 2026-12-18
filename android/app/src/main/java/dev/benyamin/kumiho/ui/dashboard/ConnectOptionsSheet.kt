@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -26,8 +25,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.GlassSheetBody
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.components.KumihoSectionHeader
 import dev.benyamin.kumiho.ui.components.KumihoSettingRow
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -71,6 +72,7 @@ fun ConnectOptionsSheet(
         // Material surface itself stays transparent.
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
         dragHandle = null,
         // The plate owns the navigation-bar padding, so the Material column
         // does not add the safe-drawing inset a second time.
@@ -115,7 +117,7 @@ fun ConnectOptionsSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(
+                    KumihoSwitch(
                         checked = state.options.proxyOnly,
                         onCheckedChange = onToggleProxyOnly,
                         modifier = Modifier

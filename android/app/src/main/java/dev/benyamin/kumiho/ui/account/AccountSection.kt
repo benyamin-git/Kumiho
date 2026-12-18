@@ -16,18 +16,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -51,7 +49,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.AccountSummary
-import dev.benyamin.kumiho.ui.components.glassDialogColor
+import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.KumihoDropdownMenu
+import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.glassNotice
+import dev.benyamin.kumiho.ui.components.glassTint
 import dev.benyamin.kumiho.ui.setup.SignInPane
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -459,9 +461,12 @@ private fun AccountListRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
+                val badgeShape = RoundedCornerShape(999.dp)
                 Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.glassTint(badgeShape),
+                    shape = badgeShape,
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Text(
                         text = if (account.method == "browser") {
@@ -470,7 +475,7 @@ private fun AccountListRow(
                             stringResource(R.string.account_method_password)
                         },
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .padding(horizontal = Dimens.Space2, vertical = 2.dp)
                             .testTag(AccountTags.method(account.id)),
@@ -507,7 +512,7 @@ private fun AccountListRow(
                     contentDescription = stringResource(R.string.account_actions),
                 )
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            KumihoDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 // The menu composes in its own window; re-provide the
                 // localized context captured outside it so its labels stay
                 // Persian there.
@@ -605,11 +610,9 @@ private fun AddAccountDialog(
     onPassword: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.ADD_DIALOG),
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_add_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
@@ -657,14 +660,12 @@ private fun RenameAccountDialog(
     onDismiss: () -> Unit,
 ) {
     var label by rememberSaveable(target.id) { mutableStateOf(target.label) }
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.RENAME_DIALOG),
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_rename_title)) },
         text = {
-            OutlinedTextField(
+            KumihoTextField(
                 value = label,
                 onValueChange = { label = it },
                 label = { Text(stringResource(R.string.account_rename_label)) },
@@ -701,11 +702,9 @@ private fun RemoveAccountDialog(
     onDismiss: () -> Unit,
 ) {
     val loss = LocalKumihoColors.current.loss
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.REMOVE_DIALOG),
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_remove_title)) },
         text = {
             Text(
@@ -750,11 +749,9 @@ private fun SignOutDialog(
     onDismiss: () -> Unit,
 ) {
     val loss = LocalKumihoColors.current.loss
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.DIALOG),
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = { Text(stringResource(R.string.account_sign_out_title)) },
         text = {
             Text(
@@ -798,10 +795,10 @@ private fun AccountBanner(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(AccountTags.NOTICE),
+            .testTag(AccountTags.NOTICE)
+            .glassNotice(accent),
         shape = MaterialTheme.shapes.medium,
-        color = accent.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Row(
             modifier = Modifier.padding(Dimens.Space3),

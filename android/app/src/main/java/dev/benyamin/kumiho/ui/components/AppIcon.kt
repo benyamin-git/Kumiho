@@ -80,8 +80,7 @@ fun AppIcon(
         Box(
             modifier = modifier
                 .size(size)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .glassTint(shape),
             contentAlignment = Alignment.Center,
         ) {
             Text(

@@ -27,7 +27,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -64,6 +64,9 @@ import dev.benyamin.kumiho.ui.components.KumihoChip
 import dev.benyamin.kumiho.ui.components.KumihoEmptyState
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -212,7 +215,13 @@ fun LogsScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize().testTag(LogsTags.SCREEN)) {
+    val insets = LocalShellInsets.current
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(top = insets.top, bottom = insets.bottom)
+            .testTag(LogsTags.SCREEN),
+    ) {
         if (message != null || launchError != null) {
             LogsBanner(
                 title = message.orEmpty(),
@@ -251,12 +260,25 @@ fun LogsScreen(
                     },
                     modifier = Modifier.testTag(LogsTags.EMPTY),
                 )
-                else -> LogConsole(
-                    entries = state.entries,
-                    listState = listState,
-                    onCopy = actions.onCopyLine,
-                    onUserScroll = { actions.onFollowChange(false) },
-                )
+                else -> Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start = Dimens.ScreenPadding,
+                            end = Dimens.ScreenPadding,
+                            bottom = Dimens.Space3,
+                        ),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    LogConsole(
+                        entries = state.entries,
+                        listState = listState,
+                        onCopy = actions.onCopyLine,
+                        onUserScroll = { actions.onFollowChange(false) },
+                    )
+                }
             }
         }
     }
@@ -271,7 +293,7 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
             .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        OutlinedTextField(
+        KumihoTextField(
             value = state.search,
             onValueChange = actions.onSearchChange,
             label = { Text(stringResource(R.string.logs_search_label)) },
@@ -316,12 +338,20 @@ private fun LogsControls(state: LogsUiState, actions: LogsActions) {
                 onClick = { actions.onFollowChange(!state.follow) },
                 colors = if (state.follow) {
                     ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
                     ButtonDefaults.outlinedButtonColors()
                 },
+                border = BorderStroke(
+                    1.dp,
+                    if (state.follow) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = Dimens.TouchTarget)
@@ -378,7 +408,7 @@ private fun LogConsole(
                 detectVerticalDragGestures { _, _ -> onUserScroll() }
             }
             .testTag(LogsTags.LIST),
-        contentPadding = PaddingValues(bottom = Dimens.Space4),
+        contentPadding = PaddingValues(bottom = Dimens.Space3),
     ) {
         itemsIndexed(entries, key = { index, entry -> "$index-${entry.time}-${entry.tag}" }) { index, entry ->
             // Logs are raw English; keep the console a real LTR block in Persian.
@@ -414,7 +444,7 @@ private fun LogRow(entry: LogEntry, index: Int, onCopy: (LogEntry) -> Unit) {
                 onClickLabel = copyLabel,
                 onClick = { onCopy(entry) },
             )
-            .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = Dimens.Space2)
+            .padding(start = Dimens.Space3, end = Dimens.Space3, top = Dimens.Space2)
             .testTag(LogsTags.copy(index)),
         verticalAlignment = Alignment.Top,
     ) {
@@ -459,10 +489,11 @@ private fun LogsBanner(
 ) {
     val role = if (warning) LocalKumihoColors.current.warning else MaterialTheme.colorScheme.primary
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .glassNotice(role),
         shape = MaterialTheme.shapes.medium,
-        color = role.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, role.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Row(
             modifier = Modifier.padding(Dimens.Space3),
@@ -505,8 +536,14 @@ private fun LogsBanner(
 
 @Composable
 private fun LogsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
+    val insets = LocalShellInsets.current
     Surface(modifier = modifier.fillMaxSize(), color = glassPageColor()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = insets.top, bottom = insets.bottom),
+            contentAlignment = Alignment.Center,
+        ) {
             if (error == null) {
                 KumihoLoadingState(
                     label = stringResource(R.string.logs_loading),

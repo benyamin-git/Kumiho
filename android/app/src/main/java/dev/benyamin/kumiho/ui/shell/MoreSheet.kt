@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.GlassSheetBody
 import dev.benyamin.kumiho.ui.components.KumihoRow
@@ -44,6 +45,7 @@ fun MoreSheet(
         // Material surface itself stays transparent.
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
         dragHandle = null,
         // The plate owns the navigation-bar padding, so the Material column
         // does not add the safe-drawing inset a second time.

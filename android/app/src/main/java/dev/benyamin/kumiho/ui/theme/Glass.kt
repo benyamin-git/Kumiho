@@ -8,16 +8,19 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 
 /**
- * The glass material for one theme: the ClyTrade v0.10.3 recipe retinted to
- * the house pure greys (glass skill, reference table). Every value is a
- * semantic glass role, never a component literal. The fills are the design
- * neutrals at alpha; the rung system stays authoritative for opaque surfaces.
+ * The phone glass material for one theme: the ClyTrade v0.13.3 Quill
+ * quiet-field recipe (glass skill, reference snapshot). Every value is a
+ * semantic glass role, never a component literal. The fills are the house
+ * pure-grey neutrals at alpha; the cool pool is the one fixed low-alpha blue
+ * tint from the default blue primary, independent of the active accent.
  */
 @Immutable
 data class GlassColors(
-    // The two neutral fill families, at alpha.
+    // The neutral fill families, at alpha.
     val panel: Color,
     val sheet: Color,
+    val menu: Color,
+    val chrome: Color,
     val panelSub: Color,
     val tint: Color,
     val tile: Color,
@@ -31,63 +34,68 @@ data class GlassColors(
     val controlEdge: Color,
     val controlShade: Color,
     val shadow: Color,
-    val liftAlpha: Float,
-    val subLiftAlpha: Float,
     val lift: Dp,
+    val liftAlpha: Float,
     val subLift: Dp,
-    // The quiet field: one pool, an optional paper scrim and a vignette.
+    val subLiftAlpha: Float,
+    val chromeLift: Dp,
+    val chromeLiftAlpha: Float,
+    // The quiet field: one centered cool pool, a circular vignette and grain.
     val poolA: Color,
     val poolB: Color,
-    val scrimStart: Color,
-    val scrimMid: Color,
-    val scrimLow: Color,
-    val scrimEnd: Color,
     val vignette: Color,
-    val vignetteStart: Float,
+    val noiseOpacity: Float,
+    // Control borders: outline-variant in glass-on, the theme outline off.
+    val controlOutline: Color,
+    val controlOutlineOpaque: Color,
 )
 
 /** The one blur radius, shared by chrome and panels. */
 val GlassBlurRadius: Dp = 9.dp
 
 /**
- * The ClyTrade glass values retinted to the house greys. Light glass stays
- * light with opaque fills; Dark and OLED fields are bounded dark, so the thin
- * 14/10% fills are enough. A sheet opens in its own dialog window, so its
- * plate samples the whole-screen source across that window instead of the
- * field; without backdrop blur it falls back to the opaque rung.
+ * The ClyTrade v0.13.3 glass tokens mapped to the house greys. Light carries
+ * thinner panel/sub fills over its bounded light field; Dark and OLED use
+ * bounded dark fields, so their 14/10% fills are enough. The Light sheet,
+ * menus and chrome carry denser fills because they cover scrolling or opaque
+ * content. The 22 token values are copied from ClyTrade v0.13.3.
  */
 fun glassColors(theme: ThemeId): GlassColors = when (theme) {
     ThemeId.LIGHT -> GlassColors(
-        panel = Color.White.copy(alpha = 0.60f),
-        sheet = Color.White.copy(alpha = 0.80f),
-        panelSub = Color.White.copy(alpha = 0.48f),
-        tint = Color.White.copy(alpha = 0.30f),
+        panel = Color.White.copy(alpha = 0.36f),
+        sheet = Color.White.copy(alpha = 0.74f),
+        menu = Color.White.copy(alpha = 0.64f),
+        chrome = Color.White.copy(alpha = 0.64f),
+        panelSub = Color.White.copy(alpha = 0.24f),
+        tint = Color.White.copy(alpha = 0.18f),
         tile = Color(0xFF1C1C1C).copy(alpha = 0.045f),
         hover = Color(0xFFE2E2E2).copy(alpha = 0.68f),
-        sheen = Color.White.copy(alpha = 0.30f),
-        sheenSub = Color.White.copy(alpha = 0.30f),
-        edge = Color.White.copy(alpha = 0.60f),
-        controlSheen = Color.White.copy(alpha = 0.50f),
-        controlSheenSoft = Color.White.copy(alpha = 0.15f),
-        controlEdge = Color.White.copy(alpha = 0.85f),
+        sheen = Color.White.copy(alpha = 0.16f),
+        sheenSub = Color.White.copy(alpha = 0.14f),
+        edge = Color.White.copy(alpha = 0.45f),
+        controlSheen = Color.White.copy(alpha = 0.44f),
+        controlSheenSoft = Color.White.copy(alpha = 0.12f),
+        controlEdge = Color.White.copy(alpha = 0.80f),
         controlShade = Color.Black.copy(alpha = 0.05f),
         shadow = Color.Black,
-        liftAlpha = 0.07f,
-        subLiftAlpha = 0.12f,
         lift = 14.dp,
+        liftAlpha = 0.07f,
         subLift = 2.dp,
-        poolA = Color(0xFF1C1C1C).copy(alpha = 0.11f),
-        poolB = Color(0xFF1C1C1C).copy(alpha = 0.055f),
-        scrimStart = Color.White.copy(alpha = 0f),
-        scrimMid = Color(0xFFF3F3F3).copy(alpha = 0.04f),
-        scrimLow = Color(0xFFEEEEEE).copy(alpha = 0.06f),
-        scrimEnd = Color(0xFFF8F8F8).copy(alpha = 0.01f),
-        vignette = Color(0xFF1C1C1C).copy(alpha = 0.10f),
-        vignetteStart = 0.58f,
+        subLiftAlpha = 0.12f,
+        chromeLift = 8.dp,
+        chromeLiftAlpha = 0.16f,
+        poolA = Color(0xFF35639C).copy(alpha = 0.32f),
+        poolB = Color(0xFF35639C).copy(alpha = 0.15f),
+        vignette = Color(0xFF1C1C1C).copy(alpha = 0.16f),
+        noiseOpacity = 0.04f,
+        controlOutline = Color(0xFFC7C7C7),
+        controlOutlineOpaque = Color(0xFF767676),
     )
     ThemeId.DARK -> GlassColors(
         panel = Color(0xFF141414).copy(alpha = 0.14f),
         sheet = Color(0xFF141414).copy(alpha = 0.14f),
+        menu = Color(0xFF141414).copy(alpha = 0.68f),
+        chrome = Color(0xFF141414).copy(alpha = 0.68f),
         panelSub = Color(0xFF0A0A0A).copy(alpha = 0.10f),
         tint = Color.White.copy(alpha = 0.055f),
         tile = Color.White.copy(alpha = 0.045f),
@@ -100,22 +108,24 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
         controlEdge = Color.White.copy(alpha = 0.24f),
         controlShade = Color.Black.copy(alpha = 0.40f),
         shadow = Color.Black,
-        liftAlpha = 0.22f,
-        subLiftAlpha = 0.12f,
         lift = 14.dp,
+        liftAlpha = 0.22f,
         subLift = 2.dp,
-        poolA = Color.White.copy(alpha = 0.075f),
-        poolB = Color.White.copy(alpha = 0.037f),
-        scrimStart = Color.Transparent,
-        scrimMid = Color.Transparent,
-        scrimLow = Color.Transparent,
-        scrimEnd = Color.Transparent,
-        vignette = Color(0xFF070707).copy(alpha = 0.50f),
-        vignetteStart = 0.40f,
+        subLiftAlpha = 0.12f,
+        chromeLift = 10.dp,
+        chromeLiftAlpha = 0.50f,
+        poolA = Color(0xFF7DAEEC).copy(alpha = 0.141f),
+        poolB = Color(0xFF7DAEEC).copy(alpha = 0.05f),
+        vignette = Color.Black.copy(alpha = 0.45f),
+        noiseOpacity = 0.03f,
+        controlOutline = Color(0xFF343434),
+        controlOutlineOpaque = Color(0xFF919191),
     )
     ThemeId.OLED -> GlassColors(
         panel = Color(0xFF141414).copy(alpha = 0.14f),
         sheet = Color(0xFF141414).copy(alpha = 0.14f),
+        menu = Color(0xFF141414).copy(alpha = 0.68f),
+        chrome = Color.Black.copy(alpha = 0.68f),
         panelSub = Color(0xFF0A0A0A).copy(alpha = 0.10f),
         tint = Color.White.copy(alpha = 0.06f),
         tile = Color.White.copy(alpha = 0.06f),
@@ -128,37 +138,41 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
         controlEdge = Color.White.copy(alpha = 0.25f),
         controlShade = Color.Black.copy(alpha = 0.42f),
         shadow = Color.Black,
-        liftAlpha = 0.22f,
-        subLiftAlpha = 0.12f,
         lift = 14.dp,
+        liftAlpha = 0.22f,
         subLift = 2.dp,
-        poolA = Color.White.copy(alpha = 0.16f),
-        poolB = Color.White.copy(alpha = 0.07f),
-        scrimStart = Color.Transparent,
-        scrimMid = Color.Transparent,
-        scrimLow = Color.Transparent,
-        scrimEnd = Color.Transparent,
-        vignette = Color.Black.copy(alpha = 0.82f),
-        vignetteStart = 0.26f,
+        subLiftAlpha = 0.12f,
+        chromeLift = 8.dp,
+        chromeLiftAlpha = 0.35f,
+        poolA = Color(0xFF7DAEEC).copy(alpha = 0.09f),
+        poolB = Color(0xFF7DAEEC).copy(alpha = 0.032f),
+        vignette = Color.Black.copy(alpha = 0.45f),
+        noiseOpacity = 0.03f,
+        controlOutline = Color(0xFF232323),
+        controlOutlineOpaque = Color(0xFF6C6C6C),
     )
 }
 
 /**
  * The resolved glass mode for the current composition. [enabled] turns the
- * backdrop, blur, sheen and lift on or off; [hazeState] is the quiet-field
- * source the chrome and cards sample in their own window, and
- * [screenHazeState] is the whole-screen source a sheet samples across its
- * dialog window. The value is null outside the phone glass root, so the
- * shared components fall back to the opaque rungs (TV never opts in).
+ * quiet field, blur, fills, sheen and lift on or off; [panelHazeState] is the
+ * field source page cards sample, [chromeHazeState] is the field-plus-content
+ * source the floating chrome stack samples, and [screenHazeState] is the
+ * whole-screen source sheets, dialogs and menus sample across their window.
+ * The value is null outside the phone glass root, so shared components fall
+ * back to the opaque rungs (TV never opts in).
  */
 @Immutable
 class GlassState(
     val enabled: Boolean,
     val colors: GlassColors,
-    val hazeState: HazeState,
+    val panelHazeState: HazeState,
+    val chromeHazeState: HazeState,
     val screenHazeState: HazeState,
     /** False on a device where Haze cannot blur; the tint tier still applies. */
     val blur: Boolean,
+    /** Control borders: outline-variant when glass is on, theme outline off. */
+    val controlOutline: Color,
 )
 
 /** The phone glass mode; null means "not in glass scope" (TV, previews, tests). */

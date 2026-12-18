@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
@@ -26,38 +27,55 @@ import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
-/** A selectable chip, for filters and multi-choice rows. */
+/**
+ * A selectable chip, for filters and multi-choice rows. Unselected chips use
+ * the control tint (glass-tint); selected chips keep the solid primary fill,
+ * on-primary content and a check mark so the state is never colour-only.
+ */
 @Composable
 fun KumihoChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
-    val house = LocalKumihoColors.current
+    val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
     FilterChip(
         selected = selected,
         onClick = onClick,
+        enabled = enabled,
         label = { Text(label) },
-        modifier = modifier.glassTier(
-            tier = GlassTier.Control,
-            shape = shape,
-            lift = false,
-            fallback = Color.Transparent,
-        ),
+        leadingIcon = if (selected) {
+            {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            }
+        } else {
+            null
+        },
+        modifier = modifier.glassTint(shape),
         shape = shape,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Transparent,
-            labelColor = MaterialTheme.colorScheme.onSurface,
-            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            selectedLabelColor = MaterialTheme.colorScheme.primary,
+            labelColor = scheme.onSurface,
+            iconColor = scheme.onSurface,
+            selectedContainerColor = scheme.primary,
+            selectedLabelColor = scheme.onPrimary,
+            selectedLeadingIconColor = scheme.onPrimary,
+            selectedTrailingIconColor = scheme.onPrimary,
         ),
         border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
+            enabled = enabled,
             selected = selected,
-            borderColor = MaterialTheme.colorScheme.outlineVariant,
-            selectedBorderColor = house.primaryLine,
+            borderColor = scheme.outlineVariant,
+            selectedBorderColor = scheme.primary,
+            borderWidth = 1.dp,
+            selectedBorderWidth = 1.dp,
         ),
     )
 }
@@ -66,8 +84,8 @@ fun KumihoChip(
 enum class StatusTone { Profit, Loss, Warning, Neutral }
 
 /**
- * A status chip: a 6dp chip with an icon and text, so meaning survives
- * without colour. Used for connectivity and diagnostics results.
+ * A status chip: a 6dp control-tint chip with an icon and text, so meaning
+ * survives without colour. Used for connectivity and diagnostics results.
  */
 @Composable
 fun KumihoStatusChip(
@@ -88,10 +106,11 @@ fun KumihoStatusChip(
         StatusTone.Warning -> Icons.Filled.Warning
         StatusTone.Neutral -> Icons.Filled.Info
     }
+    val shape = MaterialTheme.shapes.extraSmall
     Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraSmall,
-        color = accent.copy(alpha = 0.10f),
+        modifier = modifier.glassTint(shape),
+        shape = shape,
+        color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
