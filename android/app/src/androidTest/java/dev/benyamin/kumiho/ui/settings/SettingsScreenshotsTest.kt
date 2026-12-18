@@ -129,8 +129,12 @@ class SettingsScreenshotsTest {
         // the top so the Connection card is composed on the way to MTU.
         rule.onNodeWithTag(SettingsTags.LIST).performScrollToIndex(0)
         rule.waitForIdle()
+        // The floating bottom bar sits over the list viewport, so bring the
+        // rows after MTU into view: that leaves the MTU row clear of the bar
+        // before the tap.
         rule.onNodeWithTag(SettingsTags.LIST)
-            .performScrollToNode(hasTestTag(SettingsTags.row("mtu")))
+            .performScrollToNode(hasTestTag(SettingsTags.row("exit_check")))
+        rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.row("mtu")).performClick()
         rule.onNodeWithTag(SettingsTags.DIALOG_FIELD).performTextReplacement("abc")
         rule.onNodeWithTag(SettingsTags.DIALOG_APPLY).performClick()
