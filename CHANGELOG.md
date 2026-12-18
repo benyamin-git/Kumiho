@@ -24,7 +24,7 @@ and this project adheres to
   the top bar over content offset by the chrome height; sheets, dialogs and
   menus use the denser glass-sheet/menu fills and the whole-screen Haze
   source. Sheets and dialogs share ClyTrade's 50% modal scrim (dialog window
-  dim via `scrimAlpha`, sheet `scrimColor`, and the 50% black scrim baked
+  dim via `Window.setDimAmount`, sheet `scrimColor`, and the 50% black scrim baked
   into the sheet's blurred backdrop before its fill); the sheet drag handle
   is a 36 × 4 dp `outline-variant` pill. Every overlay window re-provides the
   captured localized context, configuration and layout direction, so Persian

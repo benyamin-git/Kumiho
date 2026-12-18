@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.view.WindowManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -60,12 +62,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
@@ -532,7 +536,7 @@ private fun Modifier.glassSurface(
         // CSS first-listed shadow on top.
         lifts.asReversed().forEach { layer ->
             val shadowShape = if (layer.spread.value < 0f) {
-                InsetGlassShape(shape = shape, inset = (-layer.spread.value).dp)
+                InsetGlassShape(base = shape, inset = (-layer.spread.value).dp)
             } else {
                 shape
             }
@@ -834,22 +838,6 @@ fun Modifier.glassChrome(
     stackLift = stackLift,
 )
 
-/** Copies the caller's DialogProperties while fixing the modal scrim. */
-private fun DialogProperties.withScrimAlpha(alpha: Float): DialogProperties = DialogProperties(
-    dismissOnBackPress = dismissOnBackPress,
-    dismissOnClickOutside = dismissOnClickOutside,
-    securePolicy = securePolicy,
-    usePlatformDefaultWidth = usePlatformDefaultWidth,
-    decorFitsSystemWindows = decorFitsSystemWindows,
-    windowTitle = windowTitle,
-    windowType = windowType,
-    windowToken = windowToken,
-    blurBehindRadius = blurBehindRadius,
-    backgroundBlurRadius = backgroundBlurRadius,
-    scrimAlpha = alpha,
-    windowShape = windowShape,
-)
-
 /**
  * A glass prompt dialog: a sheet-tier plate over the app's 50% modal scrim.
  * The dialog window re-provides the caller's localized context,
@@ -878,7 +866,7 @@ fun KumihoAlertDialog(
             fallback = MaterialTheme.colorScheme.surfaceContainerHigh,
             source = GlassSource.Screen,
         ),
-        properties = properties.withScrimAlpha(GlassScrimAlpha),
+        properties = properties,
     ) {
         ProvideOverlayLocals(overlayLocals) {
             AlertDialogPlate(
@@ -890,6 +878,21 @@ fun KumihoAlertDialog(
                 shape = shape,
             )
         }
+    }
+}
+
+/**
+ * Sets the dialog window's dim to the 50% modal scrim. Compose's
+ * `DialogProperties` on this Compose line does not expose the dim amount, but
+ * the dialog window itself is reachable through [DialogWindowProvider].
+ */
+@Composable
+private fun DialogScrim() {
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.setDimAmount(GlassScrimAlpha)
     }
 }
 
@@ -909,6 +912,7 @@ private fun AlertDialogPlate(
     shape: Shape,
 ) {
     val scheme = MaterialTheme.colorScheme
+    DialogScrim()
     Surface(shape = shape, color = Color.Transparent, tonalElevation = 0.dp) {
         Column(modifier = Modifier.padding(24.dp)) {
             if (icon != null) {

@@ -85,11 +85,11 @@ fun KumihoTextField(
     val resolvedTextColor = if (textStyle.color.isSpecified) {
         textStyle.color
     } else {
-        colors.textColor(enabled, isError, focused)
+        colors.resolvedTextColor(enabled, isError, focused)
     }
     val mergedTextStyle = textStyle.merge(TextStyle(color = resolvedTextColor))
     val labelContent = label
-    val labelColor = colors.labelColor(enabled, isError, focused)
+    val labelColor = colors.resolvedLabelColor(enabled, isError, focused)
     Column {
         if (labelContent != null) {
             CompositionLocalProvider(
@@ -118,7 +118,9 @@ fun KumihoTextField(
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
                 interactionSource = interactionSource,
-                cursorBrush = SolidColor(colors.cursorColor(isError)),
+                cursorBrush = SolidColor(
+                    if (isError) colors.errorCursorColor else colors.cursorColor,
+                ),
                 decorationBox = { innerTextField ->
                     OutlinedTextFieldDefaults.DecorationBox(
                         value = value,
@@ -149,4 +151,26 @@ fun KumihoTextField(
             )
         }
     }
+}
+
+private fun TextFieldColors.resolvedTextColor(
+    enabled: Boolean,
+    isError: Boolean,
+    focused: Boolean,
+): Color = when {
+    !enabled -> disabledTextColor
+    isError -> errorTextColor
+    focused -> focusedTextColor
+    else -> unfocusedTextColor
+}
+
+private fun TextFieldColors.resolvedLabelColor(
+    enabled: Boolean,
+    isError: Boolean,
+    focused: Boolean,
+): Color = when {
+    !enabled -> disabledLabelColor
+    isError -> errorLabelColor
+    focused -> focusedLabelColor
+    else -> unfocusedLabelColor
 }

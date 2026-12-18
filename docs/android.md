@@ -263,8 +263,8 @@ v0.13.3's per-theme panel, sheet, menu, sub, tint, tile, sheen, hover, lift
 and grain tokens are copied in `ui/theme/Glass.kt`; control borders use
 `control-outline` (`outline-variant` glass-on, theme `outline` glass-off).
 Sheets and dialogs use ClyTrade's 50% modal scrim (`bg-scrim/50`) — the
-sheet passes it as `scrimColor` and the dialog as `DialogProperties.scrimAlpha`
-— and their Haze plate samples the whole-screen source with that 50% black
+sheet passes it as `scrimColor` and the dialog sets the window dim via
+`DialogWindowProvider.window.setDimAmount` — and their Haze plate samples the whole-screen source with that 50% black
 scrim baked in before the sheet fill (`glass-sheet`). Menus use the denser
 `glass-menu` fill without a scrim, and page cards sample the field. Overlay
 windows re-provide the captured localized context, configuration and layout

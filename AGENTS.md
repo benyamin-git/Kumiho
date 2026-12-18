@@ -462,8 +462,8 @@ them locally for any change under `android/`, `mobile/` or
   bar has no border in glass-on. Off/unavailable restores opaque
   `surface-container-low` bars with per-bar `outline-soft` hairlines and
   drops the stack lift. Sheets and dialogs share ClyTrade's 50% modal
-  scrim (`GlassScrimAlpha`; sheet `scrimColor`, dialog
-  `DialogProperties.scrimAlpha`) and the sheet Haze effects bake that 50%
+  scrim (`GlassScrimAlpha`; sheet `scrimColor`, dialog window
+  `setDimAmount`) and the sheet Haze effects bake that 50%
   black scrim into the sampled backdrop before the sheet fill; menus get
   no scrim. Overlay windows (dialogs, sheets, dropdown menus, the browser
   dialog) capture and re-provide `LocalContext`, `LocalConfiguration` and
