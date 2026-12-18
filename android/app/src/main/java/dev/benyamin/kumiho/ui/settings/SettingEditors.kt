@@ -311,6 +311,7 @@ fun SettingEditorDialog(
 ) {
     var text by remember(spec.key) { mutableStateOf(initialValue) }
     var invalid by remember(spec.key) { mutableStateOf<SettingInput.Invalid?>(null) }
+    val settingLabel = stringResource(spec.labelRes)
 
     val apply: () -> Unit = {
         when (val input = SettingsMapper.serialize(spec, text)) {
@@ -327,7 +328,7 @@ fun SettingEditorDialog(
             Text(
                 text = stringResource(
                     R.string.settings_editor_title,
-                    stringResource(spec.labelRes),
+                    settingLabel,
                 ),
             )
         },
@@ -367,7 +368,8 @@ fun SettingEditorDialog(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(SettingsTags.DIALOG_FIELD),
+                            .testTag(SettingsTags.DIALOG_FIELD)
+                            .semantics { contentDescription = settingLabel },
                         singleLine = true,
                         maxLines = 1,
                         enabled = !locked,

@@ -40,11 +40,14 @@ and this project adheres to
   Text fields put their label above the outlined box inside the same
   `BasicTextField` decoration — 8 dp gap, house section label (uppercase
   tracked Latin, plain Persian `labelMedium`, always `onSurfaceVariant`) — so
-  the label merges into the editable node's semantics; invalid fields expose
-  localized `field_error_invalid` error semantics, and only the input box
-  keeps the glass field. Sub panels, control tints, inputs, segmented tracks
-  and tonal buttons cover every screen; switches, theme previews, accent
-  panels, the logs console and the WebView stay solid. The Persian screenshot
+  the label merges into the editable node's semantics; English section and
+  field labels derive their family from the active type scale so they follow
+  the App/System font choice; every Settings editor text field carries a
+  semantics-only accessible name from its localized setting label; invalid
+  fields expose localized `field_error_invalid` error semantics, and only the
+  input box keeps the glass field. Sub panels, control tints, inputs,
+  segmented tracks and tonal buttons cover every screen; switches, theme
+  previews, accent panels, the logs console and the WebView stay solid. The Persian screenshot
   matrix now runs inside the glass root and includes glass-on dialog and More
   sheet captures, with glass-off sheet and editor captures also recorded.
   Deliberate departures: Settings enum rows keep the modal glass radio editor

@@ -53,10 +53,10 @@ import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.KumihoLatinFontFamily
 import dev.benyamin.kumiho.ui.theme.KumihoPersianFontFamily
-import dev.benyamin.kumiho.ui.theme.KumihoSectionLabel
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.ThemeId
+import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
 /**
  * The phone appearance block: the ClyTrade anatomy rebuilt for the phone. An
@@ -164,7 +164,7 @@ private fun SectionEyebrow(text: String) {
     val persian = LocalAppLanguage.current == AppLanguage.PERSIAN
     Text(
         text = if (persian) text else text.uppercase(),
-        style = if (persian) MaterialTheme.typography.labelMedium else KumihoSectionLabel,
+        style = if (persian) MaterialTheme.typography.labelMedium else kumihoSectionLabelStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(
             start = Dimens.ScreenPadding,

@@ -483,11 +483,14 @@ them locally for any change under `android/`, `mobile/` or
   22 dp vertical spacing and a localized `sheet_drag_handle` content
   description. Text fields put their label above the outlined box inside the
   same `BasicTextField` decoration (8 dp gap; house section label, uppercase
-  Latin / plain Persian `labelMedium`, always `onSurfaceVariant`) so the
-  label merges into the editable node's semantics, expose localized
-  `field_error_invalid` error semantics when invalid, and apply `glassField`
-  only to the input/outline box; selected chips are solid primary without
-  `glassTint`; unselected chips and the Logs Follow/Clear buttons use
+  Latin whose family follows the active App/System font choice via
+  `kumihoSectionLabelStyle()` / plain Persian `labelMedium`, always
+  `onSurfaceVariant`) so the label merges into the editable node's semantics,
+  expose localized `field_error_invalid` error semantics when invalid, and
+  apply `glassField` only to the input/outline box; Settings editor text
+  fields also carry a semantics-only accessible name from their localized
+  setting label; selected chips are solid primary without `glassTint`;
+  unselected chips and the Logs Follow/Clear buttons use
   `controlOutlineColor()`.
   Coverage: panel cards (`KumihoCard` panel, dashboard rates/facts,
   diagnostics service/split, setup permission/always-on, browser waiting

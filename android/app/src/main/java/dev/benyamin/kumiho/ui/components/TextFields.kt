@@ -32,8 +32,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
-import dev.benyamin.kumiho.ui.theme.KumihoSectionLabel
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
+import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
 /**
  * The house field colors: transparent container (the glass field paints it),
@@ -134,7 +134,7 @@ fun KumihoTextField(
                             style = if (persian) {
                                 MaterialTheme.typography.labelMedium
                             } else {
-                                KumihoSectionLabel
+                                kumihoSectionLabelStyle()
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 8.dp),

@@ -1,6 +1,8 @@
 package dev.benyamin.kumiho.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -122,13 +124,34 @@ internal val SystemKumihoTypography: Typography = latinScale(FontFamily.Default)
 /** The Persian scale in the platform UI font (system fallback per glyph). */
 internal val SystemPersianKumihoTypography: Typography = persianScale(FontFamily.Default)
 
-/** Uppercase Latin section labels carry the house tracking; Persian does not. */
+/**
+ * The static App-font section label (uppercase Latin carries the house
+ * tracking; Persian does not). UI call sites use [kumihoSectionLabelStyle] so
+ * the family follows the App/System font setting.
+ */
 val KumihoSectionLabel = style(
     12,
     FontWeight.Medium,
     lineHeight = 16,
     tracking = 0.14,
 )
+
+/**
+ * The English section/field label shape (12sp medium, 16sp line height,
+ * 0.14em tracking) derived from a Material type slot so the family and font
+ * features follow the active App/System font choice.
+ */
+fun sectionLabelStyle(base: TextStyle): TextStyle = base.copy(
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    fontWeight = FontWeight.Medium,
+    letterSpacing = 0.14.em,
+)
+
+/** The English section/field label style for the active Material type scale. */
+@Composable
+fun kumihoSectionLabelStyle(): TextStyle =
+    sectionLabelStyle(MaterialTheme.typography.labelMedium)
 
 /** The type scale for the effective language and font choice. */
 fun kumihoTypography(

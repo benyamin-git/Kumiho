@@ -213,8 +213,10 @@ it arrives.
   directional icons mirror; flags, the Kumiho logo and the power glyph stay
   unmirrored. TV focus and D-pad directions follow the same rule.
 - **Typography.** Latin and UI text use the bundled JetBrains Mono variable
-  TTF; Persian uses the bundled Vazirmatn 33.003 TTF family (regular, medium,
-  semibold and bold) with more line height. No font is downloaded.
+  TTF by default and the Android UI font when the Appearance font choice is
+  **System** (section and field labels included); Persian uses the bundled
+  Vazirmatn 33.003 TTF family (regular, medium, semibold and bold) with more
+  line height. No font is downloaded.
 - **Mixed text.** Persian digits and Jalali dates are used for user-facing
   values. IP addresses, ports, versions, hostnames, emails, log lines,
   diagnostic facts and engine messages stay Latin, isolated with
@@ -278,10 +280,12 @@ direction inside the dialog/sheet/popup, so Persian strings and RTL survive
 those windows; the sheet's drag handle is a 36 × 4 dp `outline-variant` pill
 (`h-1 w-9 rounded-full`) with the localized `sheet_drag_handle` content
 description. Text fields place their label above the outlined box, with an
-8 dp gap, as the house section label (uppercase tracked Latin, plain
-`labelMedium` Persian, always `onSurfaceVariant`) inside the same
-`BasicTextField` decoration so the label merges into the editable field's
-semantics; invalid fields expose the localized `field_error_invalid` error
+8 dp gap, as the house section label (uppercase tracked Latin whose family
+follows the active App/System font choice, plain `labelMedium` Persian,
+always `onSurfaceVariant`) inside the same `BasicTextField` decoration so
+the label merges into the editable field's semantics; Settings editor text
+fields carry a semantics-only accessible name from the localized setting
+label; invalid fields expose the localized `field_error_invalid` error
 semantics, and only the input/outline box carries `glass-field`. Selected
 chips are solid primary
 with no glass tint; unselected chips and the Logs Follow/Clear buttons use
