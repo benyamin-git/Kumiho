@@ -142,7 +142,11 @@ fun KumihoApp(
                             // One quiet field per full-screen route: the field
                             // and app shell share one chrome haze source, and
                             // the guide/update prompt reuse the glass root.
-                            GlassRoot(enabled = glass == true, theme = state.colors.theme) {
+                            GlassRoot(
+                                enabled = glass == true,
+                                theme = state.colors.theme,
+                                accent = state.colors.accent,
+                            ) {
                                 if (guideOpen) {
                                     BlockedRegionGuide(
                                         container = container,

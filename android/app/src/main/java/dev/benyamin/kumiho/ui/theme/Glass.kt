@@ -9,7 +9,7 @@ import dev.chrisbanes.haze.HazeState
 
 /**
  * One CSS box-shadow lift layer: a `0 offset-y blur spread` black shadow at
- * [alpha], copied verbatim from ClyTrade v0.13.3's rules. The phone material
+ * [alpha], copied verbatim from ClyTrade v0.13.7's rules. The phone material
  * paints it only outside the surface outline, so translucent fills never
  * receive the shadow.
  */
@@ -22,11 +22,13 @@ data class GlassLift(
 )
 
 /**
- * The phone glass material for one theme: the ClyTrade v0.13.3 Quill
- * quiet-field recipe (glass skill, reference snapshot). Every value is a
- * semantic glass role, never a component literal. The fills are the house
- * pure-grey neutrals at alpha; the cool pool is the one fixed low-alpha blue
- * tint from the default blue primary, independent of the active accent.
+ * The phone glass material for one theme and accent: the ClyTrade v0.13.7
+ * Quill quiet-field recipe (glass skill, reference snapshot). Every value is
+ * a semantic glass role, never a component literal. The fills are the house
+ * pure-grey neutrals at alpha; the pool follows the active accent's theme
+ * primary (Light uses the light primary, Dark and OLED the dark primary) at
+ * the fixed per-theme alphas, with default blue reproducing ClyTrade's
+ * original fixed-blue values exactly.
  */
 @Immutable
 data class GlassColors(
@@ -52,7 +54,7 @@ data class GlassColors(
     val lift: GlassLift,
     val subLift: GlassLift,
     val chromeLift: List<GlassLift>,
-    // The quiet field: one centered cool pool, a circular vignette and grain.
+    // The quiet field: one centered accent pool, a circular vignette and grain.
     val poolA: Color,
     val poolB: Color,
     val vignette: Color,
@@ -69,15 +71,20 @@ val GlassBlurRadius: Dp = 9.dp
 const val GlassScrimAlpha: Float = 0.50f
 
 /**
- * The ClyTrade v0.13.3 glass tokens mapped to the house greys. Light carries
+ * The ClyTrade v0.13.7 glass tokens mapped to the house greys. Light carries
  * thinner panel/sub fills over its bounded light field; Dark and OLED use
  * bounded dark fields, so their 14/10% fills are enough. The Light sheet,
  * menus and chrome carry denser fills because they cover scrolling or opaque
- * content. The 22 token values are copied from ClyTrade v0.13.3, including
+ * content. The 22 token values are copied from ClyTrade v0.13.7, including
  * the exact CSS shadow geometry (panel 0 14px 36px, sub 0 2px 10px, and the
- * two-layer chrome stack lift with its negative spread).
+ * two-layer chrome stack lift with its negative spread). The pool RGB follows
+ * [accent]'s theme primary at the fixed per-theme alphas; blue reproduces the
+ * original fixed-blue calibration exactly.
  */
-fun glassColors(theme: ThemeId): GlassColors = when (theme) {
+fun glassColors(
+    theme: ThemeId,
+    accent: KumihoAccent = KumihoAccent.Default,
+): GlassColors = when (theme) {
     ThemeId.LIGHT -> GlassColors(
         panel = Color.White.copy(alpha = 0.36f),
         sheet = Color.White.copy(alpha = 0.74f),
@@ -101,8 +108,8 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
             GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.16f),
             GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.04f),
         ),
-        poolA = Color(0xFF35639C).copy(alpha = 0.32f),
-        poolB = Color(0xFF35639C).copy(alpha = 0.15f),
+        poolA = accentPrimary(theme, accent).copy(alpha = 0.32f),
+        poolB = accentPrimary(theme, accent).copy(alpha = 0.15f),
         vignette = Color(0xFF1C1C1C).copy(alpha = 0.16f),
         noiseOpacity = 0.04f,
         controlOutline = Color(0xFFC7C7C7),
@@ -131,8 +138,8 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
             GlassLift(offsetY = 10.dp, blur = 24.dp, spread = (-8).dp, alpha = 0.50f),
             GlassLift(offsetY = 2.dp, blur = 8.dp, alpha = 0.24f),
         ),
-        poolA = Color(0xFF7DAEEC).copy(alpha = 0.141f),
-        poolB = Color(0xFF7DAEEC).copy(alpha = 0.05f),
+        poolA = accentPrimary(theme, accent).copy(alpha = 0.141f),
+        poolB = accentPrimary(theme, accent).copy(alpha = 0.05f),
         vignette = Color.Black.copy(alpha = 0.45f),
         noiseOpacity = 0.03f,
         controlOutline = Color(0xFF343434),
@@ -161,13 +168,30 @@ fun glassColors(theme: ThemeId): GlassColors = when (theme) {
             GlassLift(offsetY = 8.dp, blur = 20.dp, spread = (-6).dp, alpha = 0.35f),
             GlassLift(offsetY = 2.dp, blur = 6.dp, alpha = 0.18f),
         ),
-        poolA = Color(0xFF7DAEEC).copy(alpha = 0.09f),
-        poolB = Color(0xFF7DAEEC).copy(alpha = 0.032f),
+        poolA = accentPrimary(theme, accent).copy(alpha = 0.09f),
+        poolB = accentPrimary(theme, accent).copy(alpha = 0.032f),
         vignette = Color.Black.copy(alpha = 0.45f),
         noiseOpacity = 0.03f,
         controlOutline = Color(0xFF232323),
         controlOutlineOpaque = Color(0xFF6C6C6C),
     )
+}
+
+/**
+ * The accent's theme primary from the Go house palette (pinned against the
+ * palette fixture by GlassTokensTest): Light uses the light primary, Dark and
+ * OLED the dark primary.
+ */
+private fun accentPrimary(theme: ThemeId, accent: KumihoAccent): Color {
+    val light = theme == ThemeId.LIGHT
+    return when (accent) {
+        KumihoAccent.BLUE -> if (light) Color(0xFF35639C) else Color(0xFF7DAEEC)
+        KumihoAccent.TEAL -> if (light) Color(0xFF127070) else Color(0xFF69BBBA)
+        KumihoAccent.GREEN -> if (light) Color(0xFF3C703F) else Color(0xFF4BC957)
+        KumihoAccent.ORANGE -> if (light) Color(0xFF924C2B) else Color(0xFFE29572)
+        KumihoAccent.ROSE -> if (light) Color(0xFF94464E) else Color(0xFFE58F95)
+        KumihoAccent.VIOLET -> if (light) Color(0xFF7638C0) else Color(0xFFB49CE1)
+    }
 }
 
 /**

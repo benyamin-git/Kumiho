@@ -10,10 +10,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the ClyTrade v0.13.3 glass/backdrop tokens for every house theme and
+ * Pins the ClyTrade v0.13.7 glass/backdrop tokens for every house theme and
  * keeps the opaque control outline at least 3:1 against every surface rung,
- * plus a composite contrast check for body text over the worst point of the
- * centered cool pool in each theme.
+ * checks every accent's pool RGB and fixed per-theme alphas against the Go
+ * palette fixture, and runs the composite contrast check for body text over
+ * the worst point of the centered accent pool in each theme × accent.
  */
 class GlassTokensTest {
 
@@ -28,7 +29,7 @@ class GlassTokensTest {
         Color(0xFF000000L or hex).copy(alpha = alpha)
 
     @Test
-    fun `light glass tokens match ClyTrade v0-13-3`() {
+    fun `light glass tokens match ClyTrade v0-13-7`() {
         val g = glassColors(ThemeId.LIGHT)
         assertEquals(rgba(0xFFFFFF, 0.36f), g.panel)
         assertEquals(rgba(0xFFFFFF, 0.74f), g.sheet)
@@ -64,7 +65,7 @@ class GlassTokensTest {
     }
 
     @Test
-    fun `dark glass tokens match ClyTrade v0-13-3`() {
+    fun `dark glass tokens match ClyTrade v0-13-7`() {
         val g = glassColors(ThemeId.DARK)
         assertEquals(rgba(0x141414, 0.14f), g.panel)
         assertEquals(rgba(0x141414, 0.14f), g.sheet)
@@ -100,7 +101,7 @@ class GlassTokensTest {
     }
 
     @Test
-    fun `oled glass tokens match ClyTrade v0-13-3`() {
+    fun `oled glass tokens match ClyTrade v0-13-7`() {
         val g = glassColors(ThemeId.OLED)
         assertEquals(rgba(0x141414, 0.14f), g.panel)
         assertEquals(rgba(0x141414, 0.14f), g.sheet)
@@ -136,6 +137,35 @@ class GlassTokensTest {
     }
 
     @Test
+    fun `accent pools follow each accent's theme primary at the fixed alphas`() {
+        ThemeId.entries.forEach { theme ->
+            val (alphaA, alphaB) = when (theme) {
+                ThemeId.LIGHT -> 0.32f to 0.15f
+                ThemeId.DARK -> 0.141f to 0.05f
+                ThemeId.OLED -> 0.09f to 0.032f
+            }
+            KumihoAccent.entries.forEach { accent ->
+                val palette = PaletteMapping.fromJson(
+                    fixture.getJSONObject(theme.id).getJSONObject(accent.id).toString(),
+                    theme,
+                    accent,
+                )
+                val g = glassColors(theme, accent)
+                assertEquals(
+                    "${theme.id}/${accent.id} poolA",
+                    palette.primary.copy(alpha = alphaA),
+                    g.poolA,
+                )
+                assertEquals(
+                    "${theme.id}/${accent.id} poolB",
+                    palette.primary.copy(alpha = alphaB),
+                    g.poolB,
+                )
+            }
+        }
+    }
+
+    @Test
     fun `control outlines agree with the palette and clear 3-1 on every opaque rung`() {
         val rungs = listOf(
             "surface-container-1",
@@ -162,26 +192,28 @@ class GlassTokensTest {
     @Test
     fun `body text clears 4-5-1 through every glass fill at the pool's worst point`() {
         ThemeId.entries.forEach { theme ->
-            val roles = fixture.getJSONObject(theme.id).getJSONObject("blue")
-            val g = glassColors(theme)
-            val background = PaletteMapping.parseHex(roles.getString("background"))
-            val text = roles.getString("on-surface")
-            val worstField = composite(g.poolA, channels(background))
-            val fills = listOf(
-                "panel" to g.panel,
-                "sheet" to g.sheet,
-                "menu" to g.menu,
-                "chrome" to g.chrome,
-                "panelSub" to g.panelSub,
-                "tint" to g.tint,
-            )
-            fills.forEach { (name, fill) ->
-                val composite = composite(fill, worstField)
-                val ratio = contrastHexVsChannels(text, composite)
-                assertTrue(
-                    "${theme.id} $name on the worst pool point has text contrast $ratio, below 4.5",
-                    ratio >= 4.5,
+            KumihoAccent.entries.forEach { accent ->
+                val roles = fixture.getJSONObject(theme.id).getJSONObject(accent.id)
+                val g = glassColors(theme, accent)
+                val background = PaletteMapping.parseHex(roles.getString("background"))
+                val text = roles.getString("on-surface")
+                val worstField = composite(g.poolA, channels(background))
+                val fills = listOf(
+                    "panel" to g.panel,
+                    "sheet" to g.sheet,
+                    "menu" to g.menu,
+                    "chrome" to g.chrome,
+                    "panelSub" to g.panelSub,
+                    "tint" to g.tint,
                 )
+                fills.forEach { (name, fill) ->
+                    val composite = composite(fill, worstField)
+                    val ratio = contrastHexVsChannels(text, composite)
+                    assertTrue(
+                        "${theme.id}/${accent.id} $name on the worst pool point has text contrast $ratio, below 4.5",
+                        ratio >= 4.5,
+                    )
+                }
             }
         }
     }

@@ -238,16 +238,21 @@ state word beside it is the service's own state:
   *VPN permission needed*, and *Starting…* while the app waits for the bound
   service. A proxy-only session also carries a **No VPN tunnel** badge.
 
-The whole phone app sits on one static quiet field: one centered cool pool
-(`circle 62dvh at 50% 46%`; Light `rgba(53,99,156,.32)` → `.15`, Dark
-`rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular vignette
+The whole phone app sits on one static quiet field: one centered accent pool
+(`circle 62dvh at 50% 46%`; the active accent's
+theme primary — Light uses the light primary, Dark/OLED the dark primary — at
+the fixed per-theme alphas Light `.32` → `.15`, Dark `.141` → `.05`, OLED
+`.09` → `.032`; default blue reproduces the original values Light
+`rgba(53,99,156,.32)` → `.15`, Dark `rgba(125,174,236,.141)` → `.05`, OLED
+`rgba(125,174,236,.09)` → `.032`), a circular vignette
 (Light `rgba(28,28,28,.16)`, Dark/OLED black `.45` from 55%) and ClyTrade's
 exact SVG `feTurbulence` grain (`baseFrequency=0.9`, one octave, stitched,
 desaturated) rasterized from a 160-unit filter region aligned with the
 `stitchTiles` border into a verified wrap-seamless 640 px `drawable-nodpi`
 tile and tiled at 160 dp at 4% Light / 3% Dark/OLED. The grain is mean-neutral
-and subtle; the pool stays fixed to the default blue whatever the active
-accent. One Haze-backed glass material at a single 9 dp blur
+and subtle; the pool follows the active accent's theme primary at those fixed
+alphas (blue is the default) and updates with the accent setting. One
+Haze-backed glass material at a single 9 dp blur
 (`9dp saturate 115%`) covers the floating
 chrome stack, page panels, sheets, dialogs and menus; sub panels, control
 tints, fields and segmented tracks are fill, 160deg sheen and hairline only.
@@ -267,7 +272,7 @@ The top bar and bottom bar/rail use the ClyTrade `glass-chrome` fill (Light
 `.64` white, Dark `.68` `#141414`, OLED `.68` black), the top bar floats over
 scrolling content whose scroll areas are offset by the chrome height, and the
 stack casts one lift; the last bar has no border while glass is on. ClyTrade
-v0.13.3's per-theme panel, sheet, menu, sub, tint, tile, sheen, hover, lift
+v0.13.7's per-theme panel, sheet, menu, sub, tint, tile, sheen, hover, lift
 and grain tokens are copied in `ui/theme/Glass.kt`; control borders use
 `control-outline` (`outline-variant` glass-on, theme `outline` glass-off).
 Sheets and dialogs use ClyTrade's 50% modal scrim (`bg-scrim/50`) — the
@@ -467,9 +472,10 @@ immediately.
   secondary and tertiary circles for the active theme. Blue is the default.
 - **Font** — App font (the house families) or System font (the Android UI
   font), each led by a real specimen line; applies immediately on phone and TV.
-- **Glass effects** — on by default (ClyTrade v0.13.3 quiet field and
-  app-wide glass); off hides the field and returns every surface to its opaque
-  rung with opaque chrome hairlines and theme-outline control borders.
+- **Glass effects** — on by default (ClyTrade v0.13.7 accent-following quiet
+  field and app-wide glass); off hides the field and returns every surface to
+  its opaque rung with opaque chrome hairlines and theme-outline control
+  borders.
 
 ### Kumiho app
 

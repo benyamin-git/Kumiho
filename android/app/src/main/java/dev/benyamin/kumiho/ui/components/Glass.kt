@@ -85,6 +85,7 @@ import dev.benyamin.kumiho.ui.theme.GlassColors
 import dev.benyamin.kumiho.ui.theme.GlassLift
 import dev.benyamin.kumiho.ui.theme.GlassScrimAlpha
 import dev.benyamin.kumiho.ui.theme.GlassState
+import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoSheetShape
 import dev.benyamin.kumiho.ui.theme.LocalGlass
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -108,7 +109,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The glass treatments (glass skill, ClyTrade v0.13.3): one material, one
+ * The glass treatments (glass skill, ClyTrade v0.13.7): one material, one
  * blur tier. Chrome and the panel tier blur; sub, tint, field and track are
  * fill, sheen and hairline only.
  */
@@ -179,13 +180,14 @@ fun ProvideOverlayLocals(locals: OverlayLocals, content: @Composable () -> Unit)
 fun GlassRoot(
     enabled: Boolean,
     theme: ThemeId,
+    accent: KumihoAccent = KumihoAccent.Default,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val panelHazeState = rememberHazeState()
     val chromeHazeState = rememberHazeState()
     val screenHazeState = rememberHazeState()
-    val colors = remember(theme) { glassColors(theme) }
+    val colors = remember(theme, accent) { glassColors(theme, accent) }
     // A device without reliable backdrop blur keeps the field, the tint, the
     // sheen and the hairline, and drops only the blur pass.
     val blurAvailable = remember { HazeBlurDefaults.isBlurEnabledByDefault() }
@@ -221,7 +223,7 @@ fun GlassRoot(
 }
 
 /**
- * The quiet field: the page colour, one centered oversized cool pool, a
+ * The quiet field: the page colour, one centered oversized accent pool, a
  * circular vignette and the ClyTrade grain tile. Mounted once per full-screen
  * route; attached to the panel haze source so cards sample it.
  */

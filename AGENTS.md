@@ -433,11 +433,15 @@ them locally for any change under `android/`, `mobile/` or
   as its only inner outline (v0.9.1, rung/type updated v1.5.0, phone glass
   2026-12-13).
 - Phone glass (issue #4, Android phone only; redone to ClyTrade v0.13.3
-  2026-12-18): one static quiet field behind the whole phone app
-  (`ui/components/Glass.kt`, `GlassRoot`/`GlassBackdrop`): the theme
-  background, one centered cool pool (`circle 62dvh at 50% 46%`, stops
-  0% / 52% / 78%; Light `rgba(53,99,156,.32)` → `.15`, Dark
-  `rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular
+  2026-12-18; accent-following pool per ClyTrade v0.13.7 2026-12-19): one
+  static quiet field behind the whole phone app (`ui/components/Glass.kt`,
+  `GlassRoot`/`GlassBackdrop`): the theme background, one centered accent
+  pool (`circle 62dvh at 50% 46%`, stops 0% / 52% / 78%; the active
+  accent's theme primary — Light uses the light primary, Dark/OLED the dark
+  primary — at fixed per-theme alphas Light `.32` → `.15`, Dark `.141` →
+  `.05`, OLED `.09` → `.032`; default blue reproduces the original values
+  Light `rgba(53,99,156,.32)` → `.15`, Dark `rgba(125,174,236,.141)` →
+  `.05`, OLED `rgba(125,174,236,.09)` → `.032`), a circular
   vignette (`circle 75vmax at 50% 46%`, transparent 55%; Light
   `rgba(28,28,28,.16)`, Dark/OLED black `.45`) and ClyTrade's exact SVG
   `feTurbulence` (`baseFrequency=0.9`, one octave, `stitchTiles=stitch`,
@@ -445,11 +449,12 @@ them locally for any change under `android/`, `mobile/` or
   from a scaled `viewBox` whose 160-unit filter region aligns `stitchTiles`
   with the tile border; verified wrap-seamless), tiled at 160 dp at 4% Light
   / 3% Dark/OLED.
-  The grain is mean-neutral with per-pixel alpha; the cool pool stays
-  fixed to the default blue and never follows the active accent. One
+  The grain is mean-neutral with per-pixel alpha; the pool follows the
+  active accent's theme primary at those fixed alphas (blue default) and
+  updates with the accent setting. One
   9 dp blur tier (`9dp saturate 115%`) for chrome, panel, sheet and menu;
   sub, tint, field and track are fill, 160deg sheen and hairline only.
-  ClyTrade v0.13.3 tokens copied per theme: `glass-panel` (Light white
+  ClyTrade v0.13.7 tokens copied per theme: `glass-panel` (Light white
   .36, Dark/OLED `#141414` .14), `glass-sheet` (white .74, .14, .14),
   `glass-menu` (.64, .68, .68), `glass-chrome` (.64, .68 `#141414`, .68
   black), `glass-panel-sub` (.24, `.10` `#0a0a0a`, .10), `glass-tint`
@@ -520,7 +525,8 @@ them locally for any change under `android/`, `mobile/` or
   control borders to the theme outline. Without backdrop blur the field,
   fills, sheen and lift remain and only the blur pass drops ("glass
   without blur"). `GlassTokensTest` pins the 22 tokens, the CSS lift
-  geometry, and control-outline/composite contrast. Deliberate departures:
+  geometry, every accent × theme pool RGB/alphas against the palette fixture,
+  and control-outline/composite contrast. Deliberate departures:
   Settings enum rows keep the modal glass radio editor instead of
   ClyTrade's combobox listbox, the setup action bar samples the field
   rather than page content, and Persian screenshot captures run under
@@ -540,7 +546,8 @@ them locally for any change under `android/`, `mobile/` or
   2026-12-12; app-wide phone glass and the appearance rebuild approved
   2026-12-13; field grain and frosted chrome divider 2026-12-14; phone
   glass redone to ClyTrade v0.13.3 (floating glass chrome, dense menu/sheet
-  fills, control-outline and full tier coverage) approved 2026-12-18
+  fills, control-outline and full tier coverage) approved 2026-12-18;
+  accent-following glass pool per ClyTrade v0.13.7 approved 2026-12-19
 
 ## Vendor policy
 
