@@ -37,12 +37,14 @@ earlier prereleases remain on the
 
 ## Screenshots
 
-Captured with sample data; the Windows GUI and Android screens use the OLED
-theme.
+Captured with sample data. The Windows GUI and Android screens show the Light,
+Dark, and OLED themes; the Linux TUI has no theme setting.
 
 ### Windows GUI
 
-![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png)
+| Light | Dark | OLED |
+| --- | --- | --- |
+| ![Windows GUI dashboard in the Light theme: connected tunnel and session totals](screenshots/windows-gui/dashboard-light.png) | ![Windows GUI dashboard in the Dark theme: connected tunnel and session totals](screenshots/windows-gui/dashboard-dark.png) | ![Windows GUI dashboard in the OLED theme: connected tunnel and session totals](screenshots/windows-gui/dashboard-oled.png) |
 
 ### Linux TUI
 
@@ -50,11 +52,15 @@ theme.
 
 ### Android phone
 
-<img src="screenshots/android-phone/dashboard.png" width="260" alt="Android Home screen: connected state, live rates and a fact panel">
+| Light | Dark | OLED |
+| --- | --- | --- |
+| <img src="screenshots/android-phone/dashboard-light.png" width="260" alt="Android Home screen in the Light theme: connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/dashboard-dark.png" width="260" alt="Android Home screen in the Dark theme: connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/dashboard-oled.png" width="260" alt="Android Home screen in the OLED theme: connected state, live rates and a fact panel"> |
 
 ### Android TV
 
-<img src="screenshots/android-tv/home.png" width="420" alt="Android TV home: ten-foot dashboard with remote focus">
+| Light | Dark | OLED |
+| --- | --- | --- |
+| <img src="screenshots/android-tv/home-light.png" width="280" alt="Android TV home in the Light theme: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/home-dark.png" width="280" alt="Android TV home in the Dark theme: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/home-oled.png" width="280" alt="Android TV home in the OLED theme: ten-foot dashboard with remote focus"> |
 
 ## What's new in v1.7.0
 

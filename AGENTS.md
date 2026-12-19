@@ -112,12 +112,12 @@ them locally for any change under `android/`, `mobile/` or
   `v1.0.0`, override with `KUMIHO_CAPTURE_VERSION`), restarts it on
   `0.0.0.0:7407` per GUI screen, and renders the
   TUI captures. The English README embeds only the dashboard/home capture per
-  platform (Windows GUI dashboard, Linux TUI dashboard, Android phone dashboard,
-  Android TV home); the remaining captures stay committed for review and the
-  Persian README. The English README's Windows GUI and Android captures use the
-  OLED theme (the Persian subset stays Dark/Light as documented in
-  `scripts/screenshots/README.md`). Noto Color Emoji is required for the flag
-  captures.
+  platform; Windows GUI, Android phone and Android TV show Light, Dark and OLED
+  variants while the Linux TUI has no theme setting. The remaining captures
+  stay committed for review and the Persian README. Remaining English Windows
+  GUI and Android captures use the OLED theme (the Persian subset stays
+  Dark/Light as documented in `scripts/screenshots/README.md`). Noto Color
+  Emoji is required for the flag captures.
 - `assets/readme-banner.png`, `assets/social-preview.png` — the OLED README
   top banner (1760×320, displayed at 880×160) and GitHub social preview card
   (1280×640, uploaded manually through the repository settings because GitHub

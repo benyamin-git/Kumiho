@@ -166,7 +166,9 @@ if [[ "$lang" == fa ]]; then
     )
   fi
 else
-  cp "$captures/dashboard/oled-connected.png" "$repo/screenshots/windows-gui/dashboard.png"
+  cp "$captures/dashboard/light-connected.png" "$repo/screenshots/windows-gui/dashboard-light.png"
+  cp "$captures/dashboard/dark-connected.png" "$repo/screenshots/windows-gui/dashboard-dark.png"
+  cp "$captures/dashboard/oled-connected.png" "$repo/screenshots/windows-gui/dashboard-oled.png"
   cp "$captures/locations/oled-speed-order.png" "$repo/screenshots/windows-gui/locations.png"
   cp "$captures/settings/oled-settings-region.png" "$repo/screenshots/windows-gui/settings.png"
   cp "$captures/blocked-region/oled-prepared.png" "$repo/screenshots/windows-gui/blocked-region.png"
@@ -176,7 +178,9 @@ else
   node "$repo/scripts/screenshots/render-tui.mjs" "$tui_tmp" "$repo/screenshots/linux-tui"
 
   files=(
-    "$repo/screenshots/windows-gui/dashboard.png"
+    "$repo/screenshots/windows-gui/dashboard-light.png"
+    "$repo/screenshots/windows-gui/dashboard-dark.png"
+    "$repo/screenshots/windows-gui/dashboard-oled.png"
     "$repo/screenshots/windows-gui/locations.png"
     "$repo/screenshots/windows-gui/settings.png"
     "$repo/screenshots/windows-gui/blocked-region.png"

@@ -24,12 +24,12 @@ share.
   README and confirm its `screenshots/fa/` paths exist.
 - [ ] Regenerate the English and Persian screenshots with the **Screenshots**
   workflow (Actions → Screenshots), then commit the downloaded desktop and
-  Android captures. `README.md` embeds only the home screen per platform
-  (Windows GUI dashboard, Linux TUI dashboard, Android phone dashboard,
-  Android TV home); the remaining captures stay committed for review and the
-  Persian README. The committed Persian subset is the GUI dashboard and
-  settings, the phone dashboard and settings, and the TV home screen; the full
-  review matrix stays in `/tmp/opencode/fa-captures`.
+  Android captures. `README.md` embeds only the home screen per platform;
+  Windows GUI, Android phone and Android TV show Light, Dark and OLED variants
+  while the Linux TUI has no theme setting. The remaining captures stay
+  committed for review and the Persian README. The committed Persian subset is
+  the GUI dashboard and settings, the phone dashboard and settings, and the TV
+  home screen; the full review matrix stays in `/tmp/opencode/fa-captures`.
 - [ ] Complete the Persian UI review gate: every changed catalog string and
   every committed screenshot must be checked in the running GUI, phone and TV
   before the tag.

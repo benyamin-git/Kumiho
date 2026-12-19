@@ -110,6 +110,14 @@ const STATES = [
   { name: "disconnected", screen: "dashboard", scenario: "disconnected" },
   { name: "connected", screen: "dashboard", scenario: "connected" },
   {
+    // README dashboard capture in the Light theme (the default state above is
+    // the Dark variant).
+    name: "connected",
+    screen: "dashboard",
+    theme: "light",
+    scenario: "connected",
+  },
+  {
     // README dashboard capture in the OLED theme.
     name: "connected",
     screen: "dashboard",

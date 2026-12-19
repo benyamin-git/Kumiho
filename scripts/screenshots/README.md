@@ -8,17 +8,19 @@ GUI/TUI images and the Persian GUI subset; the `android` matrix runs
 artifacts, then copy the files in the tables below into `screenshots/`. The
 local instructions remain the fallback.
 
-`README.md` embeds only the home screen per platform: the Windows GUI dashboard,
-Linux TUI dashboard, Android phone dashboard and Android TV home. The remaining
-committed captures stay available for review and `README.fa.md`.
+`README.md` embeds only the home screen per platform. The Windows GUI, Android
+phone and Android TV homes show Light, Dark and OLED variants; the Linux TUI
+has no theme setting and uses one capture. The remaining committed captures stay
+available for review and `README.fa.md`.
 
-`capture.sh` regenerates the eight English desktop images under `screenshots/`
+`capture.sh` regenerates the ten English desktop images under `screenshots/`
 and, with `--lang fa`, the Persian review matrix:
 
 - `screenshots/windows-gui/` — the real GUI assets served by the Windows
-  WebView2 shell, captured in the Linux dev harness at 1280×800 in the OLED
-  theme for the English README (the Persian subset stays Dark). The images
-  are the app content; the native Windows title bar and tray are not included.
+  WebView2 shell, captured in the Linux dev harness at 1280×800. The English
+  README's dashboard uses the Light, Dark and OLED variants; the remaining
+  English captures use OLED, and the Persian subset stays Dark. The images are
+  the app content; the native Windows title bar and tray are not included.
 - `screenshots/linux-tui/` — the real Bubble Tea views, rendered from
   `internal/tui/capture_test.go` with fixed sample data at 100×28 and framed
   as a terminal window. The TUI stays English.
@@ -90,7 +92,9 @@ The GUI images come from the existing visual-review manifest:
 
 | Output | Source |
 | --- | --- |
-| `windows-gui/dashboard.png` | `dashboard/oled-connected.png` |
+| `windows-gui/dashboard-light.png` | `dashboard/light-connected.png` |
+| `windows-gui/dashboard-dark.png` | `dashboard/dark-connected.png` |
+| `windows-gui/dashboard-oled.png` | `dashboard/oled-connected.png` |
 | `windows-gui/locations.png` | `locations/oled-speed-order.png` |
 | `windows-gui/settings.png` | `settings/oled-settings-region.png` |
 | `windows-gui/blocked-region.png` | `blocked-region/oled-prepared.png` |
@@ -138,11 +142,15 @@ instrumentation directly:
     adb -s emulator-5554 pull \
       /sdcard/Android/data/dev.benyamin.kumiho.debug/files/settings-screenshots
 
-Copy the OLED captures `t11-connected-oled.png`, `t12-tree-oled.png` and
-`t13-app-oled.png` to `screenshots/android-phone/{dashboard,locations,settings}.png`.
+Copy the theme home captures `t11-connected-{light,dark,oled}.png` to
+`screenshots/android-phone/dashboard-{light,dark,oled}.png`, and the OLED
+`t12-tree-oled.png` and `t13-app-oled.png` to
+`screenshots/android-phone/{locations,settings}.png`.
 For the TV, run `TvScreenshotsTest` on `emulator-5556`, pull `tv-screenshots`,
-and copy `t13-{home,locations,settings}-oled.png` to
-`screenshots/android-tv/{home,locations,settings}.png`.
+and copy `t13-home-{light,dark,oled}.png` to
+`screenshots/android-tv/home-{light,dark,oled}.png` and the OLED
+`t13-{locations,settings}-oled.png` to
+`screenshots/android-tv/{locations,settings}.png`.
 
 For the Persian phone set, run `LanguageScreenshotsTest` and pull
 `language-screenshots-phone`:
