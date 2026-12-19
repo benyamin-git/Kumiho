@@ -8,6 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-19
+
+### Changed
+
+- **The Android phone glass quiet-field pool follows the active accent.** The
+  static quiet field's centered pool now uses the selected accent's theme
+  primary (Light uses the light primary, Dark and OLED use the dark primary)
+  at the fixed per-theme alphas (Light `.32`/`.15`, Dark `.141`/`.05`, OLED
+  `.09`/`.032`), updating immediately when the accent setting changes. The
+  default blue reproduces the previous values exactly, so the default
+  appearance is unchanged; the glass fills, sheen, hairlines and every other
+  token stay neutral and unchanged (ClyTrade v0.13.7 accent-pool rule).
+
 ## [1.7.0] - 2026-12-19
 
 ### Changed
@@ -1432,7 +1445,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.1
 [1.7.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.0
 [1.6.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.1
 [1.6.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.0
