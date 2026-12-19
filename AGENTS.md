@@ -111,7 +111,10 @@ them locally for any change under `android/`, `mobile/` or
   screenshots; builds the web harness with a release version label (default
   `v1.0.0`, override with `KUMIHO_CAPTURE_VERSION`), restarts it on
   `0.0.0.0:7407` per GUI screen, and renders the
-  TUI captures. The English README's Windows GUI and Android captures use the
+  TUI captures. The English README embeds only the dashboard/home capture per
+  platform (Windows GUI dashboard, Linux TUI dashboard, Android phone dashboard,
+  Android TV home); the remaining captures stay committed for review and the
+  Persian README. The English README's Windows GUI and Android captures use the
   OLED theme (the Persian subset stays Dark/Light as documented in
   `scripts/screenshots/README.md`). Noto Color Emoji is required for the flag
   captures.

@@ -8,6 +8,10 @@ GUI/TUI images and the Persian GUI subset; the `android` matrix runs
 artifacts, then copy the files in the tables below into `screenshots/`. The
 local instructions remain the fallback.
 
+`README.md` embeds only the home screen per platform: the Windows GUI dashboard,
+Linux TUI dashboard, Android phone dashboard and Android TV home. The remaining
+committed captures stay available for review and `README.fa.md`.
+
 `capture.sh` regenerates the eight English desktop images under `screenshots/`
 and, with `--lang fa`, the Persian review matrix:
 

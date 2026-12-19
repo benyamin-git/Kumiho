@@ -42,52 +42,19 @@ theme.
 
 ### Windows GUI
 
-| Dashboard | Locations |
-| --- | --- |
-| ![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png) | ![Windows GUI locations: search and counts above flagged server rows, with the current selection, Fastest and actions in the side column](screenshots/windows-gui/locations.png) |
+![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png)
 
 ### Linux TUI
 
-| Dashboard | Locations |
-| --- | --- |
-| ![Linux TUI dashboard: connected state and session totals](screenshots/linux-tui/dashboard.png) | ![Linux TUI locations: a Fastest row above flagged rows, a locked badge and ping times](screenshots/linux-tui/locations.png) |
+![Linux TUI dashboard: connected state and session totals](screenshots/linux-tui/dashboard.png)
 
 ### Android phone
 
-| Dashboard | Locations |
-| --- | --- |
-| <img src="screenshots/android-phone/dashboard.png" width="260" alt="Android dashboard: Ledger home with connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/locations.png" width="260" alt="Android locations: search, Ping all, a count line, the current selection and server cards"> |
+<img src="screenshots/android-phone/dashboard.png" width="260" alt="Android Home screen: connected state, live rates and a fact panel">
 
 ### Android TV
 
-| Home | Locations |
-| --- | --- |
-| <img src="screenshots/android-tv/home.png" width="420" alt="Android TV home: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/locations.png" width="420" alt="Android TV locations: remote-first server list"> |
-
-<details>
-<summary>More screenshots</summary>
-
-**Windows GUI**
-
-| Settings | Blocked region |
-| --- | --- |
-| ![Windows GUI settings: the Region relay controls, the optional relay token and the blocked-region guide action](screenshots/windows-gui/settings.png) | ![Windows GUI Blocked region guide: host results, the prepared-pass handoff and the start of the Option 1 Prepare now guide](screenshots/windows-gui/blocked-region.png) |
-
-**Linux TUI**
-
-| Settings | Blocked region |
-| --- | --- |
-| ![Linux TUI settings: the Region relay rows with their region-only hint](screenshots/linux-tui/settings.png) | ![Linux TUI Blocked region guide: host results, Option 1 Prepare now, Option 2 another VPN, Option 3 relay and a prepared-pass countdown](screenshots/linux-tui/region.png) |
-
-**Android phone**
-
-<img src="screenshots/android-phone/settings.png" width="260" alt="Android settings: grouped account above the appearance block with theme and font cards">
-
-**Android TV**
-
-<img src="screenshots/android-tv/settings.png" width="420" alt="Android TV settings: card-based sections">
-
-</details>
+<img src="screenshots/android-tv/home.png" width="420" alt="Android TV home: ten-foot dashboard with remote focus">
 
 ## What's new in v1.7.0
 
