@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-19
+
 ### Changed
 
 - **The Android phone glass is redone to ClyTrade v0.13.3.** The quiet
@@ -1430,7 +1432,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.0
 [1.6.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.1
 [1.6.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.0
 [1.5.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.1
