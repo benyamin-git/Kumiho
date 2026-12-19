@@ -8,6 +8,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-19
+
+### Removed
+
+- **The Android phone and TV Locations screen no longer pins a duplicate
+  Fastest card.** Server cards already switch to speed order after Ping all,
+  so the fastest server sits at the top of the list; the selection summary
+  remains above the list. The engine's `fastest` selection support is
+  unchanged.
+
 ## [1.7.1] - 2026-12-19
 
 ### Changed
@@ -1445,7 +1455,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.2
 [1.7.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.1
 [1.7.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.0
 [1.6.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.1
