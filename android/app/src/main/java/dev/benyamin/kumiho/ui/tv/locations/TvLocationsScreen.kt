@@ -61,8 +61,6 @@ import dev.benyamin.kumiho.ui.locations.LocationsRoute
 import dev.benyamin.kumiho.ui.locations.LocationsState
 import dev.benyamin.kumiho.ui.locations.LocationsTags
 import dev.benyamin.kumiho.ui.locations.latencyText
-import dev.benyamin.kumiho.ui.locations.rttText
-import dev.benyamin.kumiho.ui.locations.locationTitle
 import dev.benyamin.kumiho.ui.locations.noticeText
 import dev.benyamin.kumiho.ui.locations.selectionText
 import dev.benyamin.kumiho.ui.locations.serverRowTag
@@ -261,7 +259,6 @@ fun TvLocationsScreen(
                 )
             }
             else -> {
-                val sections = state.sections
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -270,25 +267,14 @@ fun TvLocationsScreen(
                         .testTag(LocationsTags.LIST),
                     verticalArrangement = Arrangement.spacedBy(TvDimens.Space1),
                 ) {
-                    FastestRow(
-                        fastest = sections.fastest,
-                        saving = state.savingFastest,
-                        enabled = state.canSelectFastest,
-                        onSelect = actions.onSelectFastest,
-                        modifier = if (state.canSelectFastest) {
-                            Modifier.focusRequester(firstFocus)
-                        } else {
-                            Modifier
-                        },
-                    )
-                    sections.rows.forEachIndexed { index, row ->
+                    state.rows.forEachIndexed { index, row ->
                         ServerRow(
                             row = row,
                             latency = state.latencyOf(row),
                             selected = state.isSelected(row.country, row.city, row.server),
                             saving = state.isSaving(row.server),
                             onSelect = actions.onSelect,
-                            modifier = if (index == 0 && !state.canSelectFastest) {
+                            modifier = if (index == 0) {
                                 Modifier.focusRequester(firstFocus)
                             } else {
                                 Modifier
@@ -395,81 +381,6 @@ private fun SelectionSummary(state: LocationsState) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-}
-
-@Composable
-private fun FastestRow(
-    fastest: dev.benyamin.kumiho.ui.locations.FastestLocation?,
-    saving: Boolean,
-    enabled: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val house = LocalKumihoColors.current
-    TvFocusableSurface(
-        onClick = onSelect,
-        enabled = enabled && !saving,
-        containerColor = house.surfaceContainerLow,
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag(LocationsTags.FASTEST),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(TvDimens.Space1),
-        ) {
-            if (fastest != null) {
-                CountryFlags.Flag(
-                    code = fastest.row.country.code,
-                    recommended = LocationTree.isRecommended(fastest.row.country),
-                    width = 48.dp,
-                    height = 36.dp,
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.locations_fastest),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurface,
-                )
-                Text(
-                    text = if (fastest != null) {
-                        locationTitle(fastest.row)
-                    } else {
-                        stringResource(R.string.locations_fastest_hint)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (fastest != null) {
-                    Text(
-                        text = fastest.row.address,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (saving) {
-                Text(
-                    text = "…",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.primary,
-                )
-            } else if (fastest != null) {
-                Text(
-                    text = rttText(fastest.milliseconds),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
         }
     }
 }

@@ -41,9 +41,6 @@ interface LocationsGateway {
 
     suspend fun selectLocation(countryCode: String, cityCode: String?, server: String)
 
-    /** Resolves and persists the lowest fresh finite RTT server. */
-    suspend fun selectFastest()
-
     /** Writes `allow_locked`; the next locations read is re-filtered. */
     suspend fun setAllowLocked(enabled: Boolean)
 
@@ -77,10 +74,6 @@ class CoordinatorLocationsGateway(
 
     override suspend fun selectLocation(countryCode: String, cityCode: String?, server: String) {
         coordinator.awaitEngine().selectLocation(countryCode, cityCode, server)
-    }
-
-    override suspend fun selectFastest() {
-        coordinator.awaitEngine().selectLocation(fastest = true)
     }
 
     override suspend fun setAllowLocked(enabled: Boolean) {
@@ -194,8 +187,6 @@ data class LocationsState(
     val pingAllCount: Int = 0,
     /** The address key of the server whose save is in flight. */
     val savingServer: String? = null,
-    /** A Fastest selection is being resolved and saved. */
-    val savingFastest: Boolean = false,
     /** The allow-locked write is in flight. */
     val savingLocked: Boolean = false,
     /** Whether the locked rows are revealed. */
@@ -212,21 +203,15 @@ data class LocationsState(
             latency
         }
 
-    /** The pinned Fastest row and the full list, in display order. */
-    val sections: LocationSections
-        get() = LocationTree.sections(
+    /** The visible flat server rows for the current query and sort order. */
+    val rows: List<LocationRow>
+        get() = LocationTree.rows(
             countries = countries,
             query = query,
             latency = pinnedLatency,
             sortMode = sortMode,
             allowLocked = allowLocked,
         )
-
-    /** The visible flat server rows for the current query and sort order. */
-    val rows: List<LocationRow> get() = sections.rows
-
-    /** The pinned Fastest shortcut; null disables it with the hint. */
-    val fastest: FastestLocation? get() = sections.fastest
 
     /** The loaded tree's real countries and servers; Recommended is neither. */
     private val loadedRows: List<LocationRow>
@@ -261,12 +246,6 @@ data class LocationsState(
 
     fun isSaving(server: Server): Boolean =
         savingServer == LocationTree.connectTarget(server)?.let(LocationTree::addressKey)
-
-    val canSelectFastest: Boolean
-        get() = fastest != null && !savingFastest && savingServer == null && !savingLocked
-
-    fun isFastestRow(row: LocationRow): Boolean =
-        fastest?.row?.key == row.key
 }
 
 /**
@@ -472,7 +451,7 @@ class LocationsViewModel(
      * the engine pushes the new status and the mark follows that.
      */
     fun select(request: SelectionRequest) {
-        if (mutableState.value.savingServer != null || mutableState.value.savingFastest) return
+        if (mutableState.value.savingServer != null) return
         mutableState.update { current ->
             current.copy(
                 savingServer = LocationTree.addressKey(request.address),
@@ -494,32 +473,6 @@ class LocationsViewModel(
                     it.copy(
                         savingServer = null,
                         notice = LocationsNotice.selectFailed(messageOf(error), request),
-                    )
-                }
-            }
-        }
-    }
-
-    /** The pinned Fastest row: resolve, persist the actual server, then re-read. */
-    fun selectFastest() {
-        val current = mutableState.value
-        if (!current.canSelectFastest) return
-        mutableState.update { it.copy(savingFastest = true) }
-        viewModelScope.launch {
-            try {
-                gateway.selectFastest()
-                reloadTree()
-                mutableState.update { it.copy(savingFastest = false) }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                mutableState.update {
-                    it.copy(
-                        savingFastest = false,
-                        notice = LocationsNotice(
-                            text = LocationsNoticeText.Raw(messageOf(error)),
-                            tone = LocationsNoticeTone.ERROR,
-                        ),
                     )
                 }
             }

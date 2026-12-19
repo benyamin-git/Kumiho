@@ -262,8 +262,6 @@
     <string name="locations_message_select_failed">موقعیت ذخیره نشد.</string>
     <string name="locations_message_ping_all_failed">آزمایش همه شروع نشد.</string>
     <string name="locations_message_ping_all_no_results">هیچ سروری به آزمایش همه پاسخ نداد.</string>
-    <string name="locations_fastest">سریع‌ترین</string>
-    <string name="locations_fastest_hint">برای فعال شدن «سریع‌ترین»، «آزمایش همه» را اجرا کنید</string>
     <string name="locations_show_locked">نمایش موقعیت‌های قفل‌شده</string>
     <string name="locations_hide_locked">پنهان کردن موقعیت‌های قفل‌شده</string>
     <plurals name="locations_country_count">

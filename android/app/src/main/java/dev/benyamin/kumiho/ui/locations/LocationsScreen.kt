@@ -63,7 +63,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -144,7 +143,6 @@ fun LocationsRoute(
         onPingAll = locationsViewModel::pingAll,
         onDismissNotice = locationsViewModel::dismissNotice,
         onRetryNotice = locationsViewModel::retryNotice,
-        onSelectFastest = locationsViewModel::selectFastest,
         onToggleLocked = locationsViewModel::toggleLocked,
     )
     content(state, actions)
@@ -160,7 +158,6 @@ data class LocationsActions(
     val onPingAll: () -> Unit,
     val onDismissNotice: () -> Unit,
     val onRetryNotice: () -> Unit,
-    val onSelectFastest: () -> Unit = {},
     val onToggleLocked: () -> Unit = {},
 )
 
@@ -501,15 +498,15 @@ private fun LoadedLocations(
                     .padding(horizontal = Dimens.ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
             ) {
-                LocationSidecar(
-                    state = state,
-                    actions = actions,
+                Column(
                     modifier = Modifier
                         .width(280.dp)
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = Dimens.Space2),
-                )
+                ) {
+                    SelectionSummary(selection = state.selection)
+                }
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     ServerList(
                         state = state,
@@ -524,9 +521,8 @@ private fun LoadedLocations(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
             ) {
-                LocationSidecar(
-                    state = state,
-                    actions = actions,
+                SelectionSummary(
+                    selection = state.selection,
                     modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
                 )
                 Box(modifier = Modifier.weight(1f)) {
@@ -541,26 +537,6 @@ private fun LoadedLocations(
     }
 }
 
-@Composable
-private fun LocationSidecar(
-    state: LocationsState,
-    actions: LocationsActions,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
-    ) {
-        SelectionSummary(selection = state.selection)
-        FastestRow(
-            fastest = state.fastest,
-            saving = state.savingFastest,
-            enabled = state.canSelectFastest,
-            onSelect = actions.onSelectFastest,
-        )
-    }
-}
-
 private val WIDE_BREAKPOINT = 720.dp
 
 // ---- sections and server cards ------------------------------------------
@@ -572,7 +548,6 @@ private fun ServerList(
     listState: LazyListState,
     horizontalPadding: Dp = Dimens.ScreenPadding,
 ) {
-    val sections = state.sections
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -586,7 +561,7 @@ private fun ServerList(
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        items(items = sections.rows, key = { "row_${it.key}" }) { row ->
+        items(items = state.rows, key = { "row_${it.key}" }) { row ->
             ServerRow(
                 row = row,
                 latency = state.latencyOf(row),
@@ -601,92 +576,6 @@ private fun ServerList(
                 saving = state.savingLocked,
                 onToggle = actions.onToggleLocked,
             )
-        }
-    }
-}
-
-/**
- * The pinned Fastest shortcut: the lowest fresh finite RTT, or an honest
- * disabled hint until a Ping all has produced one.
- */
-@Composable
-private fun FastestRow(
-    fastest: FastestLocation?,
-    saving: Boolean,
-    enabled: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shape = MaterialTheme.shapes.medium
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.RowHeight)
-            .glassTier(GlassTier.Sub, shape)
-            .then(
-                if (enabled) {
-                    Modifier.clickable(role = Role.Button, onClick = onSelect)
-                } else {
-                    Modifier
-                },
-            )
-            .semantics { if (!enabled) disabled() }
-            .testTag(LocationsTags.FASTEST),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.Space4, vertical = Dimens.Space2),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
-        ) {
-            if (fastest != null) {
-                CountryFlags.Flag(
-                    code = fastest.row.country.code,
-                    recommended = LocationTree.isRecommended(fastest.row.country),
-                )
-            } else {
-                Spacer(modifier = Modifier.size(40.dp, 30.dp))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.locations_fastest),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = if (fastest != null) {
-                        locationTitle(fastest.row)
-                    } else {
-                        stringResource(R.string.locations_fastest_hint)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (fastest != null) {
-                    Text(
-                        text = BidiText.isolateLtr(fastest.row.address),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            when {
-                saving -> CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                fastest != null -> Text(
-                    text = rttText(fastest.milliseconds),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }

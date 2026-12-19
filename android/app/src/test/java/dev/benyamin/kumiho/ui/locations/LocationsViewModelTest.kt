@@ -498,30 +498,7 @@ class LocationsViewModelTest {
             assertFalse(viewModel.state.value.canPingAll)
         }
 
-    // ---- sections and locked rows ----------------------------------------
-
-    @Test
-    fun `cached latency builds Fastest and selecting it persists then reloads`() =
-        runTest(mainRule.testDispatcher) {
-            gateway.countries = listOf(US, DE)
-            gateway.cachedLatency = mapOf(
-                EDGE_ADDRESS to 80.0,
-                SHARE_ADDRESS to 20.0,
-            )
-            val viewModel = viewModel()
-            runCurrent()
-
-            assertEquals(SHARE_ADDRESS, viewModel.state.value.fastest?.row?.address)
-            assertEquals(20L, viewModel.state.value.fastest?.milliseconds)
-            assertTrue(viewModel.state.value.canSelectFastest)
-
-            viewModel.selectFastest()
-            runCurrent()
-
-            assertEquals(1, gateway.fastestSelections)
-            assertEquals(2, gateway.locationCalls)
-            assertFalse(viewModel.state.value.savingFastest)
-        }
+    // ---- locked rows -----------------------------------------------------
 
     @Test
     fun `the locked footer writes allow_locked and reloads the filtered tree`() =
@@ -650,7 +627,6 @@ private class FakeGateway : LocationsGateway {
     var locationsError: Exception? = null
     var selectError: Exception? = null
     var selectGate: CompletableDeferred<Unit>? = null
-    var fastestError: Exception? = null
     var lockedError: Exception? = null
     var pingError: Exception? = null
 
@@ -659,7 +635,6 @@ private class FakeGateway : LocationsGateway {
     val selections = mutableListOf<SelectionRequest>()
     val pingCalls = mutableListOf<List<String>>()
     val lockedWrites = mutableListOf<Boolean>()
-    var fastestSelections = 0
 
     override suspend fun locations(refresh: Boolean): LocationsResult {
         locationCalls++
@@ -678,11 +653,6 @@ private class FakeGateway : LocationsGateway {
         selections += SelectionRequest(countryCode, cityCode, server)
         selectGate?.await()
         selectError?.let { throw it }
-    }
-
-    override suspend fun selectFastest() {
-        fastestSelections++
-        fastestError?.let { throw it }
     }
 
     override suspend fun setAllowLocked(enabled: Boolean) {

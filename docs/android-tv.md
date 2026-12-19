@@ -131,19 +131,18 @@ default `system`) and the same DataStore mirror.
   counts, **Problems only** and **Share** above the filters and search. Each
   line still copies, and Diagnostics keeps its **Re-run** and **Copy details**
   actions in the raised health strip.
-- The Locations tab has a **Fastest** summary card above one flat server list.
+- The Locations tab has a selection summary above one flat server list.
   Each server is a rounded house card
   (surface fill, 1 dp outline, 12 dp radius) with real 48×36 flags, a two-line
   `Country · City` / `host:port · protocols` body, a magnifying-glass action
   that expands the search field, **Ping all**, and a **Show locked locations**
   / **Hide locked locations** footer. The selected card adds the primary tint,
   a matching outline and a check; the whole card is one focus target and the
-  focus ring is the only outline drawn inside it. Fastest stays disabled with
-  its honest hint until a fresh Ping all produces an RTT; selecting it resolves
-  once to the actual server. Locked rows carry a text **Locked** badge. There
-  are no carets or expand/collapse controls, and a search keeps the list in
-  place without resetting the speed order. The speed order applies only to the
-  full list when the engine emits `ping_done`; there is no timer.
+  focus ring is the only outline drawn inside it. Locked rows carry a text
+  **Locked** badge. There are no carets or expand/collapse controls, and a
+  search keeps the list in place without resetting the speed order. The speed
+  order applies only to the full list when the engine emits `ping_done`; there
+  is no timer.
 - Settings starts with the **Account** group (see the phone guide), then the
   **Kumiho app** group with its **Language** row and the themed catalog. Every
   group stays expanded for D-pad use; each header carries a primary-tinted
@@ -209,7 +208,7 @@ TV's own launcher or Wi-Fi behaviour.
 - [ ] Dashboard: connect, disconnect, reconnect and the options page.
 - [ ] Locations: the magnifying-glass action expands and focuses search, then
       search and no-match copy, real 48×36 flags, rounded focusable server
-      cards with one outline per card, the Fastest summary card, select a server,
+      cards with one outline per card, select a server,
       then Ping all and inspect the speed order (Recommended first, failures
       last); toggle the locked footer and confirm there are no carets or
       expand/collapse controls.

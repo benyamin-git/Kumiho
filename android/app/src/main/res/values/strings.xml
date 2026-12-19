@@ -296,8 +296,6 @@
     <string name="locations_message_select_failed">The location could not be saved.</string>
     <string name="locations_message_ping_all_failed">Ping all could not start.</string>
     <string name="locations_message_ping_all_no_results">No server responded to Ping all.</string>
-    <string name="locations_fastest">Fastest</string>
-    <string name="locations_fastest_hint">Run Ping all to enable Fastest</string>
     <string name="locations_show_locked">Show locked locations</string>
     <string name="locations_hide_locked">Hide locked locations</string>
     <plurals name="locations_country_count">

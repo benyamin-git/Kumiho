@@ -349,16 +349,16 @@ system dialog; a denial closes the sheet and shows the reason.
 
 ### Locations
 
-**Locations** stacks the selection summary and **Fastest** card above one flat
-server-only list on a phone; from 720 dp wide it puts them in a 280 dp side
-column. A count line reads `N countries · M servers` and describes the loaded
+**Locations** stacks the selection summary above one flat server-only list on
+a phone; from 720 dp wide it puts the summary in a 280 dp side column. A count
+line reads `N countries · M servers` and describes the loaded
 tree before the search, excluding the Recommended entry and the sidecar.
 There are no country or city header rows, carets or expand/collapse controls.
 The full list puts the engine's recommended entry first, then countries A–Z,
 cities A–Z and hostnames A–Z. Every server is its own card: a
 surface-container fill, a 1 dp hairline outline, a 12 dp radius and 8 dp
 between rows. The selected card keeps the primary tint and gains a matching
-outline plus a check; the Fastest card uses the low card level. The toolbar
+outline plus a check. The toolbar
 starts with a magnifying-glass **Search locations** action, then Refresh, and
 an outlined **Ping all** on the right; each section heading uses the Settings
 group-header scale. The search field stays hidden until that action is tapped;
@@ -369,12 +369,6 @@ globe for an unknown code), the full `Country · City` on the first line and
 trails the row. A locked row carries a text **Locked** badge. A quarantined or
 targetless server is never listed. Refresh keeps the previous list on failure
 and offers one Retry.
-
-**Fastest** is one low card in the summary. Until a fresh finite cached RTT
-exists it says **Run Ping all to enable Fastest** and is disabled; afterwards
-it shows the lowest RTT. Selecting it resolves once, persists the actual
-server and never sends a placeholder address. The card stays outside the
-search and the speed reorder.
 
 The toolbar starts with the search action, then Refresh and **Ping all**; a
 footer action reads **Show locked locations** or **Hide locked locations** and
@@ -389,10 +383,9 @@ show labels without a new run.
 
 Only a completed run with at least one result switches the **full list** to
 speed order: finite RTTs ascending, failures and untested servers last, and
-Recommended always first. Fastest stays in the sidecar. The order lasts
-for the current visit and Refresh restores country order. A timeout counts as
-a result; a transport failure or a run with no results leaves the current
-order alone.
+Recommended always first. The order lasts for the current visit and Refresh
+restores country order. A timeout counts as a result; a transport failure or a
+run with no results leaves the current order alone.
 
 Search matches country name/code, city name/code, server hostname,
 `host:port` and protocol names, case-insensitively. The field starts hidden;
@@ -1068,7 +1061,7 @@ sign-off has happened.
 | Connect/disconnect, saved/REC selection | Ledger power square, bottom actions and connect options |
 | Per-connect location, proxy-only, kill-switch choice | Location picker, proxy-only toggle, OS lockdown shortcut |
 | Status rows | Ledger header and fact panel: location, server, exit IP, DNS, IPv6 and quota |
-| Locations flat server list, refresh, search and Ping all | Selection summary and Fastest sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
+| Locations flat server list, refresh, search and Ping all | Selection summary sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
 | Control-plane relay, HTTP 451 handling and `allow_locked` | Region settings (URL, write-only token, Test relay) and the Locations locked footer |
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |
 | Theme/accent/update check | App settings, a launch/manual GitHub check and a consented in-app update when an APK asset exists |

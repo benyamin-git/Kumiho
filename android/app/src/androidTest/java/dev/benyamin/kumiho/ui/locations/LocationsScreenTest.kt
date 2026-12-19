@@ -219,30 +219,6 @@ class LocationsScreenTest {
     }
 
     @Test
-    fun fastestIsDisabledWithThePingHint() {
-        show(state())
-
-        rule.onNodeWithTag(LocationsTags.FASTEST).assertIsNotEnabled()
-        rule.onNodeWithText(text(R.string.locations_fastest_hint)).assertExists()
-    }
-
-    @Test
-    fun fastestShowsItsRttAndSelectsWhenMeasured() {
-        show(
-            state(
-                latency = mapOf(
-                    LocationTree.addressKey(EDGE_ADDRESS) to 80.0,
-                    LocationTree.addressKey(BER_ADDRESS) to 10.0,
-                ),
-            ),
-        )
-
-        rule.onNodeWithTag(LocationsTags.FASTEST).performClick()
-        assertTrue(calls.contains("fastest"))
-        rule.onNodeWithText("Fastest").assertExists()
-    }
-
-    @Test
     fun theLockedFooterOffersTheRevealAction() {
         show(state())
 
@@ -341,7 +317,6 @@ class LocationsScreenTest {
         onPingAll = { calls += "ping-all" },
         onDismissNotice = { calls += "dismiss-notice" },
         onRetryNotice = { calls += "retry-notice" },
-        onSelectFastest = { calls += "fastest" },
         onToggleLocked = { calls += "toggle-locked" },
     )
 

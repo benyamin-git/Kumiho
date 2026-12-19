@@ -543,9 +543,9 @@ remain open.
 
 ### Locations
 
-- [ ] Open Locations on a phone. Expect the selection summary and **Fastest**
-      card above one flat server-only list (in a side column from 720 dp), no
-      country or city headers/carets and no expand/collapse action.
+- [ ] Open Locations on a phone. Expect the selection summary above one flat
+      server-only list (in a side column from 720 dp), no country or city
+      headers/carets and no expand/collapse action.
       Recommended is first in the full list; each row
       is a rounded card with a hairline outline, and selecting one adds the
       primary tint, a matching outline and the check. Rows show a real flag,
@@ -562,10 +562,8 @@ remain open.
 - [ ] Ping all while a search is active. Every visible server is probed even if
       filtered out; labels stream in without moving rows; the full list
       switches to speed order only when the engine emits `ping_done`
-      (Recommended first, failures last). Fastest stays in the summary.
-      Refresh restores country order and reloads fresh cached labels.
-- [ ] Confirm Fastest is disabled with **Run Ping all to enable Fastest** until
-      a fresh result exists, then selecting it persists the actual server.
+      (Recommended first, failures last). Refresh restores country order and
+      reloads fresh cached labels.
 - [ ] Confirm a quarantined or targetless server is absent from the list and is
       not pinged; a hidden locked server is absent and is not pinged.
 

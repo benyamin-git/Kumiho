@@ -366,51 +366,6 @@ class LocationTreeTest {
             LocationTree.pingAllTargets(listOf(US, locked), allowLocked = true)
                 .contains("locked.example.net:443"),
         )
-        assertEquals(
-            null,
-            LocationTree.fastest(
-                countries = listOf(locked),
-                latency = mapOf("locked.example.net:443" to 1.0),
-            ),
-        )
-    }
-
-    @Test
-    fun `sections expose fastest and the full list in order`() {
-        val latency = mapOf(
-            LocationTree.addressKey(EDGE_ADDRESS) to 40.0,
-            LocationTree.addressKey(SHARE_ADDRESS) to 10.0,
-            LocationTree.addressKey(WEST_ADDRESS) to null,
-        )
-
-        val sections = LocationTree.sections(
-            countries = listOf(US, DE),
-            latency = latency,
-        )
-
-        assertEquals(SHARE_ADDRESS, sections.fastest?.row?.address)
-        assertEquals(10L, sections.fastest?.milliseconds)
-        assertEquals(4, sections.rows.size)
-    }
-
-    @Test
-    fun `fastest ignores timeouts and ties by country city host`() {
-        val tie = Country(
-            "aa",
-            "Aland",
-            listOf(City("a", "A", listOf(server("a.example.net")))),
-        )
-        val latency = mapOf(
-            LocationTree.addressKey(EDGE_ADDRESS) to null,
-            LocationTree.addressKey(SHARE_ADDRESS) to 5.0,
-            LocationTree.addressKey(WEST_ADDRESS) to 5.0,
-            "a.example.net:443" to 5.0,
-        )
-
-        val fastest = LocationTree.fastest(listOf(US, tie), latency)
-
-        assertEquals("aa/a/a.example.net:443", fastest?.row?.key)
-        assertEquals(5L, fastest?.milliseconds)
     }
 
     private companion object {

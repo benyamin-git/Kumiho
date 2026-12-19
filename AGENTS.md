@@ -372,8 +372,8 @@ them locally for any change under `android/`, `mobile/` or
   owns the phone material. The app-scoped
   `GuideController`/`AppContainer.guide` overlay is shared by phone and TV and
   is opened from setup consent, Settings → Region and the dashboard notice.
-  Fastest and locked are shared engine state rendered by
-  `LocationTree.sections`. The app-scoped `update/UpdateManager` owns the
+  Locked visibility is shared engine state rendered by `LocationTree.rows`.
+  The app-scoped `update/UpdateManager` owns the
   launch check (24 h throttle), the consented ABI APK download, SHA-256 and
   package/version verification and the system-installer hand-off;
   `ui/update/UpdatePromptHost` is the shared phone/TV consent dialog. Debug

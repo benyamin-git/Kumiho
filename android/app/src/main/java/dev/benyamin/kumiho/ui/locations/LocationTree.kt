@@ -133,48 +133,6 @@ object LocationTree {
         return targets
     }
 
-    /**
-     * The two locations sections in display order: Fastest, then the full
-     * searchable list. Speed order applies only to the full list.
-     */
-    fun sections(
-        countries: List<Country>,
-        query: String = "",
-        latency: Map<String, Double?> = emptyMap(),
-        sortMode: LocationSortMode = LocationSortMode.COUNTRY,
-        allowLocked: Boolean = false,
-    ): LocationSections = LocationSections(
-        fastest = fastest(countries, latency, allowLocked),
-        rows = rows(
-            countries = countries,
-            query = query,
-            latency = latency,
-            sortMode = sortMode,
-            allowLocked = allowLocked,
-        ),
-    )
-
-    /** The minimum finite fresh RTT resolved to one visible row. */
-    fun fastest(
-        countries: List<Country>,
-        latency: Map<String, Double?>,
-        allowLocked: Boolean = false,
-    ): FastestLocation? {
-        val candidates = allRows(countries, allowLocked).mapNotNull { row ->
-            val rtt = measuredRtt(latency, row.address) ?: return@mapNotNull null
-            FastestLocation(row = row, milliseconds = Math.round(rtt))
-        }
-        return candidates.minWithOrNull(
-            compareBy<FastestLocation>(
-                { it.milliseconds },
-                { it.row.countryName.lowercase() },
-                { it.row.cityName.orEmpty().lowercase() },
-                { it.row.server.hostname.lowercase() },
-                { addressKey(it.row.address) },
-            ),
-        )
-    }
-
     private fun allRows(
         countries: List<Country>,
         allowLocked: Boolean,
@@ -349,18 +307,6 @@ data class LocationRow(
         }.joinToString(" ").lowercase()
 }
 
-/** The pinned Fastest shortcut and the fresh RTT that enabled it. */
-data class FastestLocation(
-    val row: LocationRow,
-    val milliseconds: Long,
-)
-
-/** The page's pinned Fastest row and the full list, in display order. */
-data class LocationSections(
-    val fastest: FastestLocation?,
-    val rows: List<LocationRow>,
-)
-
 /**
  * The engine's reported selection, with the tree objects when they resolve.
  * The summary uses [serverAddress] and [protocolNames] so a graphical client
@@ -438,7 +384,6 @@ object LocationsTags {
     const val EMPTY = "locations_empty"
     const val NO_MATCH = "locations_no_match"
     const val NO_MATCH_CLEAR = "locations_no_match_clear"
-    const val FASTEST = "locations_fastest"
     const val SEARCH_TOGGLE = "locations_search_toggle"
     const val LOCKED_TOGGLE = "locations_locked_toggle"
     const val LIST_HEADING = "locations_list_heading"
