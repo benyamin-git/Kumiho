@@ -41,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -81,8 +81,11 @@ import dev.benyamin.kumiho.engine.Country
 import dev.benyamin.kumiho.engine.Server
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoEmptyState
+import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.i18n.BidiText
@@ -192,9 +195,11 @@ fun LocationsScreen(
         }
     }
 
+    val insets = LocalShellInsets.current
     Column(
         modifier = modifier
             .fillMaxSize()
+            .padding(top = insets.top, bottom = insets.bottom)
             .imePadding()
             .testTag(LocationsTags.SCREEN),
     ) {
@@ -258,32 +263,37 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .focusRequester(focusRequester)
-            .testTag(LocationsTags.SEARCH),
-        label = { Text(stringResource(R.string.locations_search_label)) },
-        placeholder = { Text(stringResource(R.string.locations_search_placeholder)) },
-        singleLine = true,
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(
-                    onClick = onClear,
-                    modifier = Modifier.testTag(LocationsTags.SEARCH_CLEAR),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Clear,
-                        contentDescription = stringResource(R.string.locations_search_clear),
-                    )
+    // The caller's layout padding wraps the label and field together; the
+    // field-only modifiers stay on the text input so its test tag keeps the
+    // text semantics.
+    Column(modifier = modifier.fillMaxWidth()) {
+        KumihoTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .testTag(LocationsTags.SEARCH),
+            label = stringResource(R.string.locations_search_label),
+            placeholder = { Text(stringResource(R.string.locations_search_placeholder)) },
+            singleLine = true,
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(
+                        onClick = onClear,
+                        modifier = Modifier.testTag(LocationsTags.SEARCH_CLEAR),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = stringResource(R.string.locations_search_clear),
+                        )
+                    }
                 }
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-    )
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        )
+    }
 }
 
 @Composable
@@ -881,10 +891,10 @@ private fun NoticeBanner(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(LocationsTags.NOTICE),
+            .testTag(LocationsTags.NOTICE)
+            .glassNotice(tint),
         shape = MaterialTheme.shapes.medium,
-        color = tint.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Column(modifier = Modifier.padding(Dimens.Space3)) {
             Row(
@@ -1034,11 +1044,17 @@ private fun NoMatchContent(query: String, onClear: () -> Unit) {
 /** Themed loading while the service binds, or the engine error it reported. */
 @Composable
 private fun LocationsWaitingSurface(error: String?, modifier: Modifier = Modifier) {
+    val insets = LocalShellInsets.current
     Surface(
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = insets.top, bottom = insets.bottom),
+            contentAlignment = Alignment.Center,
+        ) {
             if (error == null) {
                 KumihoLoadingState(
                     label = stringResource(R.string.locations_loading),

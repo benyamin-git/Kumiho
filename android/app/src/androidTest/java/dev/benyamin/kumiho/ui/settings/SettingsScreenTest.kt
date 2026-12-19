@@ -186,6 +186,16 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun theEditorFieldIsNamedForTalkBack() {
+        show()
+
+        scrollTo(SettingsTags.row("mtu"))
+        rule.onNodeWithTag(SettingsTags.row("mtu")).performClick()
+        rule.onNodeWithTag(SettingsTags.DIALOG_FIELD)
+            .assertContentDescriptionEquals(text(R.string.settings_label_mtu))
+    }
+
+    @Test
     fun anInvalidNumberStaysInTheEditorWithTheReason() {
         show()
 

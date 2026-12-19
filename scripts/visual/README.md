@@ -41,7 +41,7 @@ refuses a `KUMIHO_CAPTURES_DIR` inside the repository.
 ## Run
 
     scripts/dev-gui-web.sh start
-    node scripts/visual/capture.mjs                # the full 78-capture run
+    node scripts/visual/capture.mjs                # the full capture run
     node scripts/visual/capture.mjs --all
     node scripts/visual/capture.mjs --only dashboard
     node scripts/visual/capture.mjs --lang fa --all # Persian RTL run

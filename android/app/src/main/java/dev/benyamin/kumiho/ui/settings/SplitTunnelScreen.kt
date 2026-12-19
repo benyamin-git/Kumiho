@@ -1,7 +1,6 @@
 package dev.benyamin.kumiho.ui.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,10 +27,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +56,12 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.InstalledApp
 import dev.benyamin.kumiho.data.InstalledAppsFilter
 import dev.benyamin.kumiho.ui.components.AppIcon
+import dev.benyamin.kumiho.ui.components.GlassTier
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
+import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.glassNotice
+import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -183,9 +186,11 @@ fun SplitTunnelScreen(
     modifier: Modifier = Modifier,
     appIcon: @Composable (InstalledApp) -> Unit = { AppIcon(it) },
 ) {
+    val insets = LocalShellInsets.current
     Column(
         modifier = modifier
             .fillMaxSize()
+            .padding(top = insets.top, bottom = insets.bottom)
             .testTag(SplitTunnelTags.SCREEN),
     ) {
         Header(onBack = actions.onBack)
@@ -387,10 +392,11 @@ private fun ModeCard(
     selected: Boolean,
     onSelect: (SplitMode) -> Unit,
 ) {
-    val border = if (selected) {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+    val shape = MaterialTheme.shapes.medium
+    val borderColor = if (selected) {
+        LocalKumihoColors.current.primaryLine
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        MaterialTheme.colorScheme.outlineVariant
     }
     Surface(
         modifier = Modifier
@@ -401,14 +407,14 @@ private fun ModeCard(
                 role = Role.RadioButton,
                 onClick = { onSelect(mode) },
             )
-            .testTag(SplitTunnelTags.mode(mode)),
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        border = border,
+            .testTag(SplitTunnelTags.mode(mode))
+            .glassTier(
+                tier = GlassTier.Sub,
+                shape = shape,
+                borderColor = borderColor,
+            ),
+        shape = shape,
+        color = Color.Transparent,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
@@ -461,10 +467,10 @@ private fun SplitBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenPadding)
-            .testTag(tag),
+            .testTag(tag)
+            .glassNotice(tint),
         shape = MaterialTheme.shapes.medium,
-        color = tint.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Row(
             modifier = Modifier.padding(Dimens.Space3),
@@ -533,7 +539,7 @@ private fun PickerControls(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Switch(
+            KumihoSwitch(
                 checked = state.showSystem,
                 onCheckedChange = onShowSystem,
                 modifier = Modifier
@@ -556,13 +562,13 @@ private fun SearchField(
     onClear: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    OutlinedTextField(
+    KumihoTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(SplitTunnelTags.SEARCH),
-        label = { Text(stringResource(R.string.split_search_label)) },
+        label = stringResource(R.string.split_search_label),
         singleLine = true,
         trailingIcon = {
             if (query.isNotEmpty()) {

@@ -139,30 +139,31 @@ fun KumihoApp(
                         if (setupComplete == null || glass == null) {
                             SetupGateLoading()
                         } else {
-                            // One quiet field and one haze source behind the
-                            // whole phone app: setup, the shell, the guide and
-                            // the update prompt share it.
+                            // One quiet field per full-screen route: the field
+                            // and app shell share one chrome haze source, and
+                            // the guide/update prompt reuse the glass root.
                             GlassRoot(enabled = glass == true, theme = state.colors.theme) {
-                                when (setupComplete) {
-                                    false -> SetupRoute(container)
-                                    true -> AppShell(
-                                        nav = nav,
-                                        home = { DashboardRoute(container) },
-                                        locations = { LocationsRoute(container) },
-                                        settings = { SettingsRoute(container) },
-                                        logs = { LogsRoute(container) },
-                                        diagnostics = { DiagnosticsRoute(container) },
-                                    )
-                                    null -> Unit
-                                }
                                 if (guideOpen) {
                                     BlockedRegionGuide(
                                         container = container,
                                         onClose = container.guide::close,
                                     )
-                                }
-                                if (setupComplete == true) {
-                                    UpdatePromptHost(container)
+                                } else {
+                                    when (setupComplete) {
+                                        false -> SetupRoute(container)
+                                        true -> AppShell(
+                                            nav = nav,
+                                            home = { DashboardRoute(container) },
+                                            locations = { LocationsRoute(container) },
+                                            settings = { SettingsRoute(container) },
+                                            logs = { LogsRoute(container) },
+                                            diagnostics = { DiagnosticsRoute(container) },
+                                        )
+                                        null -> Unit
+                                    }
+                                    if (setupComplete == true) {
+                                        UpdatePromptHost(container)
+                                    }
                                 }
                             }
                         }

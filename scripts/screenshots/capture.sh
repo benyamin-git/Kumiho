@@ -166,10 +166,10 @@ if [[ "$lang" == fa ]]; then
     )
   fi
 else
-  cp "$captures/dashboard/dark-connected.png" "$repo/screenshots/windows-gui/dashboard.png"
-  cp "$captures/locations/dark-speed-order.png" "$repo/screenshots/windows-gui/locations.png"
-  cp "$captures/settings/dark-settings-region.png" "$repo/screenshots/windows-gui/settings.png"
-  cp "$captures/blocked-region/dark-prepared.png" "$repo/screenshots/windows-gui/blocked-region.png"
+  cp "$captures/dashboard/oled-connected.png" "$repo/screenshots/windows-gui/dashboard.png"
+  cp "$captures/locations/oled-speed-order.png" "$repo/screenshots/windows-gui/locations.png"
+  cp "$captures/settings/oled-settings-region.png" "$repo/screenshots/windows-gui/settings.png"
+  cp "$captures/blocked-region/oled-prepared.png" "$repo/screenshots/windows-gui/blocked-region.png"
 
   echo "capturing the TUI views"
   KUMIHO_TUI_CAPTURE_DIR="$tui_tmp" go test ./internal/tui -run TestCaptureViews -count=1

@@ -8,6 +8,58 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-19
+
+### Changed
+
+- **The Android phone glass is redone to ClyTrade v0.13.3.** The quiet
+  field is now the centered cool pool (`62dvh` at 50% 46%), circular vignette
+  and ClyTrade's exact SVG `feTurbulence` grain tile rasterized from a filter
+  region aligned with `stitchTiles` into a verified wrap-seamless 640 px
+  `drawable-nodpi` PNG and tiled at 160 dp with 4%/3% opacity; the 22
+  glass/backdrop tokens per theme are copied from ClyTrade (Light panel
+  36%/sub 24%/sheet 74%/chrome & menu 64%, Dark and OLED 14/10% panels with
+  68% menu/chrome and black OLED chrome) along with the exact CSS box-shadow
+  lifts: one panel/sheet/menu lift, a sub/field/track lift, and the two-layer
+  chrome stack lift with its negative spread, rendered as exterior-only
+  Gaussian shadows that clear the surface outline from each shadow layer so
+  translucent fills never receive shadow bleed, rather than Material
+  elevation. The top bar, bottom bar and rail
+  float as one glass-chrome stack with the panel sheen and one stack lift,
+  the top bar over content offset by the chrome height; sheets, dialogs and
+  menus use the denser glass-sheet/menu fills and the whole-screen Haze
+  source. Sheets and dialogs share ClyTrade's 50% modal scrim (dialog window
+  dim via `Window.setDimAmount`, sheet `scrimColor`, and the 50% black scrim baked
+  into the sheet's blurred backdrop before its fill); the sheet drag handle
+  is a 36 × 4 dp `outline-variant` pill with a localized `sheet_drag_handle`
+  content description. Every overlay window re-provides the
+  captured localized context, configuration and layout direction, so Persian
+  strings and RTL stay intact in sheets, dialogs, menus and the browser
+  dialog. Lit top edges and control edge/shade lines sit one full border width
+  inside the outer hairline; selected chips are solid primary with no glass
+  tint; unselected chips and the Logs Follow/Clear buttons use the
+  `control-outline` role so glass-off borders keep the theme outline.
+  Text fields put their label above the outlined box inside the same
+  `BasicTextField` decoration — 8 dp gap, house section label (uppercase
+  tracked Latin, plain Persian `labelMedium`, always `onSurfaceVariant`) — so
+  the label merges into the editable node's semantics; English section and
+  field labels derive their family from the active type scale so they follow
+  the App/System font choice; every Settings editor text field carries a
+  semantics-only accessible name from its localized setting label; invalid
+  fields expose localized `field_error_invalid` error semantics, and only the
+  input box keeps the glass field. Sub panels, control tints, inputs,
+  segmented tracks and tonal buttons cover every screen; switches, theme
+  previews, accent panels, the logs console and the WebView stay solid. The Persian screenshot
+  matrix now runs inside the glass root and includes glass-on dialog and More
+  sheet captures, with glass-off sheet and editor captures also recorded.
+  Deliberate departures: Settings enum rows keep the modal glass radio editor
+  rather than a combobox listbox; floating chrome samples scrolling content
+  where the list viewport spans beneath it (Settings, Diagnostics, Dashboard
+  top), while screens with pinned search/toolbars or pinned action bars
+  (Locations, Logs, Split tunneling, Dashboard bottom bar, setup action bar)
+  sample the quiet field behind chrome; a device without backdrop blur keeps
+  the field, fills, sheen and lift and drops only the blur pass.
+
 ## [1.6.1] - 2026-12-14
 
 ### Changed
@@ -1380,7 +1432,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.0
 [1.6.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.1
 [1.6.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.6.0
 [1.5.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.5.1

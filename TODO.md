@@ -127,9 +127,10 @@ Android TV, Windows GUI and the TUI.
     releases page and `LICENSE`.
 
 - [x] **C6 — Update the GitHub repository About panel with releases**
-  - Done: the About description now names Android phones and Android TV, the
-    homepage points at Releases, and the topics include `android`,
-    `android-tv`, `google-tv`, `firefox-accounts`, `compose` and `kotlin`.
+  - Done: the About description names the four platforms, the homepage is
+    empty (Releases is already linked in the sidebar), the Wiki is disabled,
+    and the topics include `android`, `android-tv`, `google-tv`,
+    `firefox-accounts`, `compose` and `kotlin`.
   - Added [docs/releasing.md](docs/releasing.md) to the release checklist so
     the About panel is reviewed whenever capabilities change.
 

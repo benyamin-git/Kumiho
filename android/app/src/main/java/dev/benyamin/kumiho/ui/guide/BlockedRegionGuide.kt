@@ -3,6 +3,7 @@ package dev.benyamin.kumiho.ui.guide
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,11 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,7 +57,10 @@ import dev.benyamin.kumiho.engine.RegionHost
 import dev.benyamin.kumiho.engine.RelayTest
 import dev.benyamin.kumiho.engine.Settings
 import dev.benyamin.kumiho.ui.components.CardLevel
+import dev.benyamin.kumiho.ui.components.GlassBackdrop
 import dev.benyamin.kumiho.ui.components.GlassTier
+import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
@@ -289,13 +291,15 @@ fun BlockedRegionGuideContent(
         // through the guide; the opaque background everywhere else.
         color = glassPageColor(),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))
-                .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space3),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GlassBackdrop()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))
+                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space3),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -403,8 +407,7 @@ fun BlockedRegionGuideContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 if (hasPass) {
-                                    FilledTonalButton(
-                                        shape = MaterialTheme.shapes.small,
+                                    KumihoTonalButton(
                                         onClick = actions.onConnect,
                                         enabled = !state.busy,
                                         modifier = Modifier
@@ -426,8 +429,7 @@ fun BlockedRegionGuideContent(
                                         Text(stringResource(R.string.guide_prepare_again))
                                     }
                                 } else {
-                                    FilledTonalButton(
-                                        shape = MaterialTheme.shapes.small,
+                                    KumihoTonalButton(
                                         onClick = actions.onPrepare,
                                         enabled = authenticated && !state.busy,
                                         modifier = Modifier
@@ -558,10 +560,10 @@ fun BlockedRegionGuideContent(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            OutlinedTextField(
+                            KumihoTextField(
                                 value = state.relayUrl,
                                 onValueChange = actions.onRelayUrlChange,
-                                label = { Text(stringResource(R.string.guide_relay_url)) },
+                                label = stringResource(R.string.guide_relay_url),
                                 singleLine = true,
                                 textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
                                 modifier = Modifier.fillMaxWidth(),
@@ -574,10 +576,10 @@ fun BlockedRegionGuideContent(
                             ) {
                                 Text(stringResource(R.string.guide_relay_save_url))
                             }
-                            OutlinedTextField(
+                            KumihoTextField(
                                 value = state.relayToken,
                                 onValueChange = actions.onRelayTokenChange,
-                                label = { Text(stringResource(R.string.guide_relay_token)) },
+                                label = stringResource(R.string.guide_relay_token),
                                 singleLine = true,
                                 textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
                                 modifier = Modifier.fillMaxWidth(),
@@ -648,6 +650,7 @@ fun BlockedRegionGuideContent(
                         )
                     }
                 }
+            }
             }
         }
     }

@@ -14,14 +14,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,9 +38,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
+import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.StatusTone
-import dev.benyamin.kumiho.ui.components.glassDialogColor
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -180,7 +179,7 @@ private fun BooleanValue(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(SettingsTags.value(key)),
         )
-        Switch(
+        KumihoSwitch(
             checked = checked,
             onCheckedChange = onToggle,
             enabled = enabled,
@@ -312,6 +311,7 @@ fun SettingEditorDialog(
 ) {
     var text by remember(spec.key) { mutableStateOf(initialValue) }
     var invalid by remember(spec.key) { mutableStateOf<SettingInput.Invalid?>(null) }
+    val settingLabel = stringResource(spec.labelRes)
 
     val apply: () -> Unit = {
         when (val input = SettingsMapper.serialize(spec, text)) {
@@ -320,17 +320,15 @@ fun SettingEditorDialog(
         }
     }
 
-    AlertDialog(
+    KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(SettingsTags.DIALOG),
         shape = MaterialTheme.shapes.large,
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
         title = {
             Text(
                 text = stringResource(
                     R.string.settings_editor_title,
-                    stringResource(spec.labelRes),
+                    settingLabel,
                 ),
             )
         },
@@ -362,7 +360,7 @@ fun SettingEditorDialog(
                         invalid = invalid,
                     )
                 } else {
-                    OutlinedTextField(
+                    KumihoTextField(
                         value = text,
                         onValueChange = {
                             text = it
@@ -370,7 +368,8 @@ fun SettingEditorDialog(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(SettingsTags.DIALOG_FIELD),
+                            .testTag(SettingsTags.DIALOG_FIELD)
+                            .semantics { contentDescription = settingLabel },
                         singleLine = true,
                         maxLines = 1,
                         enabled = !locked,

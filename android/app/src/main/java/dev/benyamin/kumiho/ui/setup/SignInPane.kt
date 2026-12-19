@@ -19,7 +19,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
+import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 
@@ -192,10 +192,10 @@ fun SignInPane(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                KumihoTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text(stringResource(R.string.sign_in_email_label)) },
+                    label = stringResource(R.string.sign_in_email_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(
@@ -252,10 +252,10 @@ fun SignInPane(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                OutlinedTextField(
+                KumihoTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text(stringResource(R.string.sign_in_password_label)) },
+                    label = stringResource(R.string.sign_in_password_label),
                     singleLine = true,
                     enabled = !state.busy,
                     visualTransformation = PasswordVisualTransformation(),
@@ -334,10 +334,10 @@ fun SignInPane(
                         modifier = Modifier.testTag(SetupTags.SIGN_IN_CODE_SENT),
                     )
                 }
-                OutlinedTextField(
+                KumihoTextField(
                     value = code,
                     onValueChange = { code = it },
-                    label = { Text(stringResource(R.string.sign_in_code_label)) },
+                    label = stringResource(R.string.sign_in_code_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(
@@ -411,10 +411,10 @@ fun SignInPane(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                KumihoTextField(
                     value = captcha,
                     onValueChange = { captcha = it },
-                    label = { Text(stringResource(R.string.sign_in_captcha_label)) },
+                    label = stringResource(R.string.sign_in_captcha_label),
                     singleLine = true,
                     enabled = !state.busy,
                     keyboardOptions = KeyboardOptions(

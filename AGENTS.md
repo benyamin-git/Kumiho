@@ -111,8 +111,17 @@ them locally for any change under `android/`, `mobile/` or
   screenshots; builds the web harness with a release version label (default
   `v1.0.0`, override with `KUMIHO_CAPTURE_VERSION`), restarts it on
   `0.0.0.0:7407` per GUI screen, and renders the
-  TUI captures. Noto Color Emoji is required for the flag captures. See
-  `scripts/screenshots/README.md`.
+  TUI captures. The English README embeds only the dashboard/home capture per
+  platform (Windows GUI dashboard, Linux TUI dashboard, Android phone dashboard,
+  Android TV home); the remaining captures stay committed for review and the
+  Persian README. The English README's Windows GUI and Android captures use the
+  OLED theme (the Persian subset stays Dark/Light as documented in
+  `scripts/screenshots/README.md`). Noto Color Emoji is required for the flag
+  captures.
+- `assets/readme-banner.png`, `assets/social-preview.png` — the OLED README
+  top banner (1760×320, displayed at 880×160) and GitHub social preview card
+  (1280×640, uploaded manually through the repository settings because GitHub
+  has no API for it).
 
 ## CI jobs
 
@@ -168,9 +177,9 @@ them locally for any change under `android/`, `mobile/` or
   2026-11-27, the `v1.4.0` release on 2026-12-01, the `v1.4.1` documentation
   release on 2026-12-02, the `v1.5.0` design-system release on 2026-12-04, the
   `v1.5.1` phone and TV polish release on 2026-12-05, the `v1.6.0` design
-  release on 2026-12-13, and the `v1.6.1` glass chrome release on 2026-12-14;
-  each release workflow uploaded the desktop and Android
-  assets.
+  release on 2026-12-13, the `v1.6.1` glass chrome release on 2026-12-14, and
+  the `v1.7.0` ClyTrade phone glass release on 2026-12-19; each release
+  workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
 ## Architecture map
@@ -423,35 +432,115 @@ them locally for any change under `android/`, `mobile/` or
   the primary-line outline and a check, and the TV card keeps the focus ring
   as its only inner outline (v0.9.1, rung/type updated v1.5.0, phone glass
   2026-12-13).
-- Phone glass (issue #4, Android phone only; reworked 2026-12-13): one static
-  quiet field behind the whole phone app (`ui/components/Glass.kt`,
-  `GlassRoot`) and one Haze-backed material at a single 9 dp blur tier. Chrome
-  (top bar, bottom bar, rail) and page cards blur; grouped settings panels,
-  server rows, guide cards and check rows are sub (tint, no blur); chips are
-  the control tint. A sheet opens in its own dialog window, so the glass root
-  registers the whole screen as a second Haze source and the sheet samples it
-  across that window at the same 9 dp tier with the thin sheet fill; without
-  backdrop blur it falls back to the opaque sheet rung. Dialogs stay on the
-  solid dialog rung. The Settings **Appearance** block owns the **Glass
-  effects** switch, default on and resolved before first paint; off hides the
-  field and returns every surface to its opaque rung. The Home accent deck
-  stays solid (`primary-surface` + `primary-line`), as do switches, logs rows,
-  theme preview cards and the WebView. A device without backdrop blur keeps the
-  field, fill and sheen and drops only the blur pass. The field carries a
-  static 1 px grain at 3% (`QuietField`) so the wide pool has no 8-bit bands.
-  Chrome is the field frosted — blur only, no fill, sheen, edge or lift — and a
-  1 px `outline-soft` divider states where it ends: under the top bar
-  (`glassChrome(dividerBottom = true)`) and above the bottom bar and setup
-  action bar (`dividerTop = true`). GUI, TUI and TV glass are out of scope.
+- Phone glass (issue #4, Android phone only; redone to ClyTrade v0.13.3
+  2026-12-18): one static quiet field behind the whole phone app
+  (`ui/components/Glass.kt`, `GlassRoot`/`GlassBackdrop`): the theme
+  background, one centered cool pool (`circle 62dvh at 50% 46%`, stops
+  0% / 52% / 78%; Light `rgba(53,99,156,.32)` → `.15`, Dark
+  `rgba(125,174,236,.141)` → `.05`, OLED `.09` → `.032`), a circular
+  vignette (`circle 75vmax at 50% 46%`, transparent 55%; Light
+  `rgba(28,28,28,.16)`, Dark/OLED black `.45`) and ClyTrade's exact SVG
+  `feTurbulence` (`baseFrequency=0.9`, one octave, `stitchTiles=stitch`,
+  `saturate=0`) rasterized to `res/drawable-nodpi/glass_grain.png` (640 px,
+  from a scaled `viewBox` whose 160-unit filter region aligns `stitchTiles`
+  with the tile border; verified wrap-seamless), tiled at 160 dp at 4% Light
+  / 3% Dark/OLED.
+  The grain is mean-neutral with per-pixel alpha; the cool pool stays
+  fixed to the default blue and never follows the active accent. One
+  9 dp blur tier (`9dp saturate 115%`) for chrome, panel, sheet and menu;
+  sub, tint, field and track are fill, 160deg sheen and hairline only.
+  ClyTrade v0.13.3 tokens copied per theme: `glass-panel` (Light white
+  .36, Dark/OLED `#141414` .14), `glass-sheet` (white .74, .14, .14),
+  `glass-menu` (.64, .68, .68), `glass-chrome` (.64, .68 `#141414`, .68
+  black), `glass-panel-sub` (.24, `.10` `#0a0a0a`, .10), `glass-tint`
+  (.18, .055, .06), `glass-tile` (.045, .045, .06), `glass-hover`,
+  `glass-sheen`/`glass-sheen-sub`, `glass-edge`, control
+  sheen/soft/edge/shade, and the exact CSS lifts (`GlassLift`: panel/sheet/
+  menu `0 14px 36px` `.07`/`.22`/`.22`, sub/field/track `0 2px 10px` `.12`,
+  chrome two layers Light `0 8px 20px -6px .16, 0 2px 6px .04`, Dark
+  `0 10px 24px -8px .50, 0 2px 8px .24`, OLED `0 8px 20px -6px .35,
+  0 2px 6px .18`). Lifts use a custom exterior-only Gaussian shadow: the
+  spread-adjusted shape is offset, blurred with Android `BlurMaskFilter` at
+  the CSS blur radius's converted mask radius, and the surface outline is
+  cleared from the alpha layer so no shadow bleeds under translucent
+  sub/field/track fills; negative spread insets the shape and positive
+  spread expands it; tint/tile cast none and glass-off drops lifts. Lit top
+  edges and control edge/shade lines are inset one full 1 dp border inside
+  the outer hairline. A sheet, dialog or menu samples the whole-screen Haze
+  source across its window; page cards sample the quiet field. Chrome is
+  one floating stack: the shell top bar (`KumihoTopBar`) and bottom
+  bar/rail use the glass-chrome fill, blur and panel sheen with one chrome
+  stack lift; the top bar floats over scrolling content, the scroll areas
+  are offset by the chrome height through `LocalShellInsets`, and stacked
+  bars draw only the 1 px `outline-soft` divider between them — the last
+  bar has no border in glass-on. The floating chrome samples scrolling
+  content where the list viewport spans beneath it (Settings, Diagnostics,
+  Dashboard top), while screens with pinned search/toolbars or pinned action
+  bars (Locations, Logs, Split tunneling, Dashboard bottom bar, setup action
+  bar) sample the quiet field behind chrome (documented departure).
+  Off/unavailable restores opaque
+  `surface-container-low` bars with per-bar `outline-soft` hairlines and
+  drops the stack lift. Sheets and dialogs share ClyTrade's 50% modal
+  scrim (`GlassScrimAlpha`; sheet `scrimColor`, dialog window
+  `setDimAmount`) and the sheet Haze effects bake that 50%
+  black scrim into the sampled backdrop before the sheet fill; menus get
+  no scrim. Overlay windows (dialogs, sheets, dropdown menus, the browser
+  dialog) capture and re-provide `LocalContext`, `LocalConfiguration` and
+  `LocalLayoutDirection` inside their content (`rememberOverlayLocals`/
+  `ProvideOverlayLocals`) so Persian strings and RTL stay intact. The
+  sheet drag handle is a 36 × 4 dp `outline-variant` pill with Material's
+  22 dp vertical spacing and a localized `sheet_drag_handle` content
+  description. Text fields put their label above the outlined box inside the
+  same `BasicTextField` decoration (8 dp gap; house section label, uppercase
+  Latin whose family follows the active App/System font choice via
+  `kumihoSectionLabelStyle()` / plain Persian `labelMedium`, always
+  `onSurfaceVariant`) so the label merges into the editable node's semantics,
+  expose localized `field_error_invalid` error semantics when invalid, and
+  apply `glassField` only to the input/outline box; Settings editor text
+  fields also carry a semantics-only accessible name from their localized
+  setting label; selected chips are solid primary without `glassTint`;
+  unselected chips and the Logs Follow/Clear buttons use
+  `controlOutlineColor()`.
+  Coverage: panel cards (`KumihoCard` panel, dashboard rates/facts,
+  diagnostics service/split, setup permission/always-on, browser waiting
+  card), glass sheets (`GlassSheetBody`, 16 dp top radius), glass dialogs
+  (`KumihoAlertDialog` rebuilt on `BasicAlertDialog` with the same layout),
+  glass menus (`KumihoDropdownMenu`), sub panels (grouped settings,
+  locations server/fastest rows, guide cards, diagnostics checks, split
+  mode cards and notice banners), control tint (chips, status chips,
+  tonal buttons, account method badges, icon fallback tiles), glass fields
+  on every input and glass-track segmented controls (solid primary active
+  option with check). Control borders use `control-outline`
+  (`outline-variant` glass-on, theme `outline` glass-off). Solid exceptions:
+  switches, theme preview/selection cards, accent feature panels, the
+  opaque rung-1 logs console and the WebView. The Settings **Appearance**
+  block's **Glass effects** switch defaults on and resolves from DataStore
+  before first paint; off hides the field, maps panel/sub/chrome to rung 2,
+  sheet rung 4, menu/tint/track rung 3 and field rung 1, and switches
+  control borders to the theme outline. Without backdrop blur the field,
+  fills, sheen and lift remain and only the blur pass drops ("glass
+  without blur"). `GlassTokensTest` pins the 22 tokens, the CSS lift
+  geometry, and control-outline/composite contrast. Deliberate departures:
+  Settings enum rows keep the modal glass radio editor instead of
+  ClyTrade's combobox listbox, the setup action bar samples the field
+  rather than page content, and Persian screenshot captures run under
+  `GlassRoot` with glass-on dialog and More-sheet shots plus glass-off
+  overlay shots. GUI, TUI and TV glass remain out of scope.
 - Phone appearance (2026-12-13): the Settings appearance block follows the
   ClyTrade anatomy: an info line, the `THEMES` eyebrow, one live theme card per
   theme with a solid real-token miniature, a three-per-row accent grid with
   real primary/secondary/tertiary triads, App/System font specimen cards, and
   the glass toggle. No apply button; every choice persists immediately.
+- Departures: Ban 2 (glass surfaces) — approved app-wide for the Android phone
+  app only; switches, theme preview/selection cards, accent feature panels, the
+  logs console and the WebView stay solid; GUI, TUI and TV glass remain out of
+  scope.
 - Approved: 2026-10-15; locations redesign approved 2026-10-29; v1.5.0
   design-system pass 2026-12-04; glass home and App/System font approved
   2026-12-12; app-wide phone glass and the appearance rebuild approved
-  2026-12-13; field grain and frosted chrome divider 2026-12-14
+  2026-12-13; field grain and frosted chrome divider 2026-12-14; phone
+  glass redone to ClyTrade v0.13.3 (floating glass chrome, dense menu/sheet
+  fills, control-outline and full tier coverage) approved 2026-12-18
 
 ## Vendor policy
 

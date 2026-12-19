@@ -274,11 +274,6 @@ private fun GroupedCheckRow(check: DoctorCheck, attention: Boolean) {
                 tier = GlassTier.Sub,
                 shape = MaterialTheme.shapes.medium,
                 borderColor = MaterialTheme.colorScheme.outlineVariant,
-                fallback = if (attention) {
-                    MaterialTheme.colorScheme.surfaceContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
             )
             .testTag(DiagnosticsTags.check(check.name)),
     ) {

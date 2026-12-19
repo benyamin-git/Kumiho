@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -46,13 +46,13 @@ fun CidrEditor(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        OutlinedTextField(
+        KumihoTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(SettingsTags.DIALOG_FIELD),
-            label = { Text(stringResource(R.string.settings_cidr_label)) },
+            label = stringResource(R.string.settings_cidr_label),
             enabled = enabled,
             isError = invalid != null,
             minLines = 3,

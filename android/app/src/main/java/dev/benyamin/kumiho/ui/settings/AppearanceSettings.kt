@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,16 +46,17 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.theme.AppFont
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.KumihoLatinFontFamily
 import dev.benyamin.kumiho.ui.theme.KumihoPersianFontFamily
-import dev.benyamin.kumiho.ui.theme.KumihoSectionLabel
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.ThemeId
+import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
 /**
  * The phone appearance block: the ClyTrade anatomy rebuilt for the phone. An
@@ -164,7 +164,7 @@ private fun SectionEyebrow(text: String) {
     val persian = LocalAppLanguage.current == AppLanguage.PERSIAN
     Text(
         text = if (persian) text else text.uppercase(),
-        style = if (persian) MaterialTheme.typography.labelMedium else KumihoSectionLabel,
+        style = if (persian) MaterialTheme.typography.labelMedium else kumihoSectionLabelStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(
             start = Dimens.ScreenPadding,
@@ -592,7 +592,7 @@ private fun GlassRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(
+        KumihoSwitch(
             checked = enabled,
             onCheckedChange = onChanged,
             modifier = Modifier

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -45,7 +45,9 @@ import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
-import dev.benyamin.kumiho.ui.components.glassDialogColor
+import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -178,6 +180,7 @@ fun DashboardScreen(
     actions: DashboardActions,
     modifier: Modifier = Modifier,
 ) {
+    val insets = LocalShellInsets.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -190,14 +193,16 @@ fun DashboardScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.Space5, vertical = Dimens.Space4),
+                .padding(horizontal = Dimens.Space5)
+                .padding(bottom = insets.bottom),
             verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = insets.top + Dimens.Space4, bottom = Dimens.Space4),
                 verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
             ) {
                 LedgerHeader(
@@ -220,6 +225,7 @@ fun DashboardScreen(
                 state = state,
                 onPower = actions.onPower,
                 onOpenOptions = actions.onOpenOptions,
+                modifier = Modifier.padding(bottom = Dimens.Space4),
             )
         }
 
@@ -270,10 +276,10 @@ private fun NoticeRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(DashboardTags.NOTICE),
+            .testTag(DashboardTags.NOTICE)
+            .glassNotice(accent),
         shape = MaterialTheme.shapes.medium,
-        color = accent.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
+        color = Color.Transparent,
     ) {
         Column(modifier = Modifier.padding(Dimens.Space3)) {
             Row(
@@ -378,9 +384,7 @@ private fun LockdownDialog(
     onOpenVpnSettings: () -> Unit,
 ) {
     val loss = LocalKumihoColors.current.loss
-    AlertDialog(
-        containerColor = glassDialogColor(),
-        tonalElevation = 0.dp,
+    KumihoAlertDialog(
         onDismissRequest = onCancel,
         title = {
             Text(
@@ -430,11 +434,17 @@ private fun LockdownDialog(
 /** Themed loading while the service binds, or an honest failure if it cannot. */
 @Composable
 private fun DashboardWaitingSurface(error: String?, modifier: Modifier = Modifier) {
+    val insets = LocalShellInsets.current
     Surface(
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = insets.top, bottom = insets.bottom),
+        ) {
             if (error == null) {
                 KumihoLoadingState(
                     label = stringResource(R.string.dashboard_loading),

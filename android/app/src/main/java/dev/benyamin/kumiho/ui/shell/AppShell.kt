@@ -1,6 +1,7 @@
 package dev.benyamin.kumiho.ui.shell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
@@ -21,9 +24,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,11 +35,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.benyamin.kumiho.R
+import dev.benyamin.kumiho.ui.components.ChromeEdge
+import dev.benyamin.kumiho.ui.components.GlassBackdrop
+import dev.benyamin.kumiho.ui.components.GlassSource
+import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.ShellInsets
 import dev.benyamin.kumiho.ui.components.destinationIcon
 import dev.benyamin.kumiho.ui.components.glassChrome
 import dev.benyamin.kumiho.ui.components.glassPageColor
@@ -44,6 +53,8 @@ import dev.benyamin.kumiho.ui.components.moreRouteIcon
 import dev.benyamin.kumiho.ui.screens.HomePlaceholder
 import dev.benyamin.kumiho.ui.screens.PlaceholderScreen
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalGlass
+import dev.chrisbanes.haze.hazeSource
 
 /** Stable tags for the shell surfaces and their navigation order. */
 object ShellTags {
@@ -55,11 +66,19 @@ object ShellTags {
     fun railTab(id: String): String = "shell_rail_$id"
 }
 
+private val BottomBarHeight = 80.dp
+private val RailWidth = 80.dp
+
 /**
- * The shell. It owns the only [Scaffold], the 64dp top bar and navigation: a
- * bottom bar under 600dp, a navigation rail at or above it. The phone bar keeps
- * Settings in the More sheet; the rail shows all four items. It applies the
- * system-bar insets once; the keyboard inset is left to the screens' own
+ * The shell. It owns the 64dp top bar and navigation: a bottom bar under
+ * 600dp, a navigation rail at or above it. Settings stays in the More sheet
+ * on the phone bar; the rail shows all four items.
+ *
+ * The top bar and rail are floating chrome: the background field and the
+ * scrolling content live in one haze source, the chrome bars sit outside it
+ * and sample it, and the screen scroll areas are offset by the chrome height
+ * (LocalShellInsets) so content scrolls and blurs beneath. The system-bar
+ * insets are applied once; the keyboard inset is left to the screens'
  * `imePadding()`, so the bars stay under the keyboard instead of counting it
  * twice.
  */
@@ -107,9 +126,22 @@ fun AppShell(
     logs: @Composable () -> Unit = { MoreRoutePlaceholder(MoreRoute.Logs) },
     diagnostics: @Composable () -> Unit = { MoreRoutePlaceholder(MoreRoute.Diagnostics) },
 ) {
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize().background(glassPageColor())) {
         val mode = navMode(maxWidth.value)
+        val glass = LocalGlass.current
+        val density = LocalDensity.current
         val barInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+        val topSafe = with(density) { barInsets.getTop(this).toDp() }
+        val bottomSafe = with(density) { barInsets.getBottom(this).toDp() }
+        val topInset = topSafe + Dimens.TopBarHeight
+        val bottomInset = if (mode == NavMode.BottomBar) {
+            bottomSafe + BottomBarHeight
+        } else {
+            bottomSafe
+        }
+        val insets = remember(topInset, bottomInset) {
+            ShellInsets(top = topInset, bottom = bottomInset)
+        }
         // Settings stays in the More sheet on the phone bar at every width;
         // the rail keeps all four items.
         val barTabs = if (mode == NavMode.Rail) {
@@ -128,73 +160,74 @@ fun AppShell(
             if (moreSheetOpen) moreSheetOpen = false else back.value()
         }
 
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            // The quiet field lives in the app root; inside the glass root the
-            // scaffold is transparent so it never paints over the field, and
-            // outside it (previews, tests) it paints the page colour.
-            containerColor = glassPageColor(),
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                KumihoTopBar(
-                    title = state.screenTitle(),
-                    onBack = if (state.moreRoute != null) {
-                        { back.value() }
+        // Field + scrolling content share one source so the floating chrome
+        // blurs real content as it passes beneath. The chrome bars are
+        // siblings outside this source (Haze forbids a consumer from drawing
+        // its ancestor source).
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (glass?.enabled == true) {
+                        Modifier.hazeSource(glass.chromeHazeState)
                     } else {
-                        null
+                        Modifier
                     },
-                    modifier = Modifier.windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                    ),
-                )
-            },
-            bottomBar = {
-                if (mode == NavMode.BottomBar) {
-                    BottomBar(
-                        selected = state.selectedTab,
-                        tabs = barTabs,
-                        onSelect = onNavClick,
-                        modifier = Modifier.windowInsetsPadding(
-                            barInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                        ),
-                    )
-                }
-            },
-        ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                if (mode == NavMode.Rail) {
-                    NavRail(
-                        selected = state.selectedTab,
-                        onSelect = onNavClick,
-                        modifier = Modifier.windowInsetsPadding(
-                            barInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Bottom),
-                        ),
-                    )
-                }
+                ),
+        ) {
+            GlassBackdrop()
+            CompositionLocalProvider(LocalShellInsets provides insets) {
                 Box(
                     modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(1f)
+                        .fillMaxSize()
                         .windowInsetsPadding(
-                            barInsets.only(
-                                if (mode == NavMode.Rail) {
-                                    WindowInsetsSides.End + WindowInsetsSides.Bottom
-                                } else {
-                                    WindowInsetsSides.Horizontal
-                                },
-                            ),
+                            barInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End),
+                        )
+                        .then(
+                            if (mode == NavMode.Rail) {
+                                Modifier.padding(start = RailWidth)
+                            } else {
+                                Modifier
+                            },
                         ),
-                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .widthIn(max = Dimens.ContentMaxWidth)
-                            .fillMaxSize(),
-                    ) {
-                        ScreenHost(state, home, locations, settings, logs, diagnostics)
-                    }
+                    ScreenHost(state, home, locations, settings, logs, diagnostics)
                 }
             }
+        }
+
+        KumihoTopBar(
+            title = state.screenTitle(),
+            onBack = if (state.moreRoute != null) {
+                { back.value() }
+            } else {
+                null
+            },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth(),
+        )
+
+        if (mode == NavMode.BottomBar) {
+            BottomBar(
+                selected = state.selectedTab,
+                tabs = barTabs,
+                onSelect = onNavClick,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(),
+            )
+        } else {
+            NavRail(
+                selected = state.selectedTab,
+                onSelect = onNavClick,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .windowInsetsPadding(barInsets.only(WindowInsetsSides.Start))
+                    .padding(top = topInset)
+                    .width(RailWidth)
+                    .fillMaxHeight(),
+            )
         }
 
         if (moreSheetOpen) {
@@ -223,15 +256,24 @@ private fun BottomBar(
 ) {
     // A page that has moved into the More sheet keeps More marked.
     val marked = if (selected in tabs) selected else Destination.More
+    val barInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
     NavigationBar(
         modifier = modifier
             .glassChrome(
-                fallback = MaterialTheme.colorScheme.surfaceContainer,
-                dividerTop = true,
+                edge = ChromeEdge.Top,
+                end = true,
+                stackLift = true,
+                source = GlassSource.Chrome,
+                fallback = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
+            .windowInsetsPadding(
+                barInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
             )
             .testTag(ShellTags.BOTTOM_BAR),
         containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
+        windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         tabs.forEach { destination ->
             NavigationBarItem(
@@ -252,21 +294,35 @@ private fun NavRail(
     onSelect: (Destination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NavigationRail(
+    val barInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+    Box(
         modifier = modifier
-            .glassChrome(fallback = MaterialTheme.colorScheme.surfaceContainer)
-            .testTag(ShellTags.RAIL),
-        containerColor = Color.Transparent,
-    ) {
-        Destination.tabs.forEach { destination ->
-            NavigationRailItem(
-                selected = destination == selected,
-                onClick = { onSelect(destination) },
-                icon = { Icon(painter = destinationIcon(destination), contentDescription = null) },
-                label = { Text(stringResource(destination.labelRes)) },
-                alwaysShowLabel = true,
-                modifier = Modifier.testTag(ShellTags.railTab(destination.route.ifEmpty { "more" })),
+            .glassChrome(
+                edge = ChromeEdge.End,
+                end = true,
+                stackLift = true,
+                source = GlassSource.Chrome,
+                fallback = MaterialTheme.colorScheme.surfaceContainerLow,
             )
+            .windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))
+            .testTag(ShellTags.RAIL),
+    ) {
+        NavigationRail(
+            modifier = Modifier.fillMaxHeight(),
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            windowInsets = WindowInsets(0, 0, 0, 0),
+        ) {
+            Destination.tabs.forEach { destination ->
+                NavigationRailItem(
+                    selected = destination == selected,
+                    onClick = { onSelect(destination) },
+                    icon = { Icon(painter = destinationIcon(destination), contentDescription = null) },
+                    label = { Text(stringResource(destination.labelRes)) },
+                    alwaysShowLabel = true,
+                    modifier = Modifier.testTag(ShellTags.railTab(destination.route.ifEmpty { "more" })),
+                )
+            }
         }
     }
 }

@@ -94,12 +94,12 @@ class BlockedRegionGuideTest {
         rule.onNodeWithText("Turn on your other VPN.", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
-        rule.onNodeWithText("Relay URL").assertDoesNotExist()
+        rule.onNodeWithText("RELAY URL").assertDoesNotExist()
 
         rule.onNodeWithTag("guide_option_three_toggle").performScrollTo().performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("Relay URL").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("RELAY URL").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Save URL").performScrollTo().performClick()
         rule.onNodeWithText("Test relay").performScrollTo().performClick()
         rule.waitForIdle()
