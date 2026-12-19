@@ -109,6 +109,13 @@ const ACCENTS = ["blue", "teal", "green", "orange", "rose", "violet"];
 const STATES = [
   { name: "disconnected", screen: "dashboard", scenario: "disconnected" },
   { name: "connected", screen: "dashboard", scenario: "connected" },
+  {
+    // README dashboard capture in the OLED theme.
+    name: "connected",
+    screen: "dashboard",
+    theme: "oled",
+    scenario: "connected",
+  },
   { name: "connecting", screen: "dashboard", scenario: "connecting" },
   { name: "error", screen: "dashboard", scenario: "error" },
   {
@@ -219,6 +226,14 @@ const STATES = [
     // list to speed order. Wait for the busy guard to release before capture.
     name: "speed-order",
     screen: "locations",
+    click: [".loc__ping-all"],
+    waitAfter: ".loc__ping-all:not([disabled])",
+  },
+  {
+    // README locations capture in the OLED theme.
+    name: "speed-order",
+    screen: "locations",
+    theme: "oled",
     click: [".loc__ping-all"],
     waitAfter: ".loc__ping-all:not([disabled])",
   },
@@ -404,12 +419,32 @@ const STATES = [
     waitAfter: ".set__section:nth-of-type(3)[open]",
   },
   {
+    // The same README settings capture in the OLED theme.
+    name: "settings-region",
+    screen: "settings",
+    theme: "oled",
+    click: [
+      ".set__section:nth-of-type(1) .set__heading",
+      ".set__section:nth-of-type(3) .set__heading",
+    ],
+    waitAfter: ".set__section:nth-of-type(3)[open]",
+  },
+  {
     // The v0.11.0 Blocked region guide with a live prepared-pass handoff.
     // The mock's region_check is blocked and Prepare sets a ten-minute pass,
     // so the README capture shows the countdown and Connect.
     name: "prepared",
     screen: "blocked-region",
     theme: "dark",
+    waitFor: ".region__host",
+    action: { name: "prepare" },
+    waitAfter: ".region__hero[data-state=\"ready\"]",
+  },
+  {
+    // The same README Blocked region capture in the OLED theme.
+    name: "prepared",
+    screen: "blocked-region",
+    theme: "oled",
     waitFor: ".region__host",
     action: { name: "prepare" },
     waitAfter: ".region__hero[data-state=\"ready\"]",

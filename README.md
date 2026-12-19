@@ -1,3 +1,5 @@
+![Kumiho: unofficial Firefox-account VPN client for Linux, Windows 11, Android phone, and Android TV](assets/readme-banner.png)
+
 # Kumiho
 
 [![Latest release](https://img.shields.io/github/v/release/benyamin-git/Kumiho?include_prereleases&label=release&style=flat-square)](https://github.com/benyamin-git/Kumiho/releases)
@@ -35,7 +37,8 @@ earlier prereleases remain on the
 
 ## Screenshots
 
-Captured in the Dark theme with sample data.
+Captured with sample data; the Windows GUI and Android screens use the OLED
+theme.
 
 ### Windows GUI
 
@@ -43,42 +46,55 @@ Captured in the Dark theme with sample data.
 | --- | --- |
 | ![Windows GUI dashboard: connected tunnel and session totals](screenshots/windows-gui/dashboard.png) | ![Windows GUI locations: search and counts above flagged server rows, with the current selection, Fastest and actions in the side column](screenshots/windows-gui/locations.png) |
 
-![Windows GUI settings: the Region relay controls, the optional relay token and the blocked-region guide action](screenshots/windows-gui/settings.png)
-
-![Windows GUI Blocked region guide: host results, the prepared-pass handoff and the start of the Option 1 Prepare now guide](screenshots/windows-gui/blocked-region.png)
-
 ### Linux TUI
 
 | Dashboard | Locations |
 | --- | --- |
 | ![Linux TUI dashboard: connected state and session totals](screenshots/linux-tui/dashboard.png) | ![Linux TUI locations: a Fastest row above flagged rows, a locked badge and ping times](screenshots/linux-tui/locations.png) |
 
-![Linux TUI settings: the Region relay rows with their region-only hint](screenshots/linux-tui/settings.png)
-
-![Linux TUI Blocked region guide: host results, Option 1 Prepare now, Option 2 another VPN, Option 3 relay and a prepared-pass countdown](screenshots/linux-tui/region.png)
-
 ### Android phone
 
-| Dashboard | Locations | Settings |
-| --- | --- | --- |
-| <img src="screenshots/android-phone/dashboard.png" width="260" alt="Android dashboard: Ledger home with connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/locations.png" width="260" alt="Android locations: search, Ping all, a count line, the current selection and server cards"> | <img src="screenshots/android-phone/settings.png" width="260" alt="Android settings: grouped account above the appearance block with theme and font cards"> |
+| Dashboard | Locations |
+| --- | --- |
+| <img src="screenshots/android-phone/dashboard.png" width="260" alt="Android dashboard: Ledger home with connected state, live rates and a fact panel"> | <img src="screenshots/android-phone/locations.png" width="260" alt="Android locations: search, Ping all, a count line, the current selection and server cards"> |
 
 ### Android TV
 
-| Home | Locations | Settings |
-| --- | --- | --- |
-| <img src="screenshots/android-tv/home.png" width="420" alt="Android TV home: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/locations.png" width="420" alt="Android TV locations: remote-first server list"> | <img src="screenshots/android-tv/settings.png" width="420" alt="Android TV settings: card-based sections"> |
+| Home | Locations |
+| --- | --- |
+| <img src="screenshots/android-tv/home.png" width="420" alt="Android TV home: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/locations.png" width="420" alt="Android TV locations: remote-first server list"> |
+
+<details>
+<summary>More screenshots</summary>
+
+**Windows GUI**
+
+| Settings | Blocked region |
+| --- | --- |
+| ![Windows GUI settings: the Region relay controls, the optional relay token and the blocked-region guide action](screenshots/windows-gui/settings.png) | ![Windows GUI Blocked region guide: host results, the prepared-pass handoff and the start of the Option 1 Prepare now guide](screenshots/windows-gui/blocked-region.png) |
+
+**Linux TUI**
+
+| Settings | Blocked region |
+| --- | --- |
+| ![Linux TUI settings: the Region relay rows with their region-only hint](screenshots/linux-tui/settings.png) | ![Linux TUI Blocked region guide: host results, Option 1 Prepare now, Option 2 another VPN, Option 3 relay and a prepared-pass countdown](screenshots/linux-tui/region.png) |
+
+**Android phone**
+
+<img src="screenshots/android-phone/settings.png" width="260" alt="Android settings: grouped account above the appearance block with theme and font cards">
+
+**Android TV**
+
+<img src="screenshots/android-tv/settings.png" width="420" alt="Android TV settings: card-based sections">
+
+</details>
 
 ## What's new in v1.7.0
 
-- **The phone glass is redone to ClyTrade v0.13.3** — the centered cool-pool
-  quiet field, seamless SVG grain, exact 22 glass tokens and exterior-only CSS
-  lifts cover every phone screen, with a floating frosted chrome stack, dense
-  sheet/menu fills and 50% modal scrims.
-- **Fields and overlays are rebuilt** — labels sit above outlined glass boxes
-  with merged semantics and localized errors, overlays keep localized RTL
-  context, selected chips are solid primary, and the Settings **Glass effects**
-  switch maps glass-off to opaque rungs.
+- **Android phone redesign** — reworked frosted-glass surfaces across screens,
+  sheets, dialogs, and menus, with retuned Light, Dark, and OLED glass colors.
+- **Cleaner inputs and overlays** — labels above fields, clearer validation
+  errors, and Persian/RTL preserved in dialogs, sheets, and menus.
 
 See the [changelog](CHANGELOG.md) for details.
 

@@ -111,8 +111,14 @@ them locally for any change under `android/`, `mobile/` or
   screenshots; builds the web harness with a release version label (default
   `v1.0.0`, override with `KUMIHO_CAPTURE_VERSION`), restarts it on
   `0.0.0.0:7407` per GUI screen, and renders the
-  TUI captures. Noto Color Emoji is required for the flag captures. See
-  `scripts/screenshots/README.md`.
+  TUI captures. The English README's Windows GUI and Android captures use the
+  OLED theme (the Persian subset stays Dark/Light as documented in
+  `scripts/screenshots/README.md`). Noto Color Emoji is required for the flag
+  captures.
+- `assets/readme-banner.png`, `assets/social-preview.png` — the OLED README
+  top banner (1760×320, displayed at 880×160) and GitHub social preview card
+  (1280×640, uploaded manually through the repository settings because GitHub
+  has no API for it).
 
 ## CI jobs
 
