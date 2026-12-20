@@ -8,6 +8,44 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-20
+
+A phone polish release on top of v1.8.0. Android TV, the Windows GUI, the
+Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **Android phone Locations keeps long server hosts on one line.** Server
+  detail text auto-sizes between 12sp and 10sp, with an ellipsis fallback, so
+  a long hostname and port no longer wrap onto a second line.
+- **Android phone Logs uses a compact toolbar, short level labels and denser
+  glass toasts.** The level dropdown reads All, Debug, Info, Warn (warnings
+  and errors) and Error; the level filter and Follow pill group on the left
+  while Search and the overflow menu stay on the right, and long localized
+  labels ellipsize instead of pushing controls off-screen. Dropdown menus and
+  toasts use a layered glass-menu fill so content no longer ghosts through,
+  and Copy/Clear success feedback dismisses after four seconds.
+- **Android phone Home stacks its connection facts vertically.** Exit IP, DNS
+  and IPv6 use full-width rows instead of three squeezed columns.
+- **Android phone Diagnostics is report-only.** Attention cards use plain text
+  settings actions (Open Android VPN settings, Open notification settings,
+  Open battery settings) instead of Fix pills; the redundant service/device
+  panel, Shortcuts section and system shortcut buttons are removed while
+  passed and skipped checks stay in grouped panels and Reset local state
+  remains.
+- **Diagnostics and Settings messages share the toast material and
+  lifecycle.** Success feedback (Copy, Reset, Clear) auto-dismisses after four
+  seconds; failure banners stay until dismissed or retried.
+
+### Fixed
+
+- **Dismissing or timing out a failed Diagnostics or Logs load no longer
+  loses its Retry surface.** The error is kept when there is no report or log
+  buffer to fall back on, so the screen shows the error state and Retry
+  instead of an empty console or an endless spinner.
+- **Repeated identical feedback restarts its toast timer**, so copying twice
+  in a row keeps the confirmation visible for the full four seconds.
+
 ## [1.8.0] - 2026-12-20
 
 An Android phone redesign release based on the approved round-2 mockups. The
@@ -1502,7 +1540,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.1
 [1.8.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.0
 [1.7.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.2
 [1.7.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.1
