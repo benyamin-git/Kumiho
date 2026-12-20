@@ -8,6 +8,53 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-20
+
+An Android phone redesign release based on the approved round-2 mockups. The
+existing shell (64dp glass top bar, Home/Locations/More bottom bar, More sheet,
+current type scale and inline Appearance) stays; Android TV, the Windows GUI,
+the Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **The Android phone Home screen centers on one accent connection hero and a
+  single pinned Connect/Disconnect action.** The hero shows the phase, live
+  uptime and the selected server's flag, city and country; traffic and
+  connection-facts panels keep honest placeholders while disconnected. Change
+  location and the connection options sheet are removed.
+- **Phone Locations removes search and pairs Refresh with Ping all.** The
+  selection summary keeps the flag and place, Recommended no longer repeats a
+  city, server cards switch to speed order with the fastest first, and locked
+  or timed-out rows stay explicit.
+- **Phone Logs scrolls as one page behind a compact toolbar.** The level
+  dropdown, search toggle, Follow pill and overflow menu replace the wall of
+  chips; search keeps focus and the toolbar in place, and health counts wrap by
+  count. Log rows stay solid rung 1 and wrap long messages in place.
+- **Phone Diagnostics leads with the verdict and groups the checks.** The
+  accent hero shows the short version and localized timestamp metadata,
+  attention cards offer direct fixes, passed and skipped checks sit in compact
+  grouped panels, and the service/device panel reports missing facts honestly.
+- **Phone Settings, Split tunneling, Setup, the Blocked-region guide and the
+  Update prompt follow the round-2 layouts.** Settings keeps the account card
+  first and inline Appearance, groups the other sections behind field-level
+  headers and separate panels; Split tunneling uses a segmented mode control
+  and grouped app list; Setup uses the glass chrome, segmented progress and a
+  measured action bar; the guide becomes a state-honest glass sheet; the phone
+  update dialog gets the version chip and filled action.
+
+### Fixed
+
+- **The Blocked-region phone sheet never claims a pass is prepared when none
+  exists**, shows the Prepare steps with a neutral option heading, and mirrors
+  its collapsed chevron in RTL.
+- **Diagnostics metadata and counts no longer truncate or misstate state.** The
+  hero shows `Today, HH:mm · vX.Y.Z`, `1 needs attention` uses the singular,
+  and missing Android facts render as Not reported.
+- **Home and Logs edge states stay honest.** Connecting no longer labels the
+  pending target Saved location, live traffic waits for its first sample, the
+  Cancel action uses a cancel glyph, and Follow no longer scrolls the Logs
+  toolbar/search away while editing.
+
 ## [1.7.2] - 2026-12-19
 
 ### Removed
@@ -1455,7 +1502,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.0
 [1.7.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.2
 [1.7.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.1
 [1.7.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.0
