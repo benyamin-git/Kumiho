@@ -198,10 +198,13 @@ class GlassTokensTest {
                 val background = PaletteMapping.parseHex(roles.getString("background"))
                 val text = roles.getString("on-surface")
                 val worstField = composite(g.poolA, channels(background))
+                val layeredMenu = g.menu.copy(
+                    alpha = 1f - (1f - g.menu.alpha) * (1f - g.menu.alpha),
+                )
                 val fills = listOf(
                     "panel" to g.panel,
                     "sheet" to g.sheet,
-                    "menu" to g.menu,
+                    "menu" to layeredMenu,
                     "chrome" to g.chrome,
                     "panelSub" to g.panelSub,
                     "tint" to g.tint,

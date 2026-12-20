@@ -506,30 +506,27 @@ internal fun LedgerFacts(
             )
         }
         HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space2)) {
             FactTile(
                 label = stringResource(R.string.dashboard_exit_title),
                 value = exitIp,
                 isolate = true,
                 tag = DashboardTags.CARD_EXIT,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
             FactTile(
                 label = stringResource(R.string.dashboard_dns_title),
                 value = dns,
                 isolate = true,
                 tag = DashboardTags.CARD_DNS,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
             FactTile(
                 label = stringResource(R.string.dashboard_ipv6_title),
                 value = ipv6,
                 isolate = false,
                 tag = DashboardTags.CARD_IPV6,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -549,7 +546,7 @@ private fun FactTile(
             .testTag(tag)
             .glassTier(GlassTier.Tile, shape)
             .border(1.dp, controlOutlineColor(), shape)
-            .padding(horizontal = 7.dp, vertical = Dimens.Space2),
+            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(

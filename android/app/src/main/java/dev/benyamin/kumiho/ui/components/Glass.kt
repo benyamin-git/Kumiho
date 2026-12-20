@@ -379,14 +379,23 @@ private fun sheenFor(colors: GlassColors, tier: GlassTier): ShaderBrush? = when 
     GlassTier.Tile -> null
 }
 
-private fun fillFor(colors: GlassColors, tier: GlassTier): Color = when (tier) {
-    GlassTier.Panel -> colors.panel
-    GlassTier.Sheet -> colors.sheet
-    GlassTier.Menu -> colors.menu
-    GlassTier.Chrome -> colors.chrome
-    GlassTier.Sub, GlassTier.Field, GlassTier.Track -> colors.panelSub
-    GlassTier.Tint -> colors.tint
-    GlassTier.Tile -> colors.tile
+private fun fillFor(colors: GlassColors, tier: GlassTier): Color {
+    val base = when (tier) {
+        GlassTier.Panel -> colors.panel
+        GlassTier.Sheet -> colors.sheet
+        GlassTier.Menu -> colors.menu
+        GlassTier.Chrome -> colors.chrome
+        GlassTier.Sub, GlassTier.Field, GlassTier.Track -> colors.panelSub
+        GlassTier.Tint -> colors.tint
+        GlassTier.Tile -> colors.tile
+    }
+    // Menus and toasts float over dense text; one 68%/64% menu fill lets bright
+    // content ghost through the popup, so layer the same fill twice.
+    return if (tier == GlassTier.Menu) {
+        base.copy(alpha = 1f - (1f - base.alpha) * (1f - base.alpha))
+    } else {
+        base
+    }
 }
 
 @Composable
@@ -790,6 +799,7 @@ private fun Modifier.glassSurface(
     chromeEdge: ChromeEdge = ChromeEdge.None,
     chromeEnd: Boolean = true,
     stackLift: Boolean = true,
+    allowBlur: Boolean = true,
 ): Modifier {
     val glass = LocalGlass.current?.takeIf { it.enabled }
     val colors = glass?.colors
@@ -818,7 +828,7 @@ private fun Modifier.glassSurface(
         tier == GlassTier.Sheet ||
         tier == GlassTier.Menu ||
         tier == GlassTier.Chrome
-    val blurred = glass != null && glass.blur && blurTier
+    val blurred = glass != null && glass.blur && blurTier && allowBlur
     if (blurred && glass != null) {
         val fill = fillFor(glass.colors, tier)
         val style = blurStyle(
@@ -937,6 +947,7 @@ fun Modifier.glassTier(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
     fallback: Color? = null,
     source: GlassSource = GlassSource.Auto,
+    allowBlur: Boolean = true,
 ): Modifier = glassSurface(
     tier = tier,
     shape = shape,
@@ -947,6 +958,7 @@ fun Modifier.glassTier(
         tier == GlassTier.Sheet ||
         tier == GlassTier.Menu ||
         tier == GlassTier.Sub,
+    allowBlur = allowBlur,
 )
 
 /** Control-tier surfaces: chips, badges, tonal buttons, icon tiles. */
@@ -1017,6 +1029,23 @@ fun Modifier.glassNotice(
     shape = shape,
     borderColor = tone.copy(alpha = 0.5f),
     fallback = MaterialTheme.colorScheme.surfaceContainerLow,
+)
+
+/**
+ * A floating toast: the same dense glass-menu fill, sheen, border and lift as
+ * the overflow menus, without backdrop blur because the toast lives inside the
+ * shell's own haze source.
+ */
+@Composable
+fun Modifier.glassToast(
+    tone: Color,
+    shape: Shape = MaterialTheme.shapes.medium,
+): Modifier = glassTier(
+    tier = GlassTier.Menu,
+    shape = shape,
+    borderColor = tone.copy(alpha = 0.5f),
+    fallback = MaterialTheme.colorScheme.surfaceContainer,
+    allowBlur = false,
 )
 
 /**

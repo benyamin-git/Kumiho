@@ -87,6 +87,7 @@ import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
+import dev.benyamin.kumiho.ui.components.glassToast
 import dev.benyamin.kumiho.ui.components.settingsGroupIcon
 import dev.benyamin.kumiho.ui.shell.LocalShellTopBarController
 import dev.benyamin.kumiho.ui.shell.ShellTopBarOverride
@@ -136,8 +137,6 @@ fun SettingsRoute(
             showHeader = LocalShellTopBarController.current == null,
         )
     },
-    openSplitRequest: Int = 0,
-    onOpenSplitRequestConsumed: () -> Unit = {},
 ) {
     val coordinator = container.vpnServiceCoordinator
     val serviceState by coordinator.state.collectAsStateWithLifecycle()
@@ -153,12 +152,6 @@ fun SettingsRoute(
     // is overridden to Back + Split tunneling and the screen omits its local
     // header. Rotation survives through rememberSaveable.
     var splitOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(openSplitRequest) {
-        if (openSplitRequest != 0) {
-            splitOpen = true
-            onOpenSplitRequestConsumed()
-        }
-    }
     val shellTopBar = LocalShellTopBarController.current
     val splitTitle = stringResource(R.string.settings_split_title)
     DisposableEffect(shellTopBar, splitOpen, splitTitle) {
@@ -1700,7 +1693,7 @@ private fun LaunchErrorBanner(
         modifier = modifier
             .fillMaxWidth()
             .testTag(SettingsTags.LAUNCH_ERROR)
-            .glassNotice(tint),
+            .glassToast(tint),
         shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
     ) {

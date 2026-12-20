@@ -863,8 +863,6 @@
     <string name="dashboard_traffic_waiting">ترافیک زنده پس از اتصال نمایش داده می‌شود.</string>
     <string name="dashboard_connection_title">اتصال</string>
     <string name="locations_pinging_progress">در حال آزمایش %1$d از %2$d…</string>
-    <string name="logs_filter_all_levels">همهٔ سطوح</string>
-    <string name="logs_filter_warn_error">هشدار + خطا</string>
     <string name="logs_level_label">سطح گزارش</string>
     <string name="logs_more_actions">کنش‌های بیشتر گزارش</string>
     <string name="logs_clear_log">پاک کردن گزارش</string>
@@ -875,15 +873,9 @@
         <item quantity="other">%1$s نیازمند توجه</item>
     </plurals>
     <string name="diagnostics_section_passed">بررسی‌های موفق</string>
-    <string name="diagnostics_section_device">سرویس و دستگاه</string>
-    <string name="diagnostics_section_shortcuts">میان‌برها</string>
-    <string name="diagnostics_fix_action">رفع · %1$s</string>
-    <string name="diagnostics_tunnel_dns">DNS تونل</string>
     <string name="update_prompt_download">دانلود به‌روزرسانی</string>
     <string name="update_prompt_from">از %1$s</string>
     <string name="split_apps_label">برنامه‌ها</string>
-    <string name="diagnostics_running">در حال اجرا</string>
-    <string name="diagnostics_not_running">در حال اجرا نیست</string>
     <string name="split_mode_off_segment">خاموش</string>
     <string name="split_mode_exclude_segment">استثنا</string>
     <string name="split_mode_include_segment">شامل</string>

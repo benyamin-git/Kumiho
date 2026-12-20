@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -103,6 +104,7 @@ class LogsScreenTest {
         rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2 entries")
         rule.onNodeWithTag(LogsTags.FOLLOW_STATE, useUnmergedTree = true)
             .assertTextEquals("Following")
+        rule.onNodeWithTag(LogsTags.LEVEL).assertTextContains("All")
     }
 
     @Test
@@ -137,7 +139,21 @@ class LogsScreenTest {
     }
 
     @Test
-    fun theLevelMenuCanAskForWarnAndErrorOnly() {
+    fun theLevelMenuUsesTheShortLabels() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.LEVEL).assertTextContains("All")
+        rule.onNodeWithTag(LogsTags.LEVEL).performClick()
+        rule.onNodeWithText("Debug").assertIsDisplayed()
+        rule.onNodeWithText("Info").assertIsDisplayed()
+        rule.onNodeWithText("Warn").assertIsDisplayed()
+        rule.onNodeWithText("Error").assertIsDisplayed()
+        rule.onNodeWithText("Warn + Error").assertDoesNotExist()
+        rule.onNodeWithText("All levels").assertDoesNotExist()
+    }
+
+    @Test
+    fun theLevelMenuOffersTheWarnFilter() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 
         rule.onNodeWithTag(LogsTags.LEVEL).performClick()

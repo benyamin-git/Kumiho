@@ -27,6 +27,8 @@ data class DiagnosticsUiState(
     val resetting: Boolean = false,
     val resetDialog: Boolean = false,
     val message: DiagnosticsMessage? = null,
+    /** Monotonic id for [message], so repeated feedback restarts its timer. */
+    val messageGeneration: Long = 0,
 ) {
     /** True once a report exists, so a re-run can keep it on screen. */
     val hasReport: Boolean get() = report != null
