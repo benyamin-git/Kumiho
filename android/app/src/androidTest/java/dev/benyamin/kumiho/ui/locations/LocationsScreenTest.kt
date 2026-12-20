@@ -9,7 +9,9 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -253,7 +255,7 @@ class LocationsScreenTest {
     fun anEmptySuccessfulLoadOffersRefresh() {
         show(state(countries = emptyList(), loaded = true))
         rule.onNodeWithTag(LocationsTags.EMPTY).assertExists()
-        rule.onNodeWithText(text(R.string.locations_refresh_action)).performClick()
+        rule.onAllNodesWithText(text(R.string.locations_refresh_action)).onLast().performClick()
         assertEquals(listOf("refresh"), calls)
     }
 

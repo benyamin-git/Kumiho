@@ -97,7 +97,8 @@ class LogsScreenTest {
         rule.onNodeWithTag(LogsTags.HEALTH_ERRORS).assertTextEquals("1 error")
         rule.onNodeWithTag(LogsTags.HEALTH_WARNINGS).assertTextEquals("0 warnings")
         rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2 entries")
-        rule.onNodeWithTag(LogsTags.FOLLOW_STATE).assertTextEquals("Following")
+        rule.onNodeWithTag(LogsTags.FOLLOW_STATE, useUnmergedTree = true)
+            .assertTextEquals("Following")
     }
 
     @Test
