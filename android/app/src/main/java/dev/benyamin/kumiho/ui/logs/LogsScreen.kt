@@ -447,7 +447,7 @@ private fun LogsToolbar(
     ) {
         Box(modifier = Modifier.weight(1f)) {
             LevelTrigger(
-                label = filterTriggerLabel(state.level),
+                label = stringResource(filterTriggerLabel(state.level)),
                 expanded = levelMenuOpen,
                 onClick = { onLevelMenuOpen(true) },
                 modifier = Modifier.fillMaxWidth(),
@@ -481,7 +481,7 @@ private fun LogsToolbar(
                             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                         ) {
                             Text(
-                                text = filterOptionLabel(level),
+                                text = stringResource(filterOptionLabel(level)),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = if (selected) {
                                     MaterialTheme.colorScheme.onPrimary
@@ -771,7 +771,7 @@ private fun HealthLine(
     }
 }
 
-private fun filterTriggerLabel(level: LogFilterLevel): String = when (level) {
+private fun filterTriggerLabel(level: LogFilterLevel): Int = when (level) {
     LogFilterLevel.ALL -> R.string.logs_filter_all_levels
     LogFilterLevel.DEBUG -> R.string.logs_filter_debug
     LogFilterLevel.INFO -> R.string.logs_filter_info
@@ -779,7 +779,7 @@ private fun filterTriggerLabel(level: LogFilterLevel): String = when (level) {
     LogFilterLevel.ERROR -> R.string.logs_filter_error
 }
 
-private fun filterOptionLabel(level: LogFilterLevel): String = when (level) {
+private fun filterOptionLabel(level: LogFilterLevel): Int = when (level) {
     LogFilterLevel.ALL -> R.string.logs_filter_all_levels
     LogFilterLevel.DEBUG -> R.string.logs_filter_debug
     LogFilterLevel.INFO -> R.string.logs_filter_info
