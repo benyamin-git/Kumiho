@@ -244,8 +244,15 @@ class LogsScreenTest {
                     state = state,
                     actions = LogsActions(
                         onLevelSelected = {},
-                        onSearchChange = { state = state.copy(search = it) },
-                        onClearSearch = { state = state.copy(search = "") },
+                        onSearchChange = { query ->
+                            state = state.copy(
+                                search = query,
+                                entries = LogFilter.apply(fullEntries, state.level, query),
+                            )
+                        },
+                        onClearSearch = {
+                            state = state.copy(search = "", entries = fullEntries)
+                        },
                         onFollowChange = { state = state.copy(follow = it) },
                         onClear = {},
                         onCopyLine = {},

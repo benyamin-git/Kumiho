@@ -3,6 +3,8 @@ package dev.benyamin.kumiho.ui.guide
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -161,7 +163,7 @@ class BlockedRegionGuideTest {
 
         rule.onNodeWithText("Selected").assertDoesNotExist()
         rule.onNodeWithText("Prepared. The server list, profile and pass are ready.").assertDoesNotExist()
-        rule.onNodeWithText("Choose Prepare.", substring = true).assertExists()
+        rule.onAllNodesWithText("Choose Prepare.", substring = true).onFirst().assertExists()
         rule.onNodeWithTag("guide_prepare").assertExists()
         rule.onNodeWithTag("guide_connect").assertDoesNotExist()
     }
