@@ -58,7 +58,6 @@ import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoTheme
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
-import dev.benyamin.kumiho.vpn.SplitMode
 import java.io.File
 import java.time.Instant
 import org.junit.Assert.assertTrue
@@ -141,9 +140,6 @@ class T15ScreenshotsTest {
                                 report = REPORT,
                                 facts = FACTS,
                             ),
-                            serviceBound = true,
-                            splitMode = SplitMode.EXCLUDE,
-                            splitAppCount = 2,
                             actions = diagnosticsActions(),
                         )
                         Scene.MORE -> MoreSheet(

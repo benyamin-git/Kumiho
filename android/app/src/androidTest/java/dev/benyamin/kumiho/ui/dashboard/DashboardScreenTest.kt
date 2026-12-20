@@ -94,6 +94,24 @@ class DashboardScreenTest {
     }
 
     @Test
+    fun theConnectionFactsStackVertically() {
+        show(connectedState())
+
+        rule.onNodeWithTag(DashboardTags.LEDGER).performScrollTo()
+        rule.waitForIdle()
+        val ledger = rule.onNodeWithTag(DashboardTags.LEDGER).fetchSemanticsNode().boundsInRoot
+        val exit = rule.onNodeWithTag(DashboardTags.CARD_EXIT).fetchSemanticsNode().boundsInRoot
+        val dns = rule.onNodeWithTag(DashboardTags.CARD_DNS).fetchSemanticsNode().boundsInRoot
+        val ipv6 = rule.onNodeWithTag(DashboardTags.CARD_IPV6).fetchSemanticsNode().boundsInRoot
+
+        assertTrue("Exit IP fills the card width", exit.width > ledger.width * 0.8f)
+        assertTrue("DNS fills the card width", dns.width > ledger.width * 0.8f)
+        assertTrue("IPv6 fills the card width", ipv6.width > ledger.width * 0.8f)
+        assertTrue("Exit IP sits above DNS", exit.bottom <= dns.top)
+        assertTrue("DNS sits above IPv6", dns.bottom <= ipv6.top)
+    }
+
+    @Test
     fun theSinglePowerControlIsPinnedAboveTheBottomNavigation() {
         show(connectedState())
 

@@ -391,16 +391,18 @@ them locally for any change under `android/`, `mobile/` or
   `diagnostics/`, `settings/`, `setup/`, `guide/BlockedRegionGuide.kt`,
   `update/UpdatePrompt.kt`) keeps the 64dp glass top bar, 80dp
   Home/Locations/More bottom bar, More sheet, type scale and inline Appearance.
-  Phone Home has the Ledger hero and one pinned power action with no
-  Change-location/options sheet; phone Locations removes search and pairs
-  Refresh with Ping all; phone Logs is one page-scrolling `LazyColumn` with
-  compact level/search/Follow/overflow controls and a follow scroll guard that
-  keeps the controls in place while search is active; Diagnostics leads with
-  a verdict hero (short version and localized metadata), attention cards with
-  Fix actions, grouped checks and Not reported facts; the phone Blocked-region
-  guide is a state-honest glass sheet (Option 1 Selected/prepared only when a
-  pass exists); Setup uses glass chrome, segmented progress and a measured
-  action bar; the phone update prompt is the version-chip dialog. TV keeps its
+  Phone Home has the Ledger hero, one pinned power action and vertically
+  stacked connection facts; phone Locations removes search and pairs Refresh
+  with Ping all, with auto-sized one-line server hosts; phone Logs is one
+  page-scrolling `LazyColumn` with compact level/search, Follow and overflow
+  controls (level labels All/Debug/Info/Warn/Error, auto-dismissing glass-menu
+  toasts) and a follow scroll guard that keeps the controls in place while
+  search is active; Diagnostics leads with a verdict hero (short version and
+  localized metadata), attention cards with text Fix actions and grouped
+  checks; the phone Blocked-region guide is a state-honest glass sheet
+  (Option 1 Selected/prepared only when a pass exists); Setup uses glass
+  chrome, segmented progress and a measured action bar; the phone update
+  prompt is the version-chip dialog. TV keeps its
   legacy screens/dialogs through the gated paths (`phoneSheet=false`,
   `phone=false`, TV `splitContent`).
 - **Deliberate OS branches outside the seam** (all small and paired):

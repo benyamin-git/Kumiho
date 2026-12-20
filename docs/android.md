@@ -279,7 +279,8 @@ Sheets and dialogs use ClyTrade's 50% modal scrim (`bg-scrim/50`) — the
 sheet passes it as `scrimColor` and the dialog sets the window dim via
 `DialogWindowProvider.window.setDimAmount` — and their Haze plate samples the whole-screen source with that 50% black
 scrim baked in before the sheet fill (`glass-sheet`). Menus use the denser
-`glass-menu` fill without a scrim, and page cards sample the field. Overlay
+`glass-menu` fill layered twice without a scrim, and page cards sample the field. In-shell toasts use the same layered menu fill, sheen, border and lift
+without backdrop blur. Overlay
 windows re-provide the captured localized context, configuration and layout
 direction inside the dialog/sheet/popup, so Persian strings and RTL survive
 those windows; the sheet's drag handle is a 36 × 4 dp `outline-variant` pill
@@ -773,10 +774,11 @@ the others signed in.
 
 **More → Logs** shows the engine's log: a snapshot when the screen opens plus
 live lines while it is visible, capped at the newest **2000 entries**. The
-page is one vertically scrolling list; the compact toolbar holds a level
-dropdown (**All levels**, Debug, Info, **Warn + Error**, Error), a Search
-toggle that expands and focuses the field, a **Following**/**Paused** pill,
-and an overflow menu with **Share log file** and **Clear log**. A compact
+page is one vertically scrolling list; the compact toolbar groups the level
+dropdown (**All**, Debug, Info, **Warn** (warnings and errors), Error) and the
+Search toggle on the left, then the **Following**/**Paused** pill and the
+overflow menu with **Share log file** and **Clear log** on the right. Search
+expands and focuses the field. A compact
 health line shows the retained-buffer errors, warnings, entries and latest
 time (counts remain after suppressions and before level/search filters), and
 the page can be dragged up to pause Follow. Follow only scrolls to the tail
@@ -790,6 +792,9 @@ URI. Nothing is uploaded: the file leaves the phone only through the app you
 pick. Clear empties the engine's ring; the console also hides the lines that
 were present at the moment you cleared, so it does not repaint them from its
 own mirror. The health line describes what remains, not the suppressed lines.
+Copy and clear feedback use the dense glass-menu toast material and dismiss
+themselves after four seconds; the same pattern applies to Diagnostics and
+failed settings-page launches.
 
 ## Diagnostics
 
@@ -800,20 +805,18 @@ once per visit (no polling), caching the result until you press **Run again**:
   the passed/attention support line, the short release version with localized
   timestamp (`Today, HH:mm · vX.Y.Z`), a Copy details action and **Run again**;
 - attention cards for Fail, Warn and Unknown checks with status, detail,
-  remediation and a **Fix** action that opens the matching system settings
-  where applicable;
+  remediation and a simple text **Fix** action that opens the matching system
+  settings where applicable;
 - passed and skipped checks in compact expandable two-column grouped panels;
-- a **Service & device** panel with device/SDK, service running, notifications,
-  battery optimization and tunnel DNS — missing facts read **Not reported**;
-- **Shortcuts** to Logs and Split tunneling, plus system shortcut buttons for
-  Android's VPN, notification and battery settings;
 - **Reset local state…** as its own action row, which clears the cached server
   list, the log ring and the failure counters. It **never** signs you out and
   never touches your Firefox Account tokens.
 
-Desktop-only checks are filtered out. Diagnostics does not change Private DNS,
-the VPN flags or any system setting; the shortcuts are the only writes, and
-they open the system page for you.
+Device, service, notification, battery and DNS facts live on Home, Settings and
+More, so Diagnostics keeps only the report and its fixes. Desktop-only checks
+are filtered out. Diagnostics does not change Private DNS, the VPN flags or any
+system setting; the Fix actions are the only writes, and they open the system
+page for you.
 
 ## Privacy and security
 

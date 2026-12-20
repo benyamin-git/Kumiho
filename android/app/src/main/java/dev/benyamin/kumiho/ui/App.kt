@@ -18,9 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +46,6 @@ import dev.benyamin.kumiho.ui.logs.LogsRoute
 import dev.benyamin.kumiho.ui.settings.SettingsRoute
 import dev.benyamin.kumiho.ui.setup.SetupRoute
 import dev.benyamin.kumiho.ui.shell.AppShell
-import dev.benyamin.kumiho.ui.shell.Destination
-import dev.benyamin.kumiho.ui.shell.MoreRoute
 import dev.benyamin.kumiho.ui.shell.ShellNavigation
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
@@ -162,33 +158,13 @@ fun KumihoApp(
                                     when (setupComplete) {
                                         false -> SetupRoute(container)
                                         true -> {
-                                            var splitRequest by rememberSaveable { mutableStateOf(0) }
                                             AppShell(
                                                 nav = nav,
                                                 home = { DashboardRoute(container) },
                                                 locations = { LocationsRoute(container) },
-                                                settings = {
-                                                    SettingsRoute(
-                                                        container = container,
-                                                        openSplitRequest = splitRequest,
-                                                        onOpenSplitRequestConsumed = {
-                                                            splitRequest = 0
-                                                        },
-                                                    )
-                                                },
+                                                settings = { SettingsRoute(container = container) },
                                                 logs = { LogsRoute(container) },
-                                                diagnostics = {
-                                                    DiagnosticsRoute(
-                                                        container = container,
-                                                        onOpenLogs = {
-                                                            nav.openMoreRoute(MoreRoute.Logs)
-                                                        },
-                                                        onOpenSplitTunneling = {
-                                                            splitRequest += 1
-                                                            nav.selectTab(Destination.Settings)
-                                                        },
-                                                    )
-                                                },
+                                                diagnostics = { DiagnosticsRoute(container = container) },
                                             )
                                         }
                                         null -> Unit

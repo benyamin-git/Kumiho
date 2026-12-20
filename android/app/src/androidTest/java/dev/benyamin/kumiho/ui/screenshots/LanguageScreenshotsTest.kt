@@ -187,9 +187,6 @@ class LanguageScreenshotsTest {
                                     report = REPORT,
                                     facts = FACTS,
                                 ),
-                                serviceBound = true,
-                                splitMode = SplitMode.EXCLUDE,
-                                splitAppCount = 2,
                                 actions = diagnosticsActions(),
                             )
                         },

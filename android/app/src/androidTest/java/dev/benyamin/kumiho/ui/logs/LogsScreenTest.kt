@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -103,6 +104,7 @@ class LogsScreenTest {
         rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2 entries")
         rule.onNodeWithTag(LogsTags.FOLLOW_STATE, useUnmergedTree = true)
             .assertTextEquals("Following")
+        rule.onNodeWithTag(LogsTags.LEVEL).assertTextContains("All")
     }
 
     @Test

@@ -87,6 +87,7 @@ import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
+import dev.benyamin.kumiho.ui.components.glassToast
 import dev.benyamin.kumiho.ui.components.settingsGroupIcon
 import dev.benyamin.kumiho.ui.shell.LocalShellTopBarController
 import dev.benyamin.kumiho.ui.shell.ShellTopBarOverride
@@ -99,7 +100,11 @@ import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.ServiceState
 import dev.benyamin.kumiho.vpn.SplitMode
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+/** How long a failed settings-page launch message stays before dismissing itself. */
+private const val MESSAGE_TIMEOUT_MS = 4_000L
 
 /**
  * The Settings entry point. It waits for the app-scoped coordinator to start
@@ -136,8 +141,6 @@ fun SettingsRoute(
             showHeader = LocalShellTopBarController.current == null,
         )
     },
-    openSplitRequest: Int = 0,
-    onOpenSplitRequestConsumed: () -> Unit = {},
 ) {
     val coordinator = container.vpnServiceCoordinator
     val serviceState by coordinator.state.collectAsStateWithLifecycle()
@@ -153,12 +156,6 @@ fun SettingsRoute(
     // is overridden to Back + Split tunneling and the screen omits its local
     // header. Rotation survives through rememberSaveable.
     var splitOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(openSplitRequest) {
-        if (openSplitRequest != 0) {
-            splitOpen = true
-            onOpenSplitRequestConsumed()
-        }
-    }
     val shellTopBar = LocalShellTopBarController.current
     val splitTitle = stringResource(R.string.settings_split_title)
     DisposableEffect(shellTopBar, splitOpen, splitTitle) {
@@ -380,6 +377,12 @@ fun SettingsScreen(
         appState.launchError != null ||
         state.showLoading ||
         state.showError
+    LaunchedEffect(appState.launchError) {
+        if (appState.launchError != null) {
+            delay(MESSAGE_TIMEOUT_MS)
+            actions.onDismissLaunchError()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -1700,7 +1703,7 @@ private fun LaunchErrorBanner(
         modifier = modifier
             .fillMaxWidth()
             .testTag(SettingsTags.LAUNCH_ERROR)
-            .glassNotice(tint),
+            .glassToast(tint),
         shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
     ) {
