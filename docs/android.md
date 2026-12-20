@@ -279,7 +279,8 @@ Sheets and dialogs use ClyTrade's 50% modal scrim (`bg-scrim/50`) — the
 sheet passes it as `scrimColor` and the dialog sets the window dim via
 `DialogWindowProvider.window.setDimAmount` — and their Haze plate samples the whole-screen source with that 50% black
 scrim baked in before the sheet fill (`glass-sheet`). Menus use the denser
-`glass-menu` fill layered twice without a scrim, and page cards sample the field. In-shell toasts use the same layered menu fill, sheen, border and lift
+`glass-menu` fill layered twice without a scrim, and page cards sample the
+field. In-shell toasts use the same layered menu fill, sheen, border and lift
 without backdrop blur. Overlay
 windows re-provide the captured localized context, configuration and layout
 direction inside the dialog/sheet/popup, so Persian strings and RTL survive

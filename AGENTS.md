@@ -399,11 +399,11 @@ them locally for any change under `android/`, `mobile/` or
   Error, auto-dismissing glass-menu toasts) and a follow scroll guard that
   keeps the controls in place while search is active; Diagnostics leads with
   a verdict hero (short version and localized metadata), attention cards with
-  text Fix actions and grouped checks; the phone Blocked-region guide is a state-honest glass sheet
-  (Option 1 Selected/prepared only when a pass exists); Setup uses glass
-  chrome, segmented progress and a measured action bar; the phone update
-  prompt is the version-chip dialog. TV keeps its
-  legacy screens/dialogs through the gated paths (`phoneSheet=false`,
+  text Fix actions and grouped checks; the phone Blocked-region guide is a
+  state-honest glass sheet (Option 1 Selected/prepared only when a pass
+  exists); Setup uses glass chrome, segmented progress and a measured action
+  bar; the phone update prompt is the version-chip dialog. TV keeps its legacy
+  screens/dialogs through the gated paths (`phoneSheet=false`,
   `phone=false`, TV `splitContent`).
 - **Deliberate OS branches outside the seam** (all small and paired):
   `internal/cli/doctor.go` (`runtime.GOOS` branches) plus
