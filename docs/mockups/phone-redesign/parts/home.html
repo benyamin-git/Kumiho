@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kumiho phone redesign — Area A: Shell + Home + More sheet + Persian Home</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+/* Area A — Shell + Home + More sheet + Persian Home (home- prefix) */
+
+/* icon sizing */
+.home-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.home-ic-arrow { width: 14px; height: 14px; display: block; flex: 0 0 14px; color: var(--text-2); }
+.home-ic-info { width: 14px; height: 14px; display: block; flex: 0 0 14px; color: var(--text-2); }
+.home-ic-shield { width: 15px; height: 15px; display: block; flex: 0 0 15px; color: var(--text-2); }
+.home-si { width: 16px; height: 12px; display: block; }
+.home-si-batt { width: 18px; }
+.home-tnum { font-variant-numeric: tabular-nums; }
+
+/* page + text helpers */
+.home-page { gap: 16px; }
+.home-strong { font-weight: 500; }
+.home-ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* hero accent panel */
+.home-hero { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.home-hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
+.home-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.home-dot { width: 8px; height: 8px; border-radius: 999px; flex: 0 0 8px; }
+.home-dot-on { background: var(--profit); }
+.home-dot-off { background: transparent; border: 2px solid var(--outline); }
+.home-uptime { display: flex; flex-direction: column; align-items: flex-end; text-align: end; flex: 0 0 auto; }
+.home-hero-loc { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.home-flag { width: 32px; height: 24px; flex: 0 0 32px; border-radius: 3px; overflow: hidden; border: 1px solid var(--outline-variant); display: block; }
+.home-flag svg { width: 100%; height: 100%; display: block; }
+.home-loc-text { display: flex; flex-direction: column; min-width: 0; }
+.home-city { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* traffic panel */
+.home-traffic { padding: 16px; display: flex; flex-direction: column; }
+.home-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 16px; }
+.home-live { display: inline-flex; align-items: center; gap: 6px; }
+.home-live-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--profit); flex: 0 0 6px; }
+.home-live-dot-off { background: transparent; border: 1.5px solid var(--outline); }
+.home-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+.home-rate { display: flex; flex-direction: column; min-width: 0; }
+.home-rate-label { display: inline-flex; align-items: center; gap: 6px; }
+.home-rate-val { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; min-width: 0; white-space: nowrap; }
+.home-rate-unit { color: var(--text-2); }
+.home-spark { height: 30px; margin-top: 12px; }
+.home-spark svg { width: 100%; height: 100%; display: block; }
+.home-spark polyline { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.home-spark-up { stroke: var(--outline); }
+.home-spark-down { stroke: var(--primary); }
+.home-off-hint { display: flex; align-items: center; gap: 6px; margin-top: 12px; min-height: 30px; }
+.home-traffic-divider { margin-top: 12px; }
+.home-session { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-width: 0; }
+.home-session-vals { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--on-surface); flex: 0 0 auto; }
+.home-session-item { display: inline-flex; align-items: center; gap: 4px; direction: ltr; unicode-bidi: isolate; }
+
+/* connection glass-sub */
+.home-conn { padding: 12px; display: flex; flex-direction: column; }
+.home-conn-head { display: block; }
+.home-server { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; min-width: 0; }
+.home-server .home-ltr { white-space: nowrap; }
+.home-conn-divider { margin-top: 10px; }
+.home-tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.home-tile { border-radius: 8px; padding: 8px 7px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home-tile-label { display: block; white-space: nowrap; }
+.home-tile-val { white-space: nowrap; }
+
+/* quiet footer */
+.home-footnote { margin: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+
+/* pinned action bar */
+.home-action { width: 100%; }
+.home-occluded { visibility: hidden; }
+
+/* More sheet */
+.home-sheet { padding: 0 0 20px; gap: 0; }
+.home-sheet-handle { margin: 22px auto 10px; }
+.home-sheet-title { margin: 0; padding: 8px 16px; }
+.home-sheet-rows { display: flex; flex-direction: column; }
+.home-sheet-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border: 0; background: transparent; color: var(--on-surface); text-align: start; font-family: inherit; }
+.home-sheet-row:focus-visible { outline-offset: -3px; }
+.home-sheet-ic { width: 24px; height: 24px; flex: 0 0 24px; color: var(--text-2); display: block; }
+
+/* Persian RTL */
+.home-rtl { text-align: start; }
+.home-rtl .home-topbar { padding: 0 16px 0 8px; }
+.home-rtl .home-topbar-title,
+.home-rtl .home-nav-item { font-family: var(--persian); }
+.home-rtl .home-action { font-family: var(--persian); line-height: 22px; }
+.home-rtl .home-rate-label-text { line-height: 18px; }
+.home-rtl .home-rate-num { line-height: 40px; }
+.home-rtl .home-spark svg { transform: scaleX(-1); }
+.home-rtl .home-ltr { font-family: var(--latin); }
+</style>
+</head>
+<body>
+<svg class="home-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="home-ic-power" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/>
+    </symbol>
+    <symbol id="home-ic-home" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+    </symbol>
+    <symbol id="home-ic-globe" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/>
+        <ellipse cx="12" cy="12" rx="4.5" ry="9"/>
+        <path d="M3.4 9h17.2M3.4 15h17.2"/>
+      </g>
+    </symbol>
+    <symbol id="home-ic-more" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+    </symbol>
+    <symbol id="home-ic-settings" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+    </symbol>
+    <symbol id="home-ic-list" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+    </symbol>
+    <symbol id="home-ic-gauge" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3 14a9 9 0 0 1 18 0h-2.4a6.6 6.6 0 0 0-13.2 0z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 14l4.2-5.4"/>
+      <circle cx="12" cy="14" r="1.55" fill="currentColor"/>
+    </symbol>
+    <symbol id="home-ic-shield" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 2.6 19.6 5.3v5.9c0 4.7-3.3 8.7-7.6 10.3-4.3-1.6-7.6-5.6-7.6-10.3V5.3L12 2.6z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m8.7 11.8 2.5 2.5 4.3-4.3"/>
+    </symbol>
+    <symbol id="home-ic-arrow-up" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6"/>
+    </symbol>
+    <symbol id="home-ic-arrow-down" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-6-6 6 6 6-6"/>
+    </symbol>
+    <symbol id="home-ic-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 11v5"/>
+      <circle cx="12" cy="7.8" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="home-si-signal" viewBox="0 0 16 12">
+      <path fill="currentColor" d="M1 11h2V8H1zm3.6 0h2V6h-2zm3.6 0h2V3.5h-2zm3.6 0h2V1h-2z"/>
+    </symbol>
+    <symbol id="home-si-wifi" viewBox="0 0 16 12">
+      <path fill="currentColor" d="M8 10.8 6.1 8.7a2.8 2.8 0 0 1 3.8 0z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M3.6 6.2a6.3 6.3 0 0 1 8.8 0"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M1.3 3.6a9.7 9.7 0 0 1 13.4 0"/>
+    </symbol>
+    <symbol id="home-si-battery" viewBox="0 0 18 12">
+      <rect x="1" y="2" width="13" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="3" y="4" width="8" height="4" rx=".6" fill="currentColor"/>
+      <path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M15.5 4.5v3"/>
+    </symbol>
+    <symbol id="home-flag-us" viewBox="0 0 24 18">
+      <rect width="24" height="18" fill="#ffffff"/>
+      <g fill="#b22234">
+        <rect y="0" width="24" height="1.385"/>
+        <rect y="2.769" width="24" height="1.385"/>
+        <rect y="5.538" width="24" height="1.385"/>
+        <rect y="8.308" width="24" height="1.385"/>
+        <rect y="11.077" width="24" height="1.385"/>
+        <rect y="13.846" width="24" height="1.385"/>
+        <rect y="16.615" width="24" height="1.385"/>
+      </g>
+      <rect width="9.8" height="9.692" fill="#3c3b6e"/>
+      <g fill="#ffffff">
+        <circle cx="1.8" cy="1.7" r=".62"/><circle cx="4.9" cy="1.7" r=".62"/><circle cx="8" cy="1.7" r=".62"/>
+        <circle cx="1.8" cy="4.85" r=".62"/><circle cx="4.9" cy="4.85" r=".62"/><circle cx="8" cy="4.85" r=".62"/>
+        <circle cx="1.8" cy="8" r=".62"/><circle cx="4.9" cy="8" r=".62"/><circle cx="8" cy="8" r=".62"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<span class="sr-only fa" lang="fa" aria-hidden="true">تنظیمات</span>
+
+<section class="screen frame-android theme-light accent-blue" data-screen="01-home-connected-light" aria-label="Home, connected, light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">Connected</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">Uptime</span>
+          <span class="ty-title-lg home-tnum">01:08:14</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">Live</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">3.4</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">1.2</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="Throughput over the last minute">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>12.3</span><span class="muted">MiB</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>45.6</span><span class="muted">MiB</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">Blackholed</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog active</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Disconnect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-dark accent-blue" data-screen="02-home-connected-dark" aria-label="Home, connected, dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">Connected</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">Uptime</span>
+          <span class="ty-title-lg home-tnum">01:08:14</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">Live</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">3.4</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">1.2</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="Throughput over the last minute">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>12.3</span><span class="muted">MiB</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>45.6</span><span class="muted">MiB</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">Blackholed</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog active</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Disconnect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-oled accent-blue" data-screen="03-home-connected-oled" aria-label="Home, connected, oled">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">Connected</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">Uptime</span>
+          <span class="ty-title-lg home-tnum">01:08:14</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">Live</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">3.4</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">1.2</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="Throughput over the last minute">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>12.3</span><span class="muted">MiB</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>45.6</span><span class="muted">MiB</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">Blackholed</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog active</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Disconnect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-light accent-blue" data-screen="04-home-off-light" aria-label="Home, not connected, light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-off" aria-hidden="true"></span>
+          <span class="ty-headline">Not connected</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+          <div class="ty-body-sm muted">Saved location</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot home-live-dot-off" aria-hidden="true"></span><span class="ty-body-sm muted">Offline</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+      </div>
+      <div class="home-off-hint">
+        <svg class="home-ic-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-info"></use></svg>
+        <span class="ty-body muted">Live traffic appears once connected.</span>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals muted">—</span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong muted">—</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog idle</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Connect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-dark accent-blue" data-screen="05-home-off-dark" aria-label="Home, not connected, dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-off" aria-hidden="true"></span>
+          <span class="ty-headline">Not connected</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+          <div class="ty-body-sm muted">Saved location</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot home-live-dot-off" aria-hidden="true"></span><span class="ty-body-sm muted">Offline</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+      </div>
+      <div class="home-off-hint">
+        <svg class="home-ic-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-info"></use></svg>
+        <span class="ty-body muted">Live traffic appears once connected.</span>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals muted">—</span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong muted">—</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog idle</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Connect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-oled accent-blue" data-screen="06-home-off-oled" aria-label="Home, not connected, oled">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-off" aria-hidden="true"></span>
+          <span class="ty-headline">Not connected</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+          <div class="ty-body-sm muted">Saved location</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot home-live-dot-off" aria-hidden="true"></span><span class="ty-body-sm muted">Offline</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric muted home-rate-num">—</span></div>
+        </div>
+      </div>
+      <div class="home-off-hint">
+        <svg class="home-ic-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-info"></use></svg>
+        <span class="ty-body muted">Live traffic appears once connected.</span>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals muted">—</span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong muted">—</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val muted">—</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog idle</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Connect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-dark accent-blue" data-screen="07-more-sheet-dark" aria-label="More sheet over Home, dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack" aria-hidden="true">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page" aria-hidden="true">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">Connected</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">Uptime</span>
+          <span class="ty-title-lg home-tnum">01:08:14</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">Live</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">3.4</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">1.2</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="Throughput over the last minute">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>12.3</span><span class="muted">MiB</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>45.6</span><span class="muted">MiB</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">Blackholed</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog active</span>
+    </p>
+  </div>
+  <div class="action-bar home-occluded" aria-hidden="true">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Disconnect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome home-occluded" aria-hidden="true">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet glass-panel glass-sheet home-sheet" role="dialog" aria-modal="true" aria-label="More">
+    <div class="sheet-handle home-sheet-handle" aria-hidden="true"></div>
+    <h1 class="ty-label-lg muted home-sheet-title">More</h1>
+    <div class="home-sheet-rows">
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-settings"></use></svg>
+        <span class="ty-body-lg">Settings</span>
+      </button>
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-list"></use></svg>
+        <span class="ty-body-lg">Logs</span>
+      </button>
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-gauge"></use></svg>
+        <span class="ty-body-lg">Diagnostics</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-light accent-blue home-rtl fa" dir="rtl" lang="fa" data-screen="08-home-fa-light" aria-label="خانه، متصل، فارسی">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>۹:۴۱</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">خانه</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page fa" dir="rtl" lang="fa">
+    <section class="accent-panel home-hero" aria-label="وضعیت اتصال">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">متصل</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">مدت اتصال</span>
+          <span class="ty-title-lg home-tnum">۰۱:۰۸:۱۴</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">نیویورک</div>
+          <div class="ty-body muted">ایالات متحده</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="ترافیک زنده">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">ترافیک</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">زنده</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">دانلود</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">۳٫۴</span><span class="ty-body-sm muted home-rate-unit">مگابایت/ث</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">آپلود</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">۱٫۲</span><span class="ty-body-sm muted home-rate-unit">مگابایت/ث</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="نمودار سرعت ترافیک در دقیقهٔ اخیر">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">مجموع اتصال</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>۱۲٫۳</span><span class="muted">مگابایت</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>۴۵٫۶</span><span class="muted">مگابایت</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="جزئیات اتصال">
+      <span class="ty-eyebrow muted home-conn-head">جزئیات اتصال</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">سرور</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IP خروجی</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">مسدود شده</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>قطع اضطراری فعال · واچ‌داگ فعال</span>
+    </p>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn btn-filled ty-label-lg home-action fa">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>قطع اتصال</span>
+    </button>
+  </div>
+  <div class="bottom-chrome">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="ناوبری اصلی">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>خانه</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>مکان‌ها</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>بیشتر</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="screen frame-android theme-light accent-blue" data-screen="09-more-sheet-light" aria-label="More sheet over Home, light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack" aria-hidden="true">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-signal"></use></svg>
+          <svg class="home-si" viewBox="0 0 16 12"><use href="#home-si-wifi"></use></svg>
+          <svg class="home-si home-si-batt" viewBox="0 0 18 12"><use href="#home-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar home-topbar">
+        <h1 class="topbar-title home-topbar-title">Home</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page has-action home-page" aria-hidden="true">
+    <section class="accent-panel home-hero" aria-label="Connection status">
+      <div class="home-hero-top">
+        <div class="home-status">
+          <span class="home-dot home-dot-on" aria-hidden="true"></span>
+          <span class="ty-headline primary-text">Connected</span>
+        </div>
+        <div class="home-uptime">
+          <span class="ty-eyebrow muted">Uptime</span>
+          <span class="ty-title-lg home-tnum">01:08:14</span>
+        </div>
+      </div>
+      <div class="home-hero-loc">
+        <span class="home-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#home-flag-us"></use></svg></span>
+        <div class="home-loc-text">
+          <div class="ty-title-lg home-city">New York</div>
+          <div class="ty-body muted">United States</div>
+        </div>
+      </div>
+    </section>
+    <section class="glass-panel home-traffic" aria-label="Live traffic">
+      <div class="home-panel-head">
+        <span class="ty-eyebrow muted">Traffic</span>
+        <span class="home-live"><span class="home-live-dot" aria-hidden="true"></span><span class="ty-body-sm muted">Live</span></span>
+      </div>
+      <div class="home-rates">
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Down</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">3.4</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+        <div class="home-rate">
+          <div class="home-rate-label">
+            <svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg>
+            <span class="ty-label-md muted home-rate-label-text">Up</span>
+          </div>
+          <div class="home-rate-val"><span class="ty-numeric home-rate-num">1.2</span><span class="ty-body-sm muted home-rate-unit">MiB/s</span></div>
+        </div>
+      </div>
+      <div class="home-spark" role="img" aria-label="Throughput over the last minute">
+        <svg viewBox="0 0 345 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="home-spark-up" points="0,24 26,22 52,23 78,20 104,21 130,19 156,20 182,17 208,19 234,16 260,18 286,14 312,16 345,12"></polyline>
+          <polyline class="home-spark-down" points="0,21 26,18 52,20 78,14 104,17 130,11 156,14 182,8 208,12 234,6 260,10 286,4 312,8 345,3"></polyline>
+        </svg>
+      </div>
+      <div class="divider home-traffic-divider"></div>
+      <div class="home-session">
+        <span class="ty-body-sm muted">Session total</span>
+        <span class="ty-title-sm home-session-vals">
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-up"></use></svg><span>12.3</span><span class="muted">MiB</span></span>
+          <span class="muted" aria-hidden="true">·</span>
+          <span class="home-session-item"><svg class="home-ic-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-arrow-down"></use></svg><span>45.6</span><span class="muted">MiB</span></span>
+        </span>
+      </div>
+    </section>
+    <section class="glass-sub home-conn" aria-label="Connection details">
+      <span class="ty-eyebrow muted home-conn-head">Connection</span>
+      <div class="home-server">
+        <span class="ty-body-sm muted">Server</span>
+        <span class="ty-body home-strong home-ltr">edge.example.net:443</span>
+      </div>
+      <div class="divider home-conn-divider"></div>
+      <div class="home-tiles glass-tiles">
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">Exit IP</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">203.0.113.7</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">DNS</span>
+          <span class="ty-body home-strong home-tile-val home-ltr">10.8.0.2</span>
+        </div>
+        <div class="home-tile control-border">
+          <span class="ty-body-sm muted home-tile-label">IPv6</span>
+          <span class="ty-body home-strong home-tile-val">Blackholed</span>
+        </div>
+      </div>
+    </section>
+    <p class="home-footnote ty-body-sm muted">
+      <svg class="home-ic-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-shield"></use></svg>
+      <span>Kill switch armed · Watchdog active</span>
+    </p>
+  </div>
+  <div class="action-bar home-occluded" aria-hidden="true">
+    <button type="button" class="btn btn-filled ty-label-lg home-action">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-power"></use></svg>
+      <span>Disconnect</span>
+    </button>
+  </div>
+  <div class="bottom-chrome home-occluded" aria-hidden="true">
+    <div class="glass-chrome chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item home-nav-item" aria-current="page">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-home"></use></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-globe"></use></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item home-nav-item">
+          <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-more"></use></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet glass-panel glass-sheet home-sheet" role="dialog" aria-modal="true" aria-label="More">
+    <div class="sheet-handle home-sheet-handle" aria-hidden="true"></div>
+    <h1 class="ty-label-lg muted home-sheet-title">More</h1>
+    <div class="home-sheet-rows">
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-settings"></use></svg>
+        <span class="ty-body-lg">Settings</span>
+      </button>
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-list"></use></svg>
+        <span class="ty-body-lg">Logs</span>
+      </button>
+      <button type="button" class="home-sheet-row">
+        <svg class="home-sheet-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#home-ic-gauge"></use></svg>
+        <span class="ty-body-lg">Diagnostics</span>
+      </button>
+    </div>
+  </div>
+</section>
+</body>
+</html>
