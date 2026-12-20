@@ -197,12 +197,14 @@ class SplitTunnelScreenTest {
         rule.waitForIdle()
 
         assertTrue(calls.contains("search-maps"))
+        scrollTo(SplitTunnelTags.appRow(MAPS.packageName))
         rule.onNodeWithTag(SplitTunnelTags.appRow(MAPS.packageName)).assertExists()
         rule.onNodeWithTag(SplitTunnelTags.appRow(CHROME.packageName)).assertDoesNotExist()
 
         rule.onNodeWithTag(SplitTunnelTags.SEARCH_CLEAR).performClick()
         rule.waitForIdle()
         assertTrue(calls.contains("clear-search"))
+        scrollTo(SplitTunnelTags.appRow(CHROME.packageName))
         rule.onNodeWithTag(SplitTunnelTags.appRow(CHROME.packageName)).assertExists()
     }
 
@@ -218,6 +220,7 @@ class SplitTunnelScreenTest {
         rule.waitForIdle()
 
         assertTrue(calls.contains("system-true"))
+        scrollTo(SplitTunnelTags.appRow(SETTINGS.packageName))
         rule.onNodeWithTag(SplitTunnelTags.appRow(SETTINGS.packageName)).assertExists()
     }
 

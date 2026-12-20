@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.locations
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,9 +87,11 @@ import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
+import dev.benyamin.kumiho.ui.components.controlOutlineColor
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
+import dev.benyamin.kumiho.ui.components.glassTint
 import dev.benyamin.kumiho.ui.i18n.BidiText
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -177,15 +182,6 @@ fun LocationsScreen(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
-    val searchFocus = remember { FocusRequester() }
-    val searchVisible = searchOpen || state.query.isNotEmpty()
-    LaunchedEffect(searchOpen) {
-        if (searchOpen) searchFocus.requestFocus()
-    }
-    LaunchedEffect(state.query) {
-        if (state.query.isNotEmpty()) searchOpen = true
-    }
     LaunchedEffect(state.listResetToken) {
         if (state.rows.isNotEmpty()) {
             listState.scrollToItem(0)
@@ -200,25 +196,7 @@ fun LocationsScreen(
             .imePadding()
             .testTag(LocationsTags.SCREEN),
     ) {
-        if (searchVisible) {
-            SearchField(
-                query = state.query,
-                onQueryChange = actions.onQueryChange,
-                onClear = actions.onClearQuery,
-                focusRequester = searchFocus,
-                modifier = Modifier.padding(
-                    start = Dimens.ScreenPadding,
-                    end = Dimens.ScreenPadding,
-                    top = Dimens.Space4,
-                ),
-            )
-        }
-        Toolbar(
-            state = state,
-            actions = actions,
-            showSearch = !searchVisible,
-            onSearch = { searchOpen = true },
-        )
+        Toolbar(state = state, actions = actions)
         CountLine(state = state)
         state.notice?.let { notice ->
             NoticeBanner(
@@ -238,7 +216,6 @@ fun LocationsScreen(
                 state.showLoading -> LoadingContent()
                 state.showError -> ErrorContent(error = state.loadError.orEmpty(), onRetry = actions.onRetryLoad)
                 state.showEmpty -> EmptyContent(onRefresh = actions.onRefresh)
-                state.showNoMatch -> NoMatchContent(query = state.query, onClear = actions.onClearQuery)
                 else -> LoadedLocations(
                     state = state,
                     actions = actions,
@@ -297,8 +274,6 @@ private fun SearchField(
 private fun Toolbar(
     state: LocationsState,
     actions: LocationsActions,
-    showSearch: Boolean,
-    onSearch: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -306,80 +281,114 @@ private fun Toolbar(
             .padding(
                 start = Dimens.ScreenPadding,
                 end = Dimens.ScreenPadding,
-                top = if (showSearch) Dimens.Space4 else Dimens.Space1,
-                bottom = Dimens.Space1,
+                top = Dimens.Space4,
             ),
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showSearch) {
-            OutlinedIconButton(
-                onClick = onSearch,
-                modifier = Modifier
-                    .size(Dimens.TouchTarget)
-                    .testTag(LocationsTags.SEARCH_TOGGLE),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.locations_search_label),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        OutlinedIconButton(
+        ToolButton(
+            label = stringResource(R.string.locations_refresh_action),
+            icon = {
+                if (state.refreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            },
             onClick = actions.onRefresh,
             enabled = !state.refreshing,
-            modifier = Modifier
-                .size(Dimens.TouchTarget)
-                .testTag(LocationsTags.REFRESH),
-        ) {
-            if (state.refreshing) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = stringResource(R.string.locations_refresh),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            tag = LocationsTags.REFRESH,
+            modifier = Modifier.weight(1f),
+        )
+        val pingLabel = if (state.pingingAll && state.pingAllCount > 0) {
+            stringResource(
+                R.string.locations_pinging_progress,
+                state.pingAllAnswered.coerceAtMost(state.pingAllCount),
+                state.pingAllCount,
+            )
+        } else {
+            stringResource(R.string.locations_ping_all)
         }
-        Spacer(modifier = Modifier.weight(1f))
-        OutlinedButton(
-            shape = MaterialTheme.shapes.small,
+        ToolButton(
+            label = pingLabel,
+            icon = {
+                if (state.pingingAll) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_activity),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            },
             onClick = actions.onPingAll,
             enabled = state.canPingAll,
-            modifier = Modifier
-                .heightIn(min = Dimens.TouchTarget)
-                .testTag(LocationsTags.PING_ALL),
-        ) {
-            if (state.pingingAll) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(modifier = Modifier.size(Dimens.Space1))
-            }
-            Text(
-                text = if (state.pingingAll) {
-                    stringResource(R.string.locations_pinging_all, state.pingAllCount)
-                } else {
-                    stringResource(R.string.locations_ping_all)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+            tag = LocationsTags.PING_ALL,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ToolButton(
+    label: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    tag: String,
+    modifier: Modifier = Modifier,
+) {
+    val shape = MaterialTheme.shapes.small
+    val outline = controlOutlineColor()
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .testTag(tag)
+            .glassTint(shape),
+        shape = shape,
+        border = BorderStroke(
+            1.dp,
+            if (enabled) outline else outline.copy(alpha = 0.38f),
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        ),
+        contentPadding = PaddingValues(horizontal = 10.dp),
+    ) {
+        icon()
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = Dimens.Space2),
+        )
     }
 }
 
 /**
- * The selection the engine reports. Names come from the tree; an unresolved
- * host or code stays a raw value rather than a guess.
+ * The selection the engine reports in the one accent panel: the country/city
+ * title and the host/protocol detail. An unresolved host stays raw rather than
+ * being guessed; no selection is an honest sentence.
  */
 @Composable
 private fun SelectionSummary(
@@ -395,31 +404,68 @@ private fun SelectionSummary(
         color = house.primarySurface,
         border = BorderStroke(1.dp, house.primaryLine),
     ) {
-        Column(modifier = Modifier.padding(horizontal = Dimens.Space4, vertical = Dimens.Space3)) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+        ) {
             Text(
                 text = stringResource(R.string.locations_summary_label),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-            ) {
-                if (selection != null) {
-                    CountryFlags.Flag(
-                        code = selection.countryCode,
-                        recommended = selection.recommended,
-                        width = 24.dp,
-                        height = 18.dp,
-                    )
-                }
+            if (selection == null) {
                 Text(
-                    text = selectionText(selection),
+                    text = stringResource(R.string.locations_selection_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = house.primary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                 )
+                return@Column
+            }
+            val separator = stringResource(R.string.locations_selection_separator)
+            val dot = separator.trim()
+            val gluedSeparator = "\u00A0$dot\u00A0"
+            val titleParts = if (selection.recommended) {
+                listOf(stringResource(R.string.locations_recommended))
+            } else {
+                listOfNotNull(selection.countryName, selection.cityName)
+            }
+            val title = titleParts.joinToString(gluedSeparator) { part ->
+                part.replace(' ', '\u00A0')
+            }
+            val detailParts = buildList {
+                selection.serverAddress?.let { add(BidiText.isolateLtr(it)) }
+                if (selection.protocolNames.isNotEmpty()) {
+                    add(BidiText.isolateLtr(selection.protocolNames.joinToString(", ")))
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CountryFlags.Flag(
+                    code = selection.countryCode,
+                    recommended = selection.recommended,
+                    width = 24.dp,
+                    height = 18.dp,
+                    modifier = Modifier.padding(top = 1.dp),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = title.ifEmpty { selectionText(selection) },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = house.primary,
+                    )
+                    if (detailParts.isNotEmpty()) {
+                        Text(
+                            text = detailParts.joinToString(separator),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }
@@ -460,7 +506,12 @@ private fun CountLine(state: LocationsState) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space1)
+            .padding(
+                start = Dimens.ScreenPadding,
+                end = Dimens.ScreenPadding,
+                top = Dimens.Space1,
+                bottom = Dimens.Space1,
+            )
             .testTag(LocationsTags.COUNTS),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -523,7 +574,11 @@ private fun LoadedLocations(
             ) {
                 SelectionSummary(
                     selection = state.selection,
-                    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
+                    modifier = Modifier.padding(
+                        start = Dimens.ScreenPadding,
+                        end = Dimens.ScreenPadding,
+                        top = Dimens.Space1,
+                    ),
                 )
                 Box(modifier = Modifier.weight(1f)) {
                     ServerList(
@@ -556,7 +611,7 @@ private fun ServerList(
         contentPadding = PaddingValues(
             start = horizontalPadding,
             end = horizontalPadding,
-            top = Dimens.Space2,
+            top = Dimens.Space1,
             bottom = Dimens.Space4,
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
@@ -589,7 +644,7 @@ private fun LockedFooter(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = Dimens.Space3),
+            .padding(top = Dimens.Space2),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -605,6 +660,14 @@ private fun LockedFooter(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.size(Dimens.Space1))
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.size(Dimens.Space1))
             }
@@ -636,12 +699,13 @@ private fun ServerRow(
 ) {
     val server = row.server
     val house = LocalKumihoColors.current
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .glassTier(
                 tier = GlassTier.Sub,
-                shape = MaterialTheme.shapes.medium,
+                shape = shape,
                 borderColor = if (selected) {
                     house.primaryLine
                 } else {
@@ -665,29 +729,47 @@ private fun ServerRow(
                 )
                 .testTag(serverRowTag(row.country.code, row.city.code, row.address))
                 .padding(
-                    start = Dimens.Space4,
-                    end = Dimens.Space4,
-                    top = Dimens.Space2,
-                    bottom = Dimens.Space2,
+                    horizontal = Dimens.Space4,
+                    vertical = Dimens.Space2,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
         ) {
-            Box {
-                CountryFlags.Flag(
-                    code = row.country.code,
-                    recommended = LocationTree.isRecommended(row.country),
-                )
-                if (selected) {
+            Box(modifier = Modifier.size(width = 24.dp, height = 18.dp)) {
+                if (row.recommended) {
                     Icon(
-                        imageVector = Icons.Filled.Check,
+                        painter = painterResource(R.drawable.ic_recommended_star),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(14.dp)
-                            .background(MaterialTheme.colorScheme.background, CircleShape),
+                            .align(Alignment.Center)
+                            .size(21.dp),
                     )
+                } else {
+                    CountryFlags.Flag(
+                        code = row.country.code,
+                        recommended = false,
+                        width = 24.dp,
+                        height = 18.dp,
+                    )
+                }
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 7.dp, y = (-6).dp)
+                            .size(16.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.background, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(10.dp),
+                        )
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -707,6 +789,7 @@ private fun ServerRow(
                 )
                 if (row.country.locked) {
                     Row(
+                        modifier = Modifier.padding(top = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Dimens.Space1),
                     ) {
@@ -718,7 +801,7 @@ private fun ServerRow(
                         )
                         Text(
                             text = stringResource(R.string.locations_locked),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -730,11 +813,30 @@ private fun ServerRow(
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            } else if (latency is LatencyState.Timeout) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space1),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = LocalKumihoColors.current.warning,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = latencyText(latency),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LocalKumihoColors.current.warning,
+                        maxLines = 1,
+                    )
+                }
             } else {
                 Text(
                     text = latencyText(latency),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
             }
         }

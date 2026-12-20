@@ -83,31 +83,32 @@ class DashboardScreenTest {
         // The host and addresses are wrapped in bidi isolation; the invisible
         // controls must not hide the visible value from the assertion.
         rule.onNodeWithText("edge.example.net:443", substring = true).assertExists()
-        rule.onNodeWithText("Netherlands").assertExists()
         rule.onNodeWithText("203.0.113.7", substring = true).assertExists()
         rule.onNodeWithText("10.8.0.2", substring = true).assertExists()
         rule.onNodeWithText(text(R.string.dashboard_ipv6_blackholed)).assertExists()
-        rule.onNodeWithText("up 12.3 MiB / down 45.6 MiB").assertExists()
+        rule.onNodeWithText("12.3 MiB").assertExists()
+        rule.onNodeWithText("45.6 MiB").assertExists()
         rule.onNodeWithText("3.4").assertExists()
         rule.onNodeWithText("1.2").assertExists()
         rule.onAllNodesWithText("MiB/s", substring = true).assertCountEquals(2)
     }
 
     @Test
-    fun theCompactPowerControlSitsInTheStatusHeader() {
+    fun theSinglePowerControlIsPinnedAboveTheBottomNavigation() {
         show(connectedState())
 
         val screen = rule.onNodeWithTag(DashboardTags.SCREEN).fetchSemanticsNode().boundsInRoot
         val power = rule.onNodeWithTag(DashboardTags.POWER).fetchSemanticsNode().boundsInRoot
 
         assertTrue(
-            "the power control must sit above the screen midpoint",
-            power.center.y < screen.center.y,
+            "the single power control must sit in the lower half of the screen",
+            power.center.y > screen.center.y,
         )
         assertTrue(
-            "the power control must sit on the trailing side of the header",
-            power.left > screen.center.x,
+            "the power control spans the thumb-reachable action width",
+            power.width > screen.width * 0.8f,
         )
+        rule.onNodeWithTag(DashboardTags.CONNECT_OPTIONS).assertDoesNotExist()
     }
 
     @Test
@@ -120,13 +121,14 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun theBottomActionsOfferLocationAndTheStateAction() {
+    fun thePinnedActionIsTheOnlyPowerControlAndNoChangeLocationExists() {
         show(connectedState())
 
-        rule.onNodeWithTag(DashboardTags.CONNECT_OPTIONS).performClick()
-        rule.onNodeWithTag(DashboardTags.STATE_ACTION).performClick()
+        rule.onNodeWithTag(DashboardTags.POWER).performClick()
+        assertEquals(listOf("power"), calls)
 
-        assertEquals(listOf("open-options", "power"), calls)
+        rule.onNodeWithTag(DashboardTags.CONNECT_OPTIONS).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.dashboard_change_location)).assertDoesNotExist()
     }
 
     @Test
@@ -136,28 +138,29 @@ class DashboardScreenTest {
                 .copy(locations = LocationLoad.Ready(COUNTRIES)),
         )
 
-        rule.onNodeWithTag(DashboardTags.STATE_ACTION).performClick()
+        rule.onNodeWithTag(DashboardTags.POWER).performClick()
 
         assertEquals(listOf("power"), calls)
     }
 
     @Test
-    fun aDisconnectedLedgerShowsNoEmptyFactCard() {
+    fun aDisconnectedLedgerKeepsThePanelsWithHonestPlaceholders() {
         show(
             DashboardState.fromService(snapshot(state = STATE_IDLE))
                 .copy(locations = LocationLoad.Ready(COUNTRIES)),
         )
 
-        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertExists()
+        rule.onNodeWithTag(DashboardTags.LEDGER).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertExists()
+        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
+        rule.onNodeWithText(text(R.string.dashboard_traffic_waiting)).assertExists()
         rule.onAllNodesWithText(text(R.string.dashboard_location_recommended))
             .assertCountEquals(1)
     }
@@ -167,16 +170,11 @@ class DashboardScreenTest {
         show(DashboardState(phase = DashboardPhase.LOADING))
 
         rule.onNodeWithText(text(R.string.dashboard_state_loading)).assertExists()
-        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.LEDGER).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_LOCATION).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_SERVER).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_DOWNLOAD).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_UPLOAD).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_EXIT).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_DNS).assertDoesNotExist()
-        rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.GLASS_RATES).assertExists()
+        rule.onNodeWithTag(DashboardTags.LEDGER).assertExists()
+        rule.onNodeWithText("edge.example.net:443", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("203.0.113.7", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("3.4").assertDoesNotExist()
     }
 
     @Test
@@ -226,8 +224,8 @@ class DashboardScreenTest {
     fun theConnectingPhaseOffersAnExplicitCancel() {
         show(DashboardState.fromService(snapshot(state = STATE_CONNECTING)))
 
-        rule.onNodeWithTag(DashboardTags.CANCEL_CONNECT).assertExists()
-        rule.onNodeWithTag(DashboardTags.CANCEL_CONNECT).performClick()
+        rule.onNodeWithText(text(R.string.dashboard_cancel_connect)).assertExists()
+        rule.onNodeWithTag(DashboardTags.POWER).performClick()
         assertEquals(listOf("power"), calls)
     }
 
@@ -254,10 +252,10 @@ class DashboardScreenTest {
         assertEquals(listOf("retry"), calls)
     }
 
-    // ---- options sheet ---------------------------------------------------
+    // ---- removed options sheet ------------------------------------------
 
     @Test
-    fun theSheetExplainsWhyConnectIsOffAndOpensAndroidSettings() {
+    fun theOldOptionsSheetIsNeverRenderedEvenWhenStateStillCarriesIt() {
         show(
             connectedState().copy(
                 options = ConnectOptionsState(open = true, choice = LocationChoice.Saved),
@@ -265,56 +263,13 @@ class DashboardScreenTest {
             ),
         )
 
-        rule.onNodeWithTag(DashboardTags.SHEET).assertExists()
-        rule.onNodeWithTag(DashboardTags.SHEET_CONTENT).assertExists()
-        rule.onNodeWithTag(DashboardTags.SHEET_CONNECT).assertIsNotEnabled()
-        rule.onNodeWithTag(DashboardTags.SHEET_HINT)
-            .performScrollTo()
-        rule.onNodeWithText(text(R.string.dashboard_options_disconnect_first)).assertExists()
-
-        rule.onNodeWithTag(DashboardTags.SHEET_LOCKDOWN).performScrollTo().performClick()
-        assertEquals(listOf("vpn-settings"), calls)
-    }
-
-    @Test
-    fun theCompactPickerSelectsASavedOrPickedLocation() {
-        show(
-            DashboardState.fromService(snapshot(state = STATE_IDLE, location = "us")).copy(
-                options = ConnectOptionsState(
-                    open = true,
-                    choice = LocationChoice.Saved,
-                    expanded = setOf("us"),
-                ),
-                locations = LocationLoad.Ready(COUNTRIES),
-            ),
-        )
-
-        rule.onNodeWithTag(DashboardTags.PICKER_SAVED).performScrollTo()
-        rule.onNodeWithTag(DashboardTags.PICKER_RECOMMENDED).performScrollTo().performClick()
-        rule.onNodeWithTag(countryTag("us")).performScrollTo()
-            .assertTextContains("United States")
-        rule.onNodeWithTag(countryFlagTag("us"), useUnmergedTree = true).assertExists()
-        rule.onNodeWithText("🇺🇸").assertDoesNotExist()
-        rule.onNodeWithTag(countryTag("us")).performScrollTo().performClick()
-        rule.onNodeWithTag(cityTag("us", "nyc")).performScrollTo().performClick()
-        rule.onNodeWithTag(DashboardTags.SHEET_PROXY_ONLY).performScrollTo().performClick()
-
-        assertEquals(
-            listOf("recommended", "toggle-country-us", "city-us-nyc", "proxy-only"),
-            calls,
-        )
-    }
-
-    @Test
-    fun anEmptyLocationTreeSaysSoInsteadOfShowingNothing() {
-        show(
-            DashboardState.fromService(snapshot(state = STATE_IDLE)).copy(
-                options = ConnectOptionsState(open = true, choice = LocationChoice.Recommended),
-                locations = LocationLoad.Ready(emptyList()),
-            ),
-        )
-
-        rule.onNodeWithTag(DashboardTags.PICKER_EMPTY).performScrollTo().assertExists()
+        rule.onNodeWithTag(DashboardTags.SHEET).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.SHEET_CONTENT).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.SHEET_CONNECT).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.PICKER_SAVED).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.PICKER_RECOMMENDED).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.dashboard_options_disconnect_first)).assertDoesNotExist()
+        rule.onNodeWithTag(DashboardTags.POWER).assertExists()
     }
 
     // ---- lockdown --------------------------------------------------------
@@ -346,21 +301,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.LOCKDOWN_VPN_SETTINGS).performClick()
 
         assertEquals(listOf("vpn-settings"), calls)
-    }
-
-    @Test
-    fun theSheetKeepsTheProxyOnlyWarningCopy() {
-        show(
-            DashboardState.fromService(snapshot(state = STATE_IDLE)).copy(
-                options = ConnectOptionsState(open = true, choice = LocationChoice.Recommended),
-                locations = LocationLoad.Ready(COUNTRIES),
-            ),
-        )
-
-        rule.onNodeWithText(text(R.string.dashboard_options_proxy_only)).performScrollTo()
-            .assertExists()
-        rule.onNodeWithText(text(R.string.dashboard_options_proxy_only_text)).performScrollTo()
-            .assertExists()
     }
 
     // ---- helpers ---------------------------------------------------------

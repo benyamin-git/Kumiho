@@ -18,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +48,8 @@ import dev.benyamin.kumiho.ui.logs.LogsRoute
 import dev.benyamin.kumiho.ui.settings.SettingsRoute
 import dev.benyamin.kumiho.ui.setup.SetupRoute
 import dev.benyamin.kumiho.ui.shell.AppShell
+import dev.benyamin.kumiho.ui.shell.Destination
+import dev.benyamin.kumiho.ui.shell.MoreRoute
 import dev.benyamin.kumiho.ui.shell.ShellNavigation
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoShapes
@@ -130,7 +135,7 @@ fun KumihoApp(
                         }
                         if (setupComplete == true) {
                             TvKumihoTheme(colors = state.colors, language = language, font = font) {
-                                UpdatePromptHost(container)
+                                UpdatePromptHost(container, phone = false)
                             }
                         }
                     }
@@ -151,18 +156,41 @@ fun KumihoApp(
                                     BlockedRegionGuide(
                                         container = container,
                                         onClose = container.guide::close,
+                                        phoneSheet = true,
                                     )
                                 } else {
                                     when (setupComplete) {
                                         false -> SetupRoute(container)
-                                        true -> AppShell(
-                                            nav = nav,
-                                            home = { DashboardRoute(container) },
-                                            locations = { LocationsRoute(container) },
-                                            settings = { SettingsRoute(container) },
-                                            logs = { LogsRoute(container) },
-                                            diagnostics = { DiagnosticsRoute(container) },
-                                        )
+                                        true -> {
+                                            var splitRequest by rememberSaveable { mutableStateOf(0) }
+                                            AppShell(
+                                                nav = nav,
+                                                home = { DashboardRoute(container) },
+                                                locations = { LocationsRoute(container) },
+                                                settings = {
+                                                    SettingsRoute(
+                                                        container = container,
+                                                        openSplitRequest = splitRequest,
+                                                        onOpenSplitRequestConsumed = {
+                                                            splitRequest = 0
+                                                        },
+                                                    )
+                                                },
+                                                logs = { LogsRoute(container) },
+                                                diagnostics = {
+                                                    DiagnosticsRoute(
+                                                        container = container,
+                                                        onOpenLogs = {
+                                                            nav.openMoreRoute(MoreRoute.Logs)
+                                                        },
+                                                        onOpenSplitTunneling = {
+                                                            splitRequest += 1
+                                                            nav.selectTab(Destination.Settings)
+                                                        },
+                                                    )
+                                                },
+                                            )
+                                        }
                                         null -> Unit
                                     }
                                     if (setupComplete == true) {

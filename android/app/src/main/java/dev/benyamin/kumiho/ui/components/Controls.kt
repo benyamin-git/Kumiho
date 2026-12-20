@@ -35,7 +35,7 @@ fun kumihoSwitchColors(): SwitchColors {
 @Composable
 fun KumihoSwitch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {

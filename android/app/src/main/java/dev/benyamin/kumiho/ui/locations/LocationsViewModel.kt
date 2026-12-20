@@ -185,6 +185,8 @@ data class LocationsState(
     val pingingAll: Boolean = false,
     /** The static target count shown on the Ping all button for this run. */
     val pingAllCount: Int = 0,
+    /** How many servers have answered the active Ping all run. */
+    val pingAllAnswered: Int = 0,
     /** The address key of the server whose save is in flight. */
     val savingServer: String? = null,
     /** The allow-locked write is in flight. */
@@ -524,6 +526,7 @@ class LocationsViewModel(
             it.copy(
                 pingingAll = true,
                 pingAllCount = targets.size,
+                pingAllAnswered = 0,
                 notice = if (it.notice?.action == LocationsNoticeAction.RETRY_PING_ALL) {
                     null
                 } else {
@@ -547,7 +550,10 @@ class LocationsViewModel(
         val key = LocationTree.addressKey(result.host)
         mutableState.update { current ->
             if (current.pingingAll) {
-                current.copy(latency = current.latency + (key to result.rttMs))
+                current.copy(
+                    latency = current.latency + (key to result.rttMs),
+                    pingAllAnswered = current.pingAllAnswered + 1,
+                )
             } else {
                 current
             }
@@ -585,6 +591,7 @@ class LocationsViewModel(
             current.copy(
                 pingingAll = false,
                 pingAllCount = 0,
+                pingAllAnswered = 0,
                 sortMode = if (switchToSpeed) LocationSortMode.SPEED else current.sortMode,
                 listResetToken = if (switchToSpeed) {
                     current.listResetToken + 1
@@ -601,7 +608,7 @@ class LocationsViewModel(
     private fun cancelPing() {
         pingJob?.cancel()
         pingJob = null
-        mutableState.update { it.copy(pingingAll = false, pingAllCount = 0) }
+        mutableState.update { it.copy(pingingAll = false, pingAllCount = 0, pingAllAnswered = 0) }
     }
 
     // ---- notices ---------------------------------------------------------

@@ -13,9 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
 /** The house card levels: an ordinary rung-2 card or the one accent panel. */
 enum class CardLevel { Base, Low, Accent }
@@ -53,6 +57,26 @@ fun KumihoCard(
             .glassTier(tier = tier, shape = shape)
             .padding(contentPadding),
         content = content,
+    )
+}
+
+/** A quiet uppercase Latin eyebrow (plain label in Persian, never tracked). */
+@Composable
+fun KumihoEyebrow(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    val persian = LocalAppLanguage.current == AppLanguage.PERSIAN
+    Text(
+        text = if (persian) text else text.uppercase(),
+        style = if (persian) {
+            MaterialTheme.typography.labelMedium
+        } else {
+            kumihoSectionLabelStyle()
+        },
+        color = color,
+        modifier = modifier,
     )
 }
 

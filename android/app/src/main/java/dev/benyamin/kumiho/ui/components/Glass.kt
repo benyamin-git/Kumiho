@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
@@ -63,6 +65,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -1181,6 +1184,80 @@ fun KumihoDropdownMenu(
         val scope = this
         ProvideOverlayLocals(overlayLocals) {
             scope.content()
+        }
+    }
+}
+
+/**
+ * One row of a grouped glass-sub panel whose rows are lazy siblings (the
+ * split-tunnel app list). It keeps the single panel fill/sheen and outer
+ * rounded corners without giving every row its own lift: the first row rounds
+ * its top corners, the last rounds its bottom corners, side hairlines run down
+ * every row, and non-last rows draw the soft divider at their bottom edge.
+ */
+@Composable
+fun Modifier.glassSubGroupRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+    drawDivider: Boolean = true,
+): Modifier {
+    val shape = when {
+        isFirst && isLast -> MaterialTheme.shapes.medium
+        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+        else -> RectangleShape
+    }
+    val glass = LocalGlass.current?.takeIf { it.enabled }
+    val fill = if (glass != null) {
+        fillFor(glass.colors, GlassTier.Sub)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val sheen = glass?.let { sheenFor(it.colors, GlassTier.Sub) }
+    val border = MaterialTheme.colorScheme.outlineVariant
+    val divider = LocalKumihoColors.current.outlineSoft
+    var result = this
+        .fillMaxWidth()
+        .clip(shape)
+        .background(fill, shape)
+    if (sheen != null) {
+        result = result.background(sheen, shape)
+    }
+    return result.drawWithCache {
+        val stroke = 1.dp.toPx()
+        onDrawWithContent {
+            drawContent()
+            drawLine(border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
+            drawLine(
+                border,
+                Offset(size.width - stroke / 2f, 0f),
+                Offset(size.width - stroke / 2f, size.height),
+                stroke,
+            )
+            if (isFirst) {
+                drawLine(
+                    border,
+                    Offset(0f, stroke / 2f),
+                    Offset(size.width, stroke / 2f),
+                    stroke,
+                )
+            }
+            if (isLast) {
+                drawLine(
+                    border,
+                    Offset(0f, size.height - stroke / 2f),
+                    Offset(size.width, size.height - stroke / 2f),
+                    stroke,
+                )
+            }
+            if (!isLast && drawDivider) {
+                drawLine(
+                    divider,
+                    Offset(0f, size.height - stroke / 2f),
+                    Offset(size.width, size.height - stroke / 2f),
+                    stroke,
+                )
+            }
         }
     }
 }

@@ -1,71 +1,66 @@
 package dev.benyamin.kumiho.ui.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.CardLevel
 import dev.benyamin.kumiho.ui.components.GlassPanel
+import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
-import dev.benyamin.kumiho.ui.components.KumihoPowerButton
+import dev.benyamin.kumiho.ui.components.KumihoEyebrow
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.controlOutlineColor
+import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.i18n.BidiText
+import dev.benyamin.kumiho.ui.locations.CountryFlags
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /**
- * The Ledger home: a status header with the compact power control, the live
- * rates, one panel of connection facts, and the two bottom actions. The screen
- * only composes values the engine actually reported; missing sub-values use the
- * em dash rather than a fake zero.
+ * The Home screen's primary object: the one accent status panel. It carries
+ * the phase word, the live uptime, the selected server's flag and place, and
+ * never a second power control (the single primary action is pinned above the
+ * bottom navigation bar).
  */
 @Composable
 internal fun LedgerHeader(
     state: DashboardState,
-    onPower: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status
-    val country = when {
-        state.locationIsRecommended -> stringResource(R.string.dashboard_location_recommended)
-        else -> status?.location?.let { state.countryName(it) ?: it }
-    }
-    val city = if (!state.locationIsRecommended && country != null) {
-        state.cityNameForServer(status?.server)
-            ?.takeUnless { it.equals(country, ignoreCase = true) }
-    } else {
-        null
-    }
-    val uptime = if (state.phase.active) {
-        DashboardFormat.uptimeLabel(
+    val phase = state.phase
+    val activeish = phase.active ||
+        phase == DashboardPhase.CONNECTING ||
+        phase == DashboardPhase.RECONNECTING ||
+        phase == DashboardPhase.WAITING
+    val uptime = if (phase.active && (status?.since ?: 0L) > 0L) {
+        DashboardFormat.uptimeClock(
             since = status?.since ?: 0L,
             nowSeconds = System.currentTimeMillis() / 1000,
             language = LocalAppLanguage.current,
@@ -73,102 +68,156 @@ internal fun LedgerHeader(
     } else {
         null
     }
-    val uptimeText = uptime?.let { stringResource(R.string.dashboard_uptime, it) }
-    val tagSessionOnMeta = state.showSessionCard && status?.totals == null
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
-        verticalAlignment = Alignment.CenterVertically,
+    KumihoCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(DashboardTags.CARD_LOCATION),
+        contentPadding = PaddingValues(Dimens.Space4),
+        level = CardLevel.Accent,
     ) {
-        KumihoCard(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(Dimens.Space4),
-            level = CardLevel.Accent,
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(StatusDotSize)
-                        .background(statusDotColor(state.phase), CircleShape),
-                )
-                Text(
-                    text = phaseLabel(state.phase),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = LocalKumihoColors.current.primary,
-                    modifier = Modifier.testTag(DashboardTags.STATE_WORD),
-                )
-            }
-            if (uptimeText != null || country != null) {
-                Column(
-                    modifier = Modifier
-                        .padding(top = Dimens.Space1)
-                        .then(
-                            if (tagSessionOnMeta) {
-                                Modifier.testTag(DashboardTags.CARD_SESSION)
-                            } else {
-                                Modifier
-                            },
-                        ),
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                 ) {
-                    if (uptimeText != null) {
+                    PhaseDot(phase)
+                    Text(
+                        text = phaseLabel(phase),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = if (activeish) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier.testTag(DashboardTags.STATE_WORD),
+                    )
+                }
+                if (uptime != null) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        KumihoEyebrow(stringResource(R.string.dashboard_uptime_label))
                         Text(
-                            text = uptimeText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (country != null) {
-                        Text(
-                            text = country,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
-                    if (city != null) {
-                        Text(
-                            text = city,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = uptime,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                         )
                     }
                 }
             }
-            if (state.phase == DashboardPhase.PROXY_ONLY) {
-                Spacer(modifier = Modifier.height(Dimens.Space2))
+            if (status != null) {
+                HeroLocation(state)
+            }
+            if (phase == DashboardPhase.PROXY_ONLY) {
                 KumihoStatusChip(
                     tone = StatusTone.Neutral,
                     label = stringResource(R.string.dashboard_proxy_only_chip),
                 )
             }
         }
-        KumihoPowerButton(
-            stateLabel = phaseLabel(state.phase),
-            connected = state.powerConnected,
-            onToggle = onPower,
-            busy = state.powerBusy,
-            enabled = state.powerEnabled,
-            size = LedgerPowerSize,
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier.testTag(DashboardTags.POWER),
-        )
     }
 }
 
-/** The live rates and the session total in the approved glass summary panel. */
+@Composable
+private fun PhaseDot(phase: DashboardPhase) {
+    val color = statusDotColor(phase)
+    val outline = phase == DashboardPhase.OFF || phase == DashboardPhase.LOADING
+    Box(
+        modifier = Modifier
+            .size(if (outline) 10.dp else 8.dp)
+            .then(
+                if (outline) {
+                    Modifier.border(2.dp, color, CircleShape)
+                } else {
+                    Modifier.background(color, CircleShape)
+                },
+            ),
+    )
+}
+
+/**
+ * The selected server's place: flag, city, and country. When the engine has
+ * no named tree entry, the existing Recommended fallback is shown honestly.
+ */
+@Composable
+private fun HeroLocation(state: DashboardState) {
+    val status = state.status
+    val recommended = state.locationIsRecommended
+    val code = status?.location?.trim()?.takeIf { it.isNotEmpty() }
+    val recommendedLabel = stringResource(R.string.dashboard_location_recommended)
+    val country = when {
+        recommended -> recommendedLabel
+        else -> state.countryName(code) ?: code?.uppercase() ?: recommendedLabel
+    }
+    val city = if (!recommended) {
+        state.cityNameForServer(status?.server)
+            ?.takeUnless { it.equals(country, ignoreCase = true) }
+    } else {
+        null
+    }
+    val saved = !state.phase.active &&
+        state.phase != DashboardPhase.LOADING &&
+        !recommended &&
+        (code != null || status?.server != null)
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+    ) {
+        CountryFlags.Flag(
+            code = code,
+            recommended = recommended,
+            width = 32.dp,
+            height = 24.dp,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = city ?: country,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (city != null) {
+                Text(
+                    text = country,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (saved) {
+                Text(
+                    text = stringResource(R.string.dashboard_saved_location),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Live traffic: one panel-tier glass surface with the two current rates, the
+ * session total, and honest em-dash placeholders while disconnected.
+ */
 @Composable
 internal fun LedgerRates(
     state: DashboardState,
     modifier: Modifier = Modifier,
 ) {
     val status = state.status
-    val rates = status?.rates
-    val totalsLabel = DashboardFormat.totalsLabel(status?.totals, LocalAppLanguage.current)
+    val active = state.phase.active
+    val rates = status?.rates?.takeIf { state.showTrafficCards }
+    val totals = status?.totals?.takeIf { active }
 
     GlassPanel(
         modifier = modifier
@@ -176,43 +225,107 @@ internal fun LedgerRates(
             .testTag(DashboardTags.GLASS_RATES),
         contentPadding = PaddingValues(Dimens.Space4),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space4)) {
-            if (state.showTrafficCards && rates != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            ) {
+                KumihoEyebrow(
+                    text = stringResource(R.string.dashboard_traffic_title),
+                    modifier = Modifier.weight(1f),
+                )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space5),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    LedgerRate(
-                        label = stringResource(R.string.dashboard_down),
-                        value = rateValue(rates.down),
-                        tag = DashboardTags.CARD_DOWNLOAD,
-                        modifier = Modifier.weight(1f),
+                    val liveColor = if (active) {
+                        LocalKumihoColors.current.profit
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    }
+                    Box(
+                        modifier = if (active) {
+                            Modifier
+                                .size(6.dp)
+                                .background(liveColor, CircleShape)
+                        } else {
+                            Modifier
+                                .size(7.dp)
+                                .border(1.5.dp, liveColor, CircleShape)
+                        },
                     )
-                    LedgerRate(
-                        label = stringResource(R.string.dashboard_up),
-                        value = rateValue(rates.up),
-                        tag = DashboardTags.CARD_UPLOAD,
-                        modifier = Modifier.weight(1f),
+                    Text(
+                        text = stringResource(
+                            if (active) {
+                                R.string.dashboard_traffic_live
+                            } else {
+                                R.string.dashboard_traffic_offline
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (totalsLabel != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(DashboardTags.CARD_SESSION),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space4),
+            ) {
+                LedgerRate(
+                    label = stringResource(R.string.dashboard_down),
+                    value = if (rates != null) rateValue(rates.down) else null,
+                    icon = R.drawable.ic_arrow_down,
+                    tag = DashboardTags.CARD_DOWNLOAD,
+                    modifier = Modifier.weight(1f),
+                )
+                LedgerRate(
+                    label = stringResource(R.string.dashboard_up),
+                    value = if (rates != null) rateValue(rates.up) else null,
+                    icon = R.drawable.ic_arrow_up,
+                    tag = DashboardTags.CARD_UPLOAD,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (!active || rates == null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                 ) {
-                    Text(
-                        text = stringResource(R.string.dashboard_session_total),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = totalsLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
+                        text = stringResource(R.string.dashboard_traffic_waiting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(DashboardTags.CARD_SESSION),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            ) {
+                Text(
+                    text = stringResource(R.string.dashboard_session_total),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (totals != null) {
+                    SessionTotal(totals)
+                } else {
+                    Text(
+                        text = DashboardFormat.DASH,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -220,331 +333,258 @@ internal fun LedgerRates(
     }
 }
 
-/** One rate column; the tag is on the column so a copy change cannot break it. */
+/** One rate column: arrow + label, then the 32sp number with its unit. */
 @Composable
 private fun LedgerRate(
     label: String,
-    value: String,
+    value: String?,
+    icon: Int,
     tag: String,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.testTag(tag)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Row(
-            modifier = Modifier.padding(top = Dimens.Space1),
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (value == null) {
+            Text(
+                text = DashboardFormat.DASH,
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        } else {
             val split = value.lastIndexOf(' ')
-            if (split > 0) {
-                Text(
-                    text = value.substring(0, split),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = " " + value.substring(split + 1),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 3.dp),
-                )
-            } else {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+            Row(
+                modifier = Modifier.padding(top = 2.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                if (split > 0) {
+                    Text(
+                        text = value.substring(0, split),
+                        style = MaterialTheme.typography.displayLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = value.substring(split + 1),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
+                    )
+                } else {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.displayLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
     }
 }
 
-/** The dense fact panel: only rows the reported status can support, in glass. */
+@Composable
+private fun SessionTotal(totals: dev.benyamin.kumiho.engine.ByteCounters) {
+    val language = LocalAppLanguage.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_up),
+                contentDescription = stringResource(R.string.dashboard_up),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = DashboardFormat.humanBytes(totals.up, language),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            text = "·",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_down),
+                contentDescription = stringResource(R.string.dashboard_down),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = DashboardFormat.humanBytes(totals.down, language),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/**
+ * Connection details: the server row and three glass-tile facts (Exit IP,
+ * DNS, IPv6). Each value comes from the live status, or the em dash before
+ * there is one; the panel keeps its shape while disconnected instead of
+ * leaving a dead gap.
+ */
 @Composable
 internal fun LedgerFacts(
     state: DashboardState,
     modifier: Modifier = Modifier,
 ) {
-    val status = state.status ?: return
-    val serverTitle = stringResource(R.string.dashboard_server_title)
-    val exitTitle = stringResource(R.string.dashboard_exit_title)
-    val dnsTitle = stringResource(R.string.dashboard_dns_title)
-    val ipv6Title = stringResource(R.string.dashboard_ipv6_title)
-    val dnsValue = status.dns?.trim()?.takeIf { it.isNotEmpty() } ?: DashboardFormat.DASH
-    val ipv6 = when (val display = ipv6Display(status.ipv6)) {
-        Ipv6Display.Blackholed -> LedgerValue(
-            text = stringResource(R.string.dashboard_ipv6_blackholed),
-            ltr = false,
-        )
-        is Ipv6Display.Value -> LedgerValue(text = display.text, ltr = true)
-        Ipv6Display.Missing -> LedgerValue(text = DashboardFormat.DASH, ltr = false)
-    }
-    val facts = buildList {
-        if (state.phase.active) {
-            status.server?.trim()?.takeIf { it.isNotEmpty() }?.let { server ->
-                add(
-                    LedgerFact(
-                        label = serverTitle,
-                        value = server,
-                        tag = DashboardTags.CARD_SERVER,
-                        valueIsLtr = true,
-                    ),
-                )
-            }
-            if (state.showExitCard) {
-                status.exitIp?.trim()?.takeIf { it.isNotEmpty() }?.let { exitIp ->
-                    add(
-                        LedgerFact(
-                            label = exitTitle,
-                            value = exitIp,
-                            tag = DashboardTags.CARD_EXIT,
-                            note = status.exitCountry?.trim()?.takeIf { it.isNotEmpty() },
-                            valueIsLtr = true,
-                        ),
-                    )
-                }
-            }
-            add(
-                LedgerFact(
-                    label = dnsTitle,
-                    value = dnsValue,
-                    tag = DashboardTags.CARD_DNS,
-                    valueIsLtr = dnsValue != DashboardFormat.DASH,
-                ),
-            )
-            add(
-                LedgerFact(
-                    label = ipv6Title,
-                    value = ipv6.text,
-                    tag = DashboardTags.CARD_IPV6,
-                    valueIsLtr = ipv6.ltr,
-                ),
-            )
-        }
+    val status = state.status
+    val active = state.phase.active
+    val server = status?.server?.trim()?.takeIf { active && it.isNotEmpty() }
+    val exitIp = status?.exitIp?.trim()?.takeIf { active && it.isNotEmpty() }
+    val dns = status?.dns?.trim()?.takeIf { active && it.isNotEmpty() }
+    val ipv6 = when (val display = ipv6Display(if (active) status?.ipv6 else null)) {
+        Ipv6Display.Blackholed -> stringResource(R.string.dashboard_ipv6_blackholed)
+        is Ipv6Display.Value -> display.text
+        Ipv6Display.Missing -> null
     }
 
-    // The header already names the location; repeating it here costs the last
-    // row that lets the connected screen fit a 360x800 viewport.
-    if (facts.isEmpty()) return
-
-    GlassPanel(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(DashboardTags.LEDGER),
-        contentPadding = PaddingValues(0.dp),
+            .testTag(DashboardTags.LEDGER)
+            .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium)
+            .padding(Dimens.Space3),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        facts.forEachIndexed { index, fact ->
-            if (index > 0) {
-                HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
-            }
-            LedgerRow(fact)
-        }
-    }
-}
-
-@Composable
-private fun LedgerRow(fact: LedgerFact) {
-    val stacked = LocalDensity.current.fontScale >= STACKED_SCALE
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.TouchTarget)
-            .padding(horizontal = Dimens.Space4, vertical = Dimens.Space3)
-            .testTag(fact.tag),
-        horizontalArrangement = if (stacked) Arrangement.Start else Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (stacked) {
-            Column(modifier = Modifier.weight(1f)) {
-                FactLabel(fact)
-                FactValue(fact, Alignment.Start, Modifier.fillMaxWidth())
-            }
-        } else {
-            Text(
-                text = fact.label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = Dimens.Space4),
-            )
-            FactValue(fact, Alignment.End, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun FactLabel(fact: LedgerFact) {
-    Text(
-        text = fact.label,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun FactValue(
-    fact: LedgerFact,
-    alignment: Alignment.Horizontal,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = alignment,
-    ) {
-        Text(
-            text = if (fact.valueIsLtr) BidiText.isolateLtr(fact.value) else fact.value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
-        )
-        if (fact.note != null) {
-            Text(
-                text = fact.note,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = if (alignment == Alignment.End) TextAlign.End else TextAlign.Start,
-            )
-        }
-    }
-}
-
-/** The bottom actions: the options entry point plus the current state action. */
-@Composable
-internal fun LedgerActions(
-    state: DashboardState,
-    onPower: () -> Unit,
-    onOpenOptions: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val cancel = state.phase == DashboardPhase.CONNECTING
-    val stateAction = !cancel && state.powerEnabled && when (state.powerAction) {
-        PowerAction.CONNECT, PowerAction.REQUEST_PERMISSION, PowerAction.DISCONNECT -> true
-        else -> false
-    }
-    val stateActionLabel = if (state.powerAction == PowerAction.DISCONNECT) {
-        stringResource(R.string.dashboard_disconnect_action)
-    } else {
-        stringResource(R.string.dashboard_connect_action)
-    }
-
-    val stacked = LocalDensity.current.fontScale >= STACKED_SCALE
-    if (stacked) {
-        Column(
-            modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
-        ) {
-            LocationAction(onOpenOptions, Modifier.fillMaxWidth())
-            if (cancel) {
-                CancelAction(onPower, state.powerEnabled, Modifier.fillMaxWidth())
-            } else if (stateAction) {
-                PrimaryAction(onPower, state.powerEnabled, stateActionLabel, Modifier.fillMaxWidth())
-            }
-        }
-    } else {
+        KumihoEyebrow(stringResource(R.string.dashboard_connection_title))
         Row(
-            modifier = modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(DashboardTags.CARD_SERVER),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
         ) {
-            LocationAction(onOpenOptions, Modifier.weight(1.2f))
-            if (cancel) {
-                CancelAction(onPower, state.powerEnabled, Modifier.weight(1f))
-            } else if (stateAction) {
-                PrimaryAction(onPower, state.powerEnabled, stateActionLabel, Modifier.weight(1f))
-            }
+            Text(
+                text = stringResource(R.string.dashboard_server_title),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = server?.let { BidiText.isolateLtr(it) } ?: DashboardFormat.DASH,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = if (server != null) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
+        }
+        HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        ) {
+            FactTile(
+                label = stringResource(R.string.dashboard_exit_title),
+                value = exitIp,
+                isolate = true,
+                tag = DashboardTags.CARD_EXIT,
+                modifier = Modifier.weight(1f),
+            )
+            FactTile(
+                label = stringResource(R.string.dashboard_dns_title),
+                value = dns,
+                isolate = true,
+                tag = DashboardTags.CARD_DNS,
+                modifier = Modifier.weight(1f),
+            )
+            FactTile(
+                label = stringResource(R.string.dashboard_ipv6_title),
+                value = ipv6,
+                isolate = false,
+                tag = DashboardTags.CARD_IPV6,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun LocationAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier
-            .heightIn(min = Dimens.TouchTarget)
-            .testTag(DashboardTags.CONNECT_OPTIONS),
-        shape = MaterialTheme.shapes.small,
-        contentPadding = PaddingValues(horizontal = Dimens.Space2),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Text(stringResource(R.string.dashboard_change_location), maxLines = 1)
-    }
-}
-
-@Composable
-private fun CancelAction(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .heightIn(min = Dimens.TouchTarget)
-            .testTag(DashboardTags.CANCEL_CONNECT),
-        shape = MaterialTheme.shapes.small,
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Text(stringResource(R.string.dashboard_cancel_connect), maxLines = 1)
-    }
-}
-
-@Composable
-private fun PrimaryAction(
-    onClick: () -> Unit,
-    enabled: Boolean,
+private fun FactTile(
     label: String,
+    value: String?,
+    isolate: Boolean,
+    tag: String,
     modifier: Modifier = Modifier,
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
+    val shape = MaterialTheme.shapes.small
+    Column(
         modifier = modifier
-            .heightIn(min = Dimens.TouchTarget)
-            .testTag(DashboardTags.STATE_ACTION),
-        shape = MaterialTheme.shapes.small,
-        contentPadding = PaddingValues(horizontal = Dimens.Space2),
+            .testTag(tag)
+            .glassTier(GlassTier.Tile, shape)
+            .border(1.dp, controlOutlineColor(), shape)
+            .padding(horizontal = 7.dp, vertical = Dimens.Space2),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(label, maxLines = 1)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value?.let { if (isolate) BidiText.isolateLtr(it) else it }
+                ?: DashboardFormat.DASH,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (value != null) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 @Composable
-private fun statusDotColor(phase: DashboardPhase): Color {
-    val colors = LocalKumihoColors.current
-    return when (phase) {
-        DashboardPhase.CONNECTED -> colors.profit
-        DashboardPhase.PROXY_ONLY,
-        DashboardPhase.CONNECTING,
-        DashboardPhase.RECONNECTING,
-        DashboardPhase.WAITING,
-        -> colors.warning
-        DashboardPhase.ERROR,
-        DashboardPhase.NOT_SIGNED_IN,
-        DashboardPhase.SERVICE_UNAVAILABLE,
-        DashboardPhase.PERMISSION_NEEDED,
-        -> colors.loss
-        DashboardPhase.LOADING,
-        DashboardPhase.OFF,
-        -> MaterialTheme.colorScheme.outline
-    }
+private fun statusDotColor(phase: DashboardPhase) = when (phase) {
+    DashboardPhase.CONNECTED -> LocalKumihoColors.current.profit
+    DashboardPhase.PROXY_ONLY,
+    DashboardPhase.CONNECTING,
+    DashboardPhase.RECONNECTING,
+    DashboardPhase.WAITING,
+    -> LocalKumihoColors.current.warning
+    DashboardPhase.ERROR,
+    DashboardPhase.NOT_SIGNED_IN,
+    DashboardPhase.SERVICE_UNAVAILABLE,
+    DashboardPhase.PERMISSION_NEEDED,
+    -> LocalKumihoColors.current.loss
+    DashboardPhase.LOADING,
+    DashboardPhase.OFF,
+    -> MaterialTheme.colorScheme.outline
 }
-
-private data class LedgerFact(
-    val label: String,
-    val value: String,
-    val tag: String,
-    val note: String? = null,
-    val valueIsLtr: Boolean = false,
-)
-
-private data class LedgerValue(val text: String, val ltr: Boolean)
-
-/** At 1.2× and above label/value rows and the action pair stack instead of squeezing. */
-private const val STACKED_SCALE = 1.2f
-
-private val LedgerPowerSize = 56.dp
-private val StatusDotSize = 8.dp

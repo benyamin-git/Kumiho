@@ -8,6 +8,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -181,21 +185,33 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
 ) {
     val insets = LocalShellInsets.current
+    val cancel = state.phase == DashboardPhase.CONNECTING
+    val actionLabel = when {
+        cancel -> stringResource(R.string.dashboard_cancel_connect)
+        state.powerAction == PowerAction.DISCONNECT ->
+            stringResource(R.string.dashboard_disconnect_action)
+        else -> stringResource(R.string.dashboard_connect_action)
+    }
+    val actionEnabled = state.powerEnabled && (cancel || state.powerAction in setOf(
+        PowerAction.CONNECT,
+        PowerAction.REQUEST_PERMISSION,
+        PowerAction.DISCONNECT,
+    ))
+    val showBusy = state.powerBusy && !cancel
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .testTag(DashboardTags.SCREEN),
     ) {
-        // The header, rates and ledger scroll together; the two actions stay
-        // pinned at the bottom like the approved Ledger study. The normal
-        // connected screen fits the phone viewport; the scroll is the safety net
-        // for notices, larger fonts and smaller screens.
+        // With no Change-location control the page holds the hero, notices,
+        // live traffic and connection facts; one single full-width power
+        // action stays pinned above the bottom navigation bar.
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.Space5)
+                .padding(horizontal = Dimens.ScreenPadding)
                 .padding(bottom = insets.bottom),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
         ) {
             Column(
                 modifier = Modifier
@@ -205,13 +221,7 @@ fun DashboardScreen(
                     .padding(top = insets.top + Dimens.Space4, bottom = Dimens.Space4),
                 verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
             ) {
-                LedgerHeader(
-                    state = state,
-                    onPower = actions.onPower,
-                )
-                if (state.phase.active && (state.showTrafficCards || state.status?.totals != null)) {
-                    LedgerRates(state = state)
-                }
+                LedgerHeader(state = state)
                 state.notice?.let { notice ->
                     NoticeRow(
                         notice = notice,
@@ -219,29 +229,39 @@ fun DashboardScreen(
                         onDismiss = actions.onDismissNotice,
                     )
                 }
+                LedgerRates(state = state)
                 LedgerFacts(state = state)
             }
-            LedgerActions(
-                state = state,
-                onPower = actions.onPower,
-                onOpenOptions = actions.onOpenOptions,
-                modifier = Modifier.padding(bottom = Dimens.Space4),
-            )
-        }
-
-        if (state.options.open) {
-            ConnectOptionsSheet(
-                state = state,
-                onClose = actions.onCloseOptions,
-                onSelectRecommended = actions.onSelectRecommended,
-                onSelectSaved = actions.onSelectSaved,
-                onToggleCountry = actions.onToggleCountry,
-                onSelectCity = actions.onSelectCity,
-                onReloadLocations = actions.onReloadLocations,
-                onToggleProxyOnly = actions.onToggleProxyOnly,
-                onOpenVpnSettings = actions.onOpenVpnSettings,
-                onConnect = actions.onConnectFromOptions,
-            )
+            Button(
+                onClick = actions.onPower,
+                enabled = actionEnabled,
+                shape = MaterialTheme.shapes.small,
+                contentPadding = PaddingValues(horizontal = Dimens.Space4),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = Dimens.Space3)
+                    .heightIn(min = 56.dp)
+                    .testTag(DashboardTags.POWER),
+            ) {
+                if (showBusy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_power),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(start = Dimens.Space2),
+                )
+            }
         }
 
         if (state.lockdownPrompt) {

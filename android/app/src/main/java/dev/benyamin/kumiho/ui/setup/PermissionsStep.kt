@@ -1,28 +1,43 @@
 package dev.benyamin.kumiho.ui.setup
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
-import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.StatusTone
+import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 
 /**
- * Step 3: the two Android permissions, each with its real state. A denial is
- * shown in place and never blocks Continue (A13); nothing claims a grant the
- * OS has not given.
+ * Step 3: the two Android permissions, each with its real state and an action
+ * only when the OS still needs something. A denial is shown in place and never
+ * blocks Continue (A13); nothing claims a grant the OS has not given.
  */
 @Composable
 fun PermissionsStep(
@@ -40,127 +55,186 @@ fun PermissionsStep(
     ) {
         Text(
             text = stringResource(R.string.permissions_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(R.string.permissions_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
-        KumihoCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.permissions_vpn_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = LocalKumihoColors.current.primarySurface,
+            border = BorderStroke(1.dp, LocalKumihoColors.current.primaryLine),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = Dimens.Space3),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(top = 1.dp)
+                        .size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.permissions_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium),
+        ) {
+            PermissionRow(
+                icon = R.drawable.ic_shield,
+                title = stringResource(R.string.permissions_vpn_title),
                 text = stringResource(R.string.permissions_vpn_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Dimens.Space2),
-            )
-            PermissionStatus(
                 granted = permissions.vpnConsentGranted,
                 grantedLabel = stringResource(R.string.permissions_vpn_granted),
                 missingLabel = stringResource(R.string.permissions_vpn_missing),
-                modifier = Modifier
-                    .padding(top = Dimens.Space3)
-                    .testTag(SetupTags.PERMISSIONS_VPN_STATUS),
-            )
-            if (!permissions.vpnConsentGranted) {
-                Button(
-                    shape = MaterialTheme.shapes.small,
-                    onClick = onRequestVpn,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Dimens.Space3)
-                        .heightIn(min = Dimens.ControlHeight)
-                        .testTag(SetupTags.PERMISSIONS_VPN_ACTION),
-                ) {
-                    Text(stringResource(R.string.permissions_vpn_action))
+                statusTag = SetupTags.PERMISSIONS_VPN_STATUS,
+            ) {
+                if (!permissions.vpnConsentGranted) {
+                    KumihoTonalButton(
+                        onClick = onRequestVpn,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Dimens.TouchTarget)
+                            .testTag(SetupTags.PERMISSIONS_VPN_ACTION),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.permissions_vpn_action),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.permissions_vpn_denied),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.permissions_vpn_denied),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = Dimens.Space2),
-                )
             }
-        }
-
-        KumihoCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.permissions_notifications_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            PermissionRow(
+                icon = R.drawable.ic_bell,
+                title = stringResource(R.string.permissions_notifications_title),
                 text = stringResource(R.string.permissions_notifications_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Dimens.Space2),
-            )
-            PermissionStatus(
                 granted = permissions.notificationsGranted,
                 grantedLabel = stringResource(R.string.permissions_notifications_granted),
                 missingLabel = stringResource(R.string.permissions_notifications_missing),
-                modifier = Modifier
-                    .padding(top = Dimens.Space3)
-                    .testTag(SetupTags.PERMISSIONS_NOTIFICATIONS_STATUS),
-            )
-            if (!permissions.notificationsGranted) {
-                if (permissions.notificationsRuntimeRequired) {
-                    Button(
-                        shape = MaterialTheme.shapes.small,
-                        onClick = onRequestNotifications,
+                statusTag = SetupTags.PERMISSIONS_NOTIFICATIONS_STATUS,
+            ) {
+                if (!permissions.notificationsGranted) {
+                    if (permissions.notificationsRuntimeRequired) {
+                        KumihoTonalButton(
+                            onClick = onRequestNotifications,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = Dimens.TouchTarget)
+                                .testTag(SetupTags.PERMISSIONS_NOTIFICATIONS_ACTION),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_bell),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.permissions_notifications_action),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(start = Dimens.Space2),
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = onOpenNotificationSettings,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = Dimens.Space3)
-                            .heightIn(min = Dimens.ControlHeight)
-                            .testTag(SetupTags.PERMISSIONS_NOTIFICATIONS_ACTION),
+                            .heightIn(min = Dimens.TouchTarget)
+                            .testTag(SetupTags.PERMISSIONS_NOTIFICATIONS_SETTINGS),
                     ) {
-                        Text(stringResource(R.string.permissions_notifications_action))
+                        Text(stringResource(R.string.permissions_notifications_settings))
                     }
+                    Text(
+                        text = stringResource(R.string.permissions_notifications_denied),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                TextButton(
-                    onClick = onOpenNotificationSettings,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Dimens.TouchTarget)
-                        .testTag(SetupTags.PERMISSIONS_NOTIFICATIONS_SETTINGS),
-                ) {
-                    Text(stringResource(R.string.permissions_notifications_settings))
-                }
-                Text(
-                    text = stringResource(R.string.permissions_notifications_denied),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = Dimens.Space2),
-                )
             }
         }
-
-        Text(
-            text = stringResource(R.string.permissions_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
-/** A permission's real state as a chip: icon, text and tone, never colour alone. */
 @Composable
-private fun PermissionStatus(
+private fun PermissionRow(
+    icon: Int,
+    title: String,
+    text: String,
     granted: Boolean,
     grantedLabel: String,
     missingLabel: String,
-    modifier: Modifier = Modifier,
+    statusTag: String,
+    actions: @Composable () -> Unit,
 ) {
-    KumihoStatusChip(
-        tone = if (granted) StatusTone.Profit else StatusTone.Warning,
-        label = if (granted) grantedLabel else missingLabel,
-        modifier = modifier,
-    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.Space4, vertical = Dimens.Space3),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .glassTier(GlassTier.Tile, MaterialTheme.shapes.small),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            KumihoStatusChip(
+                tone = if (granted) StatusTone.Profit else StatusTone.Warning,
+                label = if (granted) grantedLabel else missingLabel,
+                modifier = Modifier.testTag(statusTag),
+            )
+        }
+        actions()
+    }
 }

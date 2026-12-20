@@ -97,6 +97,29 @@ object DashboardFormat {
     }
 
     /**
+     * A compact tabular uptime clock `H:MM:SS` (localized digits in Persian),
+     * or null when the engine has no start time or reports one in the future.
+     */
+    fun uptimeClock(
+        since: Long,
+        nowSeconds: Long,
+        language: AppLanguage = AppLanguage.ENGLISH,
+    ): String? {
+        if (since <= 0L) return null
+        val elapsed = (nowSeconds - since).coerceAtLeast(0L)
+        val hours = elapsed / 3600
+        val minutes = (elapsed % 3600) / 60
+        val seconds = elapsed % 60
+        return if (language == AppLanguage.PERSIAN) {
+            listOf(hours, minutes, seconds).joinToString(":") { value ->
+                PersianFormat.formatNumber(value).padStart(2, '۰')
+            }
+        } else {
+            String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)
+        }
+    }
+
+    /**
      * A date for an expiry or reset timestamp in Unix seconds, e.g.
      * `12 Nov 2026`. Null for an absent (0) timestamp, so no caller claims an
      * expiry the engine never reported.

@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
@@ -57,10 +59,13 @@ import dev.benyamin.kumiho.data.InstalledApp
 import dev.benyamin.kumiho.data.InstalledAppsFilter
 import dev.benyamin.kumiho.ui.components.AppIcon
 import dev.benyamin.kumiho.ui.components.GlassTier
+import dev.benyamin.kumiho.ui.components.KumihoEyebrow
+import dev.benyamin.kumiho.ui.components.KumihoSegmentedControl
 import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.glassNotice
+import dev.benyamin.kumiho.ui.components.glassSubGroupRow
 import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
@@ -84,8 +89,15 @@ fun SplitTunnelRoute(
     container: AppContainer,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    showHeader: Boolean = true,
     content: @Composable (SplitTunnelUiState, Boolean, SplitTunnelActions) -> Unit = { state, reconnect, actions ->
-        SplitTunnelScreen(state = state, reconnectRequired = reconnect, actions = actions, modifier = modifier)
+        SplitTunnelScreen(
+            state = state,
+            reconnectRequired = reconnect,
+            actions = actions,
+            modifier = modifier,
+            showHeader = showHeader,
+        )
     },
 ) {
     val repository = container.splitTunnelRepository
@@ -184,6 +196,7 @@ fun SplitTunnelScreen(
     reconnectRequired: Boolean,
     actions: SplitTunnelActions,
     modifier: Modifier = Modifier,
+    showHeader: Boolean = true,
     appIcon: @Composable (InstalledApp) -> Unit = { AppIcon(it) },
 ) {
     val insets = LocalShellInsets.current
@@ -193,7 +206,9 @@ fun SplitTunnelScreen(
             .padding(top = insets.top, bottom = insets.bottom)
             .testTag(SplitTunnelTags.SCREEN),
     ) {
-        Header(onBack = actions.onBack)
+        if (showHeader) {
+            Header(onBack = actions.onBack)
+        }
         when {
             state.loading -> LoadingContent()
             state.repositoryError != null -> RepositoryErrorContent(
@@ -269,76 +284,126 @@ private fun SplitContent(
     }
     val self = remember(state.apps) { state.apps.firstOrNull { it.isSelf } }
     val appsEnabled = state.mode != SplitMode.OFF
+    val pinnedApp = if (state.mode != SplitMode.INCLUDE) self else null
+    val pinned = pinnedApp != null
+    val appsVisible = !state.appsLoading && state.appsError == null && apps.isNotEmpty()
+    val totalRows = apps.size + if (pinned) 1 else 0
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag(SplitTunnelTags.LIST),
-        contentPadding = PaddingValues(top = Dimens.Space2, bottom = Dimens.Space6),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        contentPadding = PaddingValues(top = Dimens.Space4, bottom = Dimens.Space6),
     ) {
         if (reconnectRequired) {
             item(key = "reconnect") {
-                SplitBanner(
-                    icon = Icons.Filled.Info,
-                    tint = MaterialTheme.colorScheme.primary,
-                    text = stringResource(R.string.split_reconnect),
-                    tag = SplitTunnelTags.RECONNECT,
-                )
+                Box(modifier = Modifier.padding(bottom = Dimens.Space2)) {
+                    SplitBanner(
+                        icon = Icons.Filled.Info,
+                        tint = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.split_reconnect),
+                        tag = SplitTunnelTags.RECONNECT,
+                    )
+                }
             }
         }
 
-        item(key = "modes") { ModeSelector(mode = state.mode, onSelect = actions.onModeSelected) }
-
-        item(key = "apply_note") {
-            Text(
-                text = stringResource(R.string.split_apply_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .testTag(SplitTunnelTags.APPLY_NOTE),
+        item(key = "modes") {
+            ModeSelector(
+                mode = state.mode,
+                onSelect = actions.onModeSelected,
+                modifier = Modifier.padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    bottom = Dimens.Space2,
+                ),
             )
         }
 
         if (state.mode == SplitMode.OFF) {
             item(key = "off_hint") {
-                SplitBanner(
-                    icon = Icons.Filled.Info,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = stringResource(R.string.split_off_hint),
-                    tag = SplitTunnelTags.OFF_HINT,
-                )
+                Box(modifier = Modifier.padding(bottom = Dimens.Space2)) {
+                    SplitBanner(
+                        icon = Icons.Filled.Info,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.split_off_hint),
+                        tag = SplitTunnelTags.OFF_HINT,
+                    )
+                }
             }
         }
 
         if (state.warnEmptyInclude) {
             item(key = "empty_include") {
-                SplitBanner(
-                    icon = Icons.Filled.Warning,
-                    tint = LocalKumihoColors.current.warning,
-                    text = stringResource(R.string.split_empty_include_warning),
-                    tag = SplitTunnelTags.EMPTY_INCLUDE,
+                Box(modifier = Modifier.padding(bottom = Dimens.Space2)) {
+                    SplitBanner(
+                        icon = Icons.Filled.Warning,
+                        tint = LocalKumihoColors.current.warning,
+                        text = stringResource(R.string.split_empty_include_warning),
+                        tag = SplitTunnelTags.EMPTY_INCLUDE,
+                    )
+                }
+            }
+        }
+
+        item(key = "search") {
+            Box(
+                modifier = Modifier.padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = Dimens.Space1,
+                    bottom = Dimens.Space2,
+                ),
+            ) {
+                SearchField(
+                    query = state.search,
+                    onQueryChange = actions.onSearchChange,
+                    onClear = actions.onClearSearch,
                 )
             }
         }
 
-        item(key = "controls") {
-            PickerControls(
-                state = state,
-                onSearchChange = actions.onSearchChange,
-                onClearSearch = actions.onClearSearch,
-                onShowSystem = actions.onShowSystem,
-            )
+        item(key = "system_toggle") {
+            val systemLabel = stringResource(R.string.split_system_apps)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space1)
+                    .defaultMinSize(minHeight = Dimens.TouchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            ) {
+                Text(
+                    text = systemLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                KumihoSwitch(
+                    checked = state.showSystem,
+                    onCheckedChange = actions.onShowSystem,
+                    modifier = Modifier
+                        .testTag(SplitTunnelTags.SYSTEM_TOGGLE)
+                        .semantics { contentDescription = systemLabel },
+                )
+            }
         }
 
-        if (self != null && state.mode != SplitMode.INCLUDE) {
+        item(key = "apps_header") {
+            AppsHeader(state = state)
+        }
+
+        if (pinnedApp != null) {
             item(key = "kumiho") {
                 KumihoLockedRow(
-                    app = self,
+                    app = pinnedApp,
                     appIcon = appIcon,
-                    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
+                    modifier = Modifier
+                        .padding(horizontal = Dimens.ScreenPadding)
+                        .glassSubGroupRow(
+                            isFirst = true,
+                            isLast = !appsVisible,
+                        ),
                 )
             }
         }
@@ -351,11 +416,14 @@ private fun SplitContent(
             apps.isEmpty() -> item(key = "apps_empty") {
                 AppListEmpty(query = state.search)
             }
-            else -> items(items = apps, key = { it.packageName }) { app ->
+            else -> itemsIndexed(items = apps, key = { _, app -> app.packageName }) { index, app ->
+                val rowIndex = index + if (pinned) 1 else 0
                 AppRow(
                     app = app,
                     checked = app.packageName in state.settings.packages,
                     enabled = appsEnabled,
+                    isFirst = rowIndex == 0,
+                    isLast = rowIndex == totalRows - 1,
                     onToggle = actions.onTogglePackage,
                     appIcon = appIcon,
                 )
@@ -367,78 +435,46 @@ private fun SplitContent(
 // ---- mode selector -------------------------------------------------------
 
 @Composable
-private fun ModeSelector(mode: SplitMode, onSelect: (SplitMode) -> Unit) {
+private fun ModeSelector(
+    mode: SplitMode,
+    onSelect: (SplitMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding)
             .testTag(SplitTunnelTags.MODE_GROUP),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        for (candidate in SplitMode.entries) {
-            ModeCard(
-                mode = candidate,
-                selected = candidate == mode,
-                onSelect = onSelect,
-            )
-        }
+        KumihoSegmentedControl(
+            options = SplitMode.entries,
+            selected = mode,
+            onSelect = onSelect,
+            label = { stringResource(modeSegmentLabel(it)) },
+            optionModifier = { option ->
+                Modifier.testTag(SplitTunnelTags.mode(option))
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(modeDescription(mode)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.split_apply_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(SplitTunnelTags.APPLY_NOTE),
+        )
     }
 }
 
-/** One mode card: a radio row whose selection is carried by border and chip. */
-@Composable
-private fun ModeCard(
-    mode: SplitMode,
-    selected: Boolean,
-    onSelect: (SplitMode) -> Unit,
-) {
-    val shape = MaterialTheme.shapes.medium
-    val borderColor = if (selected) {
-        LocalKumihoColors.current.primaryLine
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
-    }
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.TouchTarget)
-            .selectable(
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = { onSelect(mode) },
-            )
-            .testTag(SplitTunnelTags.mode(mode))
-            .glassTier(
-                tier = GlassTier.Sub,
-                shape = shape,
-                borderColor = borderColor,
-            ),
-        shape = shape,
-        color = Color.Transparent,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-        ) {
-            RadioButton(selected = selected, onClick = null)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = stringResource(modeTitle(mode)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(modeDescription(mode)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+/** Short segment labels: Off / Exclude / Include. */
+private fun modeSegmentLabel(mode: SplitMode): Int = when (mode) {
+    SplitMode.OFF -> R.string.split_mode_off_segment
+    SplitMode.EXCLUDE -> R.string.split_mode_exclude_segment
+    SplitMode.INCLUDE -> R.string.split_mode_include_segment
 }
 
 private fun modeTitle(mode: SplitMode): Int = when (mode) {
@@ -498,60 +534,52 @@ private fun SplitBanner(
 // ---- picker controls -----------------------------------------------------
 
 @Composable
-private fun PickerControls(
-    state: SplitTunnelUiState,
-    onSearchChange: (String) -> Unit,
-    onClearSearch: () -> Unit,
-    onShowSystem: (Boolean) -> Unit,
-) {
+private fun AppsHeader(state: SplitTunnelUiState) {
+    val countText = if (state.mode == SplitMode.OFF) {
+        stringResource(R.string.split_off_pick_mode)
+    } else {
+        pluralStringResource(
+            R.plurals.split_selected_apps,
+            state.selectedCount,
+            state.selectedCount,
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            .padding(
+                start = Dimens.ScreenPadding,
+                end = Dimens.ScreenPadding,
+                top = Dimens.Space2,
+                bottom = Dimens.Space1,
+            ),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = Dimens.TouchTarget),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
-            Text(
-                text = if (state.mode == SplitMode.OFF) {
-                    stringResource(R.string.split_off_pick_mode)
-                } else {
-                    pluralStringResource(
-                        R.plurals.split_selected_apps,
-                        state.selectedCount,
-                        state.selectedCount,
-                    )
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag(SplitTunnelTags.COUNT),
+            KumihoEyebrow(
+                text = stringResource(R.string.split_apps_label),
+                modifier = Modifier.weight(1f),
             )
-            val systemLabel = stringResource(R.string.split_system_apps)
+            if (state.mode != SplitMode.OFF) {
+                Text(
+                    text = countText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag(SplitTunnelTags.COUNT),
+                )
+            }
+        }
+        if (state.mode == SplitMode.OFF) {
             Text(
-                text = systemLabel,
-                style = MaterialTheme.typography.bodyMedium,
+                text = countText,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            KumihoSwitch(
-                checked = state.showSystem,
-                onCheckedChange = onShowSystem,
-                modifier = Modifier
-                    .testTag(SplitTunnelTags.SYSTEM_TOGGLE)
-                    .semantics { contentDescription = systemLabel },
+                modifier = Modifier.testTag(SplitTunnelTags.COUNT),
             )
         }
-        SearchField(
-            query = state.search,
-            onQueryChange = onSearchChange,
-            onClear = onClearSearch,
-        )
     }
 }
 
@@ -602,8 +630,9 @@ private fun KumihoLockedRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.RowHeight)
-            .testTag(SplitTunnelTags.KUMIHO_ROW),
+            .defaultMinSize(minHeight = 64.dp)
+            .testTag(SplitTunnelTags.KUMIHO_ROW)
+            .padding(horizontal = Dimens.Space4, vertical = Dimens.Space2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
     ) {
@@ -645,13 +674,16 @@ private fun AppRow(
     app: InstalledApp,
     checked: Boolean,
     enabled: Boolean,
+    isFirst: Boolean,
+    isLast: Boolean,
     onToggle: (String) -> Unit,
     appIcon: @Composable (InstalledApp) -> Unit,
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.RowHeight)
+            .padding(horizontal = Dimens.ScreenPadding)
+            .glassSubGroupRow(isFirst = isFirst, isLast = isLast)
+            .defaultMinSize(minHeight = 64.dp)
             .alpha(if (enabled) 1f else 0.38f)
             .toggleable(
                 value = checked,
@@ -660,7 +692,7 @@ private fun AppRow(
                 onValueChange = { onToggle(app.packageName) },
             )
             .testTag(SplitTunnelTags.appRow(app.packageName))
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
+            .padding(horizontal = Dimens.Space4, vertical = Dimens.Space2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
     ) {
@@ -677,7 +709,7 @@ private fun AppRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Checkbox(
+        KumihoSwitch(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,

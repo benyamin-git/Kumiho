@@ -63,36 +63,39 @@ class DiagnosticsScreenTest {
     }
 
     @Test
-    fun theReportRendersItsHeaderServiceSplitAndCheckSections() {
+    fun theVerdictFirstReportRendersChecksServiceSplitAndShortcuts() {
         show()
 
         rule.onNodeWithTag(DiagnosticsTags.SCREEN).assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.HEADER).assertIsDisplayed()
+        rule.onNodeWithText("Needs attention", substring = true).assertExists()
+        rule.onNodeWithText("1 passed · 1 need attention").assertExists()
+
+        scrollTo(DiagnosticsTags.CHECKS)
+        rule.onNodeWithTag(DiagnosticsTags.CHECKS).assertIsDisplayed()
+
+        scrollTo(DiagnosticsTags.SERVICE_CARD)
         rule.onNodeWithTag(DiagnosticsTags.SERVICE_CARD).assertIsDisplayed()
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_FAILED).assertTextEquals("1")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_WARNED).assertTextEquals("0")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_PASSED).assertTextEquals("1")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_SKIPPED).assertTextEquals("0")
-        rule.onNodeWithText("Needs attention").assertExists()
 
         scrollTo(DiagnosticsTags.SPLIT_CARD)
         rule.onNodeWithTag(DiagnosticsTags.SPLIT_CARD).assertIsDisplayed()
         rule.onNodeWithText("Excluding 2 app(s)").assertIsDisplayed()
-
-        scrollTo(DiagnosticsTags.CHECKS)
-        rule.onNodeWithTag(DiagnosticsTags.CHECKS).assertIsDisplayed()
     }
 
     @Test
-    fun eachCheckChipShowsItsStatusDetailAndRemediation() {
+    fun attentionChecksShowDetailAndRemediationAndPassedChecksExpand() {
         show()
 
-        for (check in DiagnosticsReducer.visibleChecks(REPORT)) {
-            scrollTo(DiagnosticsTags.check(check.name))
-            rule.onNodeWithTag(DiagnosticsTags.check(check.name)).assertIsDisplayed()
-        }
-        rule.onNodeWithText("Grant VPN permission").assertIsDisplayed()
+        scrollTo(DiagnosticsTags.check("dns"))
+        rule.onNodeWithTag(DiagnosticsTags.check("dns")).assertIsDisplayed()
+        rule.onNodeWithText("Private DNS blocks the resolver").assertIsDisplayed()
         rule.onNodeWithText("Fix: Allow Kumiho to use the VPN.").assertIsDisplayed()
+
+        scrollTo(DiagnosticsTags.check("vpn-permission"))
+        rule.onNodeWithText("Grant VPN permission").assertDoesNotExist()
+        rule.onNodeWithTag(DiagnosticsTags.check("vpn-permission")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Grant VPN permission").assertIsDisplayed()
     }
 
     @Test
@@ -139,6 +142,20 @@ class DiagnosticsScreenTest {
 
         assertTrue(calls.contains("dismiss-reset"))
         assertTrue(calls.contains("confirm-reset"))
+    }
+
+    @Test
+    fun theShortcutRowsArePresentAndWired() {
+        show()
+
+        scrollTo(DiagnosticsTags.OPEN_LOGS)
+        rule.onNodeWithTag(DiagnosticsTags.OPEN_LOGS).performClick()
+        scrollTo(DiagnosticsTags.OPEN_SPLIT_TUNNELING)
+        rule.onNodeWithTag(DiagnosticsTags.OPEN_SPLIT_TUNNELING).performClick()
+        rule.waitForIdle()
+
+        assertTrue(calls.contains("open-logs"))
+        assertTrue(calls.contains("open-split"))
     }
 
     @Test
@@ -191,6 +208,8 @@ class DiagnosticsScreenTest {
         onRequestReset = { calls += "request-reset" },
         onDismissReset = { calls += "dismiss-reset" },
         onConfirmReset = { calls += "confirm-reset" },
+        onOpenLogs = { calls += "open-logs" },
+        onOpenSplitTunneling = { calls += "open-split" },
     )
 
     private fun readyState() = DiagnosticsUiState(

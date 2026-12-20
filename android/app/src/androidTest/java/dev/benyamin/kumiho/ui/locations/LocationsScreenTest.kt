@@ -134,8 +134,9 @@ class LocationsScreenTest {
         scrollTo(rowTag("us", "nyc", EDGE_ADDRESS))
         row.assertIsSelected()
         rule.onNodeWithTag(rowTag("us", "nyc", SHARE_ADDRESS)).assertIsNotSelected()
+        rule.onNodeWithText("United\u00A0States\u00A0·\u00A0New\u00A0York").assertExists()
         rule.onNodeWithText(
-            "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(EDGE_ADDRESS)}\u00A0· " +
+            BidiText.isolateLtr(EDGE_ADDRESS) + " · " +
                 BidiText.isolateLtr("connect, quic"),
         ).assertExists()
     }
@@ -148,38 +149,29 @@ class LocationsScreenTest {
             ),
         )
 
+        rule.onNodeWithText("United\u00A0States\u00A0·\u00A0New\u00A0York").assertExists()
         rule.onNodeWithText(
-            "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(QUARANTINED_ADDRESS)}\u00A0· " +
+            BidiText.isolateLtr(QUARANTINED_ADDRESS) + " · " +
                 BidiText.isolateLtr("connect"),
         ).assertExists()
     }
 
-    // ---- filter and controls --------------------------------------------
+    // ---- toolbar and rows ------------------------------------------------
 
     @Test
-    fun theSearchPlaceholderCoversCountryCityServerAndProtocol() {
-        show(state())
+    fun theSearchIsRemovedFromLocations() {
+        show(state(query = "ber"))
 
         rule.onNodeWithTag(LocationsTags.SEARCH).assertDoesNotExist()
-        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).performClick()
-        rule.onNodeWithTag(LocationsTags.SEARCH).assertExists()
-        rule.onNodeWithText(text(R.string.locations_search_placeholder)).assertExists()
-        rule.onNodeWithTag(LocationsTags.SEARCH).performTextInput("quic")
-        assertEquals(listOf("query-quic"), calls)
+        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).assertDoesNotExist()
+        rule.onNodeWithTag(LocationsTags.SEARCH_CLEAR).assertDoesNotExist()
+        rule.onNodeWithTag(LocationsTags.NO_MATCH).assertDoesNotExist()
     }
 
     @Test
-    fun clearingTheSearchIsTheOnlySearchAction() {
-        show(state(query = "ber"))
-        rule.onNodeWithTag(LocationsTags.SEARCH_CLEAR).performClick()
-        assertEquals(listOf("clear-query"), calls)
-    }
-
-    @Test
-    fun refreshPingAllAndSearchAreTheToolbarActions() {
+    fun refreshAndPingAllAreTheMatchedToolbarActions() {
         show(state())
 
-        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).assertExists()
         rule.onNodeWithTag(LocationsTags.REFRESH).assertExists()
         rule.onNodeWithTag(LocationsTags.PING_ALL).assertExists()
         assertNoTag("locations_toggle_all")
@@ -188,11 +180,13 @@ class LocationsScreenTest {
     }
 
     @Test
-    fun pingAllIsDisabledAndCountsWhileRunning() {
-        show(state(pingingAll = true, pingAllCount = 5))
+    fun pingAllIsDisabledAndCountsProgressWhileRunning() {
+        show(state(pingingAll = true, pingAllCount = 5, pingAllAnswered = 3))
 
         rule.onNodeWithTag(LocationsTags.PING_ALL).assertIsNotEnabled()
-        rule.onNodeWithText(rule.activity.getString(R.string.locations_pinging_all, 5)).assertExists()
+        rule.onNodeWithText(
+            rule.activity.getString(R.string.locations_pinging_progress, 3, 5),
+        ).assertExists()
     }
 
     @Test
@@ -264,13 +258,11 @@ class LocationsScreenTest {
     }
 
     @Test
-    fun noMatchOffersClear() {
+    fun noSearchOrNoMatchStateIsShown() {
         show(state(query = "nowhere"))
-        rule.onNodeWithTag(LocationsTags.NO_MATCH).assertExists()
-        rule.onNodeWithText(rule.activity.getString(R.string.locations_no_match_message, "nowhere"))
-            .assertExists()
-        rule.onNodeWithTag(LocationsTags.NO_MATCH_CLEAR).performClick()
-        assertEquals(listOf("clear-query"), calls)
+        rule.onNodeWithTag(LocationsTags.SEARCH).assertDoesNotExist()
+        rule.onNodeWithTag(LocationsTags.NO_MATCH).assertDoesNotExist()
+        rule.onNodeWithTag(LocationsTags.NO_MATCH_CLEAR).assertDoesNotExist()
     }
 
     @Test
@@ -284,6 +276,7 @@ class LocationsScreenTest {
         rule.onNodeWithTag(LocationsTags.NOTICE).assertExists()
         rule.onNodeWithText(text(R.string.locations_message_refresh_failed)).assertExists()
         rule.onNodeWithText("the engine did not answer").assertExists()
+        scrollTo(rowTag("us", "nyc", EDGE_ADDRESS))
         rule.onNodeWithTag(rowTag("us", "nyc", EDGE_ADDRESS)).assertExists()
         rule.onNodeWithTag(LocationsTags.NOTICE_ACTION).performClick()
         rule.onNodeWithTag(LocationsTags.NOTICE_DISMISS).performClick()
@@ -332,6 +325,7 @@ class LocationsScreenTest {
         speedOrderLatency: Map<String, Double?>? = null,
         pingingAll: Boolean = false,
         pingAllCount: Int = 0,
+        pingAllAnswered: Int = 0,
         savingServer: String? = null,
         notice: LocationsNotice? = null,
         allowLocked: Boolean = false,
@@ -349,6 +343,7 @@ class LocationsScreenTest {
         speedOrderLatency = speedOrderLatency,
         pingingAll = pingingAll,
         pingAllCount = pingAllCount,
+        pingAllAnswered = pingAllAnswered,
         savingServer = savingServer,
         allowLocked = allowLocked,
     )

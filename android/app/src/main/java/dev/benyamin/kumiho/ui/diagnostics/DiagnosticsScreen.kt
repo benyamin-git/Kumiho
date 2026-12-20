@@ -2,11 +2,13 @@ package dev.benyamin.kumiho.ui.diagnostics
 
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,9 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,9 +40,12 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,13 +61,16 @@ import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoEmptyState
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
+import dev.benyamin.kumiho.ui.components.KumihoEyebrow
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
+import dev.benyamin.kumiho.ui.components.glassTint
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.vpn.SplitMode
@@ -92,8 +103,12 @@ object DiagnosticsTags {
     const val OPEN_VPN_SETTINGS = "diagnostics_open_vpn_settings"
     const val OPEN_NOTIFICATION_SETTINGS = "diagnostics_open_notification_settings"
     const val OPEN_BATTERY_SETTINGS = "diagnostics_open_battery_settings"
+    const val OPEN_LOGS = "diagnostics_open_logs"
+    const val OPEN_SPLIT_TUNNELING = "diagnostics_open_split_tunneling"
 
     fun check(name: String): String = "diagnostics_check_$name"
+
+    fun fix(name: String): String = "diagnostics_fix_$name"
 }
 
 /**
@@ -107,6 +122,8 @@ object DiagnosticsTags {
 fun DiagnosticsRoute(
     container: AppContainer,
     modifier: Modifier = Modifier,
+    onOpenLogs: (() -> Unit)? = null,
+    onOpenSplitTunneling: (() -> Unit)? = null,
     content: @Composable (
         DiagnosticsUiState,
         Boolean,
@@ -175,6 +192,8 @@ fun DiagnosticsRoute(
         onRequestReset = viewModel::requestReset,
         onDismissReset = viewModel::dismissReset,
         onConfirmReset = viewModel::confirmReset,
+        onOpenLogs = onOpenLogs,
+        onOpenSplitTunneling = onOpenSplitTunneling,
     )
     content(
         state,
@@ -275,19 +294,31 @@ private fun DiagnosticsList(
     bottomInset: Dp,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().testTag(DiagnosticsTags.LIST),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag(DiagnosticsTags.LIST),
         contentPadding = PaddingValues(
-            top = topInset,
+            top = topInset + Dimens.Space4,
             bottom = bottomInset + Dimens.Space6,
         ),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
     ) {
         item(key = "header") {
-            ReportSummary(
-                report = report,
+            Box(modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)) {
+                ReportSummary(
+                    report = report,
+                    checks = checks,
+                    facts = facts,
+                    state = state,
+                    actions = actions,
+                )
+            }
+        }
+        item(key = "checks") {
+            ChecksSection(
                 checks = checks,
-                facts = facts,
-                state = state,
                 actions = actions,
+                modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
             )
         }
         item(key = "service") {
@@ -298,19 +329,15 @@ private fun DiagnosticsList(
                 modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
             )
         }
-        item(key = "checks") {
-            ChecksSection(checks = checks)
-        }
-        item(key = "split") {
-            SplitCard(
-                mode = splitMode,
-                count = splitAppCount,
-                modifier = Modifier
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(top = Dimens.Space4),
+        item(key = "shortcuts") {
+            ShortcutSection(
+                actions = actions,
+                splitMode = splitMode,
+                splitAppCount = splitAppCount,
+                modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
             )
         }
-        item(key = "shortcuts") {
+        item(key = "system") {
             SystemShortcuts(actions = actions)
         }
         item(key = "actions") {
@@ -369,74 +396,64 @@ private fun ServiceCard(
     bound: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val clock = DiagnosticsReducer.check(report, "clock-skew")
-    val endpoints = DiagnosticsReducer.check(report, "endpoints")
-    KumihoCard(modifier = modifier.testTag(DiagnosticsTags.SERVICE_CARD)) {
-        Text(
-            text = stringResource(R.string.diagnostics_service_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = Dimens.Space2),
+    val shape = MaterialTheme.shapes.medium
+    val device = facts?.let { "${it.device} · SDK ${it.sdk}" }
+        ?: stringResource(R.string.diagnostics_not_reported)
+    val running = facts?.serviceRunning == true
+    val notificationsAllowed = facts?.notifications == true
+    val batteryOptimized = facts?.batteryOptimized
+    val dns = facts?.dnsServers?.takeIf { it.isNotEmpty() }?.joinToString(", ")
+        ?: stringResource(R.string.diagnostics_not_reported)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(DiagnosticsTags.SERVICE_CARD),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+    ) {
+        KumihoEyebrow(
+            text = stringResource(R.string.diagnostics_section_device),
+            modifier = Modifier.padding(start = 2.dp, bottom = Dimens.Space1),
         )
-        FactRow(
-            stringResource(R.string.diagnostics_row_service),
-            yesNo(bound),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_engine),
-            facts?.engineState?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.diagnostics_not_started),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_service_running),
-            yesNo(facts?.serviceRunning == true),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_always_on),
-            onOff(facts?.alwaysOn == true),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_lockdown),
-            onOff(facts?.lockdown == true),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_notifications),
-            allowedState(facts?.notifications == true),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_battery),
-            if (facts?.batteryOptimized == true) {
-                stringResource(R.string.diagnostics_battery_optimized)
-            } else {
-                stringResource(R.string.diagnostics_battery_unrestricted)
-            },
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_network),
-            availableState(facts?.network == true),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_dns),
-            facts?.dnsServers?.takeIf { it.isNotEmpty() }?.joinToString(", ")
-                ?: stringResource(R.string.diagnostics_not_reported),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_private_dns),
-            privateDns(facts?.privateDnsMode),
-        )
-        FactRow(
-            stringResource(R.string.diagnostics_row_ports),
-            stringResource(
-                R.string.diagnostics_ports_value,
-                listening(facts?.socksPortListening == true),
-                listening(facts?.httpProxyPortListening == true),
-            ),
-        )
-        if (clock != null) {
-            FactRow(stringResource(R.string.diagnostics_row_clock), clock.detail)
-        }
-        if (endpoints != null) {
-            FactRow(stringResource(R.string.diagnostics_row_endpoints), endpoints.detail)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassTier(GlassTier.Sub, shape),
+        ) {
+            FactRow(label = stringResource(R.string.diagnostics_row_device), value = device)
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            FactChipRow(
+                label = stringResource(R.string.diagnostics_row_service),
+                labelText = stringResource(
+                    if (running) R.string.diagnostics_running else R.string.diagnostics_not_running,
+                ),
+                tone = if (running) StatusTone.Profit else StatusTone.Neutral,
+            )
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            FactChipRow(
+                label = stringResource(R.string.diagnostics_row_notifications),
+                labelText = stringResource(
+                    if (notificationsAllowed) {
+                        R.string.settings_notifications_allowed
+                    } else {
+                        R.string.settings_notifications_missing
+                    },
+                ),
+                tone = if (notificationsAllowed) StatusTone.Profit else StatusTone.Warning,
+            )
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            FactChipRow(
+                label = stringResource(R.string.diagnostics_row_battery),
+                labelText = stringResource(
+                    if (batteryOptimized == false) {
+                        R.string.diagnostics_battery_unrestricted
+                    } else {
+                        R.string.diagnostics_battery_optimized
+                    },
+                ),
+                tone = if (batteryOptimized == false) StatusTone.Profit else StatusTone.Warning,
+            )
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            FactRow(label = stringResource(R.string.diagnostics_tunnel_dns), value = dns)
         }
     }
 }
@@ -448,12 +465,12 @@ private fun FactRow(label: String, value: String) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = Dimens.Space1),
+                .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
             verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
@@ -466,28 +483,168 @@ private fun FactRow(label: String, value: String) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = Dimens.Space1),
+                .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(0.8f),
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1.4f),
+                modifier = Modifier.weight(1.2f),
             )
         }
     }
 }
 
+@Composable
+private fun FactChipRow(
+    label: String,
+    labelText: String,
+    tone: StatusTone,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        KumihoStatusChip(tone = tone, label = labelText)
+    }
+}
+
 /** At 1.2× and above a label/value row stacks; a shared row squeezes the value. */
 private const val STACKED_FACT_SCALE = 1.2f
+
+@Composable
+private fun ShortcutSection(
+    actions: DiagnosticsActions,
+    splitMode: SplitMode,
+    splitAppCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    val shape = MaterialTheme.shapes.medium
+    val splitSummary = when (splitMode) {
+        SplitMode.OFF -> stringResource(R.string.settings_split_summary_off)
+        SplitMode.EXCLUDE -> stringResource(R.string.diagnostics_split_excluding, splitAppCount)
+        SplitMode.INCLUDE -> stringResource(R.string.diagnostics_split_including, splitAppCount)
+    }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+    ) {
+        KumihoEyebrow(
+            text = stringResource(R.string.diagnostics_section_shortcuts),
+            modifier = Modifier.padding(start = 2.dp, bottom = Dimens.Space1),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassTier(GlassTier.Sub, shape),
+        ) {
+            ShortcutRow(
+                title = stringResource(R.string.nav_logs),
+                meta = null,
+                icon = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.List,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
+                tag = DiagnosticsTags.OPEN_LOGS,
+                onClick = actions.onOpenLogs,
+            )
+            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
+            Box(modifier = Modifier.testTag(DiagnosticsTags.SPLIT_CARD)) {
+                ShortcutRow(
+                    title = stringResource(R.string.settings_split_title),
+                    meta = splitSummary,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_split),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                    tag = DiagnosticsTags.OPEN_SPLIT_TUNNELING,
+                    onClick = actions.onOpenSplitTunneling,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShortcutRow(
+    title: String,
+    meta: String?,
+    icon: @Composable () -> Unit,
+    tag: String,
+    onClick: (() -> Unit)?,
+) {
+    val clickableModifier = if (onClick != null) {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = Dimens.TouchTarget)
+            .then(clickableModifier)
+            .testTag(tag)
+            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .glassTint(MaterialTheme.shapes.small),
+            contentAlignment = Alignment.Center,
+        ) {
+            icon()
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        if (!meta.isNullOrBlank()) {
+            Text(
+                text = meta,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
 
 @Composable
 private fun SplitCard(mode: SplitMode, count: Int, modifier: Modifier = Modifier) {
@@ -877,4 +1034,6 @@ data class DiagnosticsActions(
     val onRequestReset: () -> Unit,
     val onDismissReset: () -> Unit,
     val onConfirmReset: () -> Unit,
+    val onOpenLogs: (() -> Unit)? = null,
+    val onOpenSplitTunneling: (() -> Unit)? = null,
 )

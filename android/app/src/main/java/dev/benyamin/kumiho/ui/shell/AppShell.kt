@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,6 +69,29 @@ object ShellTags {
 
 private val BottomBarHeight = 80.dp
 private val RailWidth = 80.dp
+
+/** A screen-owned override for the shell's single top bar (e.g. nested Split tunneling). */
+data class ShellTopBarOverride(
+    val title: String,
+    val onBack: (() -> Unit)? = null,
+)
+
+/** Holds the active top-bar override; cleared when the nested screen leaves. */
+class ShellTopBarController {
+    var override by mutableStateOf<ShellTopBarOverride?>(null)
+        private set
+
+    fun set(value: ShellTopBarOverride) {
+        override = value
+    }
+
+    fun clear() {
+        override = null
+    }
+}
+
+/** Non-null inside the phone shell, null in standalone previews and tests. */
+val LocalShellTopBarController = staticCompositionLocalOf<ShellTopBarController?> { null }
 
 /**
  * The shell. It owns the 64dp top bar and navigation: a bottom bar under
@@ -151,6 +175,8 @@ fun AppShell(
         }
         val overflow = Destination.tabs - barTabs.toSet()
         var moreSheetOpen by remember { mutableStateOf(false) }
+        val topBarController = remember { ShellTopBarController() }
+        val topBarOverride = topBarController.override
         val back = rememberUpdatedState(onBack)
         val onNavClick: (Destination) -> Unit = { destination ->
             if (destination == Destination.More) moreSheetOpen = true else onSelectTab(destination)
@@ -176,7 +202,10 @@ fun AppShell(
                 ),
         ) {
             GlassBackdrop()
-            CompositionLocalProvider(LocalShellInsets provides insets) {
+            CompositionLocalProvider(
+                LocalShellInsets provides insets,
+                LocalShellTopBarController provides topBarController,
+            ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -197,8 +226,10 @@ fun AppShell(
         }
 
         KumihoTopBar(
-            title = state.screenTitle(),
-            onBack = if (state.moreRoute != null) {
+            title = topBarOverride?.title ?: state.screenTitle(),
+            onBack = if (topBarOverride != null) {
+                topBarOverride.onBack
+            } else if (state.moreRoute != null) {
                 { back.value() }
             } else {
                 null

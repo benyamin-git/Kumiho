@@ -90,61 +90,69 @@ class LogsScreenTest {
     }
 
     @Test
-    fun theHealthStripShowsTheRetainedCountsAndTheTriageShortcuts() {
+    fun theHealthLineShowsTheRetainedCountsAndFollowState() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 
         rule.onNodeWithTag(LogsTags.HEALTH).assertIsDisplayed()
-        rule.onNodeWithTag(LogsTags.HEALTH_ERRORS).assertTextEquals("1")
-        rule.onNodeWithTag(LogsTags.HEALTH_WARNINGS).assertTextEquals("0")
-        rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2")
+        rule.onNodeWithTag(LogsTags.HEALTH_ERRORS).assertTextEquals("1 error")
+        rule.onNodeWithTag(LogsTags.HEALTH_WARNINGS).assertTextEquals("0 warnings")
+        rule.onNodeWithTag(LogsTags.HEALTH_ENTRIES).assertTextEquals("2 entries")
         rule.onNodeWithTag(LogsTags.FOLLOW_STATE).assertTextEquals("Following")
-
-        rule.onNodeWithTag(LogsTags.PROBLEMS_ONLY).performClick()
-        rule.onNodeWithTag(LogsTags.SHARE).performClick()
-        rule.waitForIdle()
-
-        assertTrue(calls.contains("level-WARN"))
-        assertTrue(calls.contains("share"))
     }
 
     @Test
-    fun eachLevelChipReportsItsSelection() {
+    fun theLevelMenuReportsEverySelection() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 
         for (level in LogFilterLevel.entries) {
-            rule.onNodeWithTag(LogsTags.filter(level)).performClick()
+            rule.onNodeWithTag(LogsTags.LEVEL).performClick()
+            rule.onNodeWithTag(LogsTags.levelOption(level)).performClick()
         }
         rule.waitForIdle()
 
-        assertTrue(calls.contains("level-ALL"))
-        assertTrue(calls.contains("level-DEBUG"))
-        assertTrue(calls.contains("level-INFO"))
+        for (level in LogFilterLevel.entries) {
+            assertTrue(calls.contains("level-${level.name}"))
+        }
+    }
+
+    @Test
+    fun theOverflowMenuHoldsShareAndClear() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.OVERFLOW).performClick()
+        rule.onNodeWithTag(LogsTags.SHARE).performClick()
+        rule.onNodeWithTag(LogsTags.OVERFLOW).performClick()
+        rule.onNodeWithTag(LogsTags.CLEAR).performClick()
+        rule.onNodeWithTag(LogsTags.OVERFLOW).performClick()
+        rule.onNodeWithTag(LogsTags.PROBLEMS_ONLY).assertDoesNotExist()
+        rule.waitForIdle()
+
+        assertTrue(calls.contains("share"))
+        assertTrue(calls.contains("clear"))
+    }
+
+    @Test
+    fun theLevelMenuCanAskForWarnAndErrorOnly() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.LEVEL).performClick()
+        rule.onNodeWithTag(LogsTags.levelOption(LogFilterLevel.WARN)).performClick()
+        rule.waitForIdle()
+
         assertTrue(calls.contains("level-WARN"))
-        assertTrue(calls.contains("level-ERROR"))
     }
 
     @Test
     fun typingInSearchReportsTheQueryAndFollowToggles() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 
+        rule.onNodeWithTag(LogsTags.SEARCH_TOGGLE).performClick()
         rule.onNodeWithTag(LogsTags.SEARCH).performTextReplacement("token")
         rule.onNodeWithTag(LogsTags.FOLLOW).performClick()
         rule.waitForIdle()
 
         assertTrue(calls.contains("search-token"))
         assertTrue(calls.contains("follow-false"))
-    }
-
-    @Test
-    fun clearAndShareCallTheirActions() {
-        show(LogsUiState(loading = false, entries = ENTRIES))
-
-        rule.onNodeWithTag(LogsTags.CLEAR).performClick()
-        rule.onNodeWithTag(LogsTags.SHARE).performClick()
-        rule.waitForIdle()
-
-        assertTrue(calls.contains("clear"))
-        assertTrue(calls.contains("share"))
     }
 
     @Test

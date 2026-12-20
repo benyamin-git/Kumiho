@@ -82,7 +82,7 @@ fun AppearanceSettings(
             modifier = Modifier.padding(
                 start = Dimens.ScreenPadding,
                 end = Dimens.ScreenPadding,
-                top = Dimens.Space6,
+                top = Dimens.Space5,
             ),
         )
         Row(
@@ -110,7 +110,7 @@ fun AppearanceSettings(
         SectionEyebrow(stringResource(R.string.settings_themes_eyebrow))
         Column(
             modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
         ) {
             ThemeId.entries.forEach { theme ->
                 ThemeCard(
@@ -149,7 +149,7 @@ fun AppearanceSettings(
             }
         }
 
-        AppearancePanel(title = stringResource(R.string.settings_glass_panel_title)) {
+        AppearancePanel {
             GlassRow(
                 enabled = state.glassEnabled,
                 onChanged = actions.onGlassChanged,
@@ -178,7 +178,7 @@ private fun SectionEyebrow(text: String) {
 /** One grouped appearance panel: a glass sub panel, rung 2 when glass is off. */
 @Composable
 private fun AppearancePanel(
-    title: String,
+    title: String? = null,
     description: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -193,20 +193,25 @@ private fun AppearancePanel(
             ),
         contentPadding = PaddingValues(Dimens.Space4),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (description != null) {
+        if (title != null) {
             Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Dimens.Space1),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
             )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Dimens.Space1),
+                )
+            }
         }
-        Column(modifier = Modifier.padding(top = Dimens.Space3), content = content)
+        Column(
+            modifier = Modifier.padding(top = if (title != null) Dimens.Space3 else 0.dp),
+            content = content,
+        )
     }
 }
 
@@ -583,7 +588,7 @@ private fun GlassRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
