@@ -1,7 +1,11 @@
 package dev.benyamin.kumiho.ui.logs
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -201,6 +205,70 @@ class LogsScreenTest {
         )
 
         rule.onNodeWithText("No app can share this file.").assertIsDisplayed()
+    }
+
+    @Test
+    fun searchStaysVisibleAndFocusedWhileFollowingAFullConsole() {
+        val fullEntries = (1..40).map { index ->
+            LogEntry(
+                time = Instant.parse("2026-10-22T12:00:00Z").plusSeconds(index.toLong()),
+                level = if (index == 20) LogLevel.ERROR else LogLevel.INFO,
+                tag = "net",
+                message = if (index == 20) "token rejected" else "connected $index",
+            )
+        }
+        var state by mutableStateOf(
+            LogsUiState(
+                loading = false,
+                entries = fullEntries,
+                health = LogsHealth(
+                    errors = 1,
+                    warnings = 0,
+                    entries = fullEntries.size,
+                    latest = fullEntries.last().time,
+                ),
+            ),
+        )
+        rule.setContent {
+            KumihoTheme(
+                colors = PaletteMapping.fromJson(
+                    dev.benyamin.kumiho.go.mobile.Mobile.palette(
+                        ThemeId.LIGHT.id,
+                        KumihoAccent.BLUE.id,
+                    ),
+                    ThemeId.LIGHT,
+                    KumihoAccent.BLUE,
+                ),
+            ) {
+                LogsScreen(
+                    state = state,
+                    actions = LogsActions(
+                        onLevelSelected = {},
+                        onSearchChange = { state = state.copy(search = it) },
+                        onClearSearch = { state = state.copy(search = "") },
+                        onFollowChange = { state = state.copy(follow = it) },
+                        onClear = {},
+                        onCopyLine = {},
+                        onShare = {},
+                        onDismissMessage = {},
+                        onRetry = {},
+                    ),
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(LogsTags.SEARCH_TOGGLE).assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(LogsTags.SEARCH).assertIsDisplayed().assertIsFocused()
+        rule.onNodeWithTag(LogsTags.SEARCH).performTextReplacement("token")
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(LogsTags.SEARCH).assertIsDisplayed().assertIsFocused()
+        rule.onNodeWithTag(LogsTags.SEARCH_TOGGLE).assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(LogsTags.SEARCH).assertDoesNotExist()
+        assertTrue(state.search.isEmpty())
     }
 
     private companion object {

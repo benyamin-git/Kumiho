@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,8 +58,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -77,7 +76,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -99,6 +97,7 @@ import dev.benyamin.kumiho.ui.components.controlOutlineColor
 import dev.benyamin.kumiho.ui.components.glassField
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
+import dev.benyamin.kumiho.ui.components.insetBorderPath
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
@@ -245,14 +244,18 @@ fun LogsScreen(
     val listState = rememberLazyListState()
     var levelMenuOpen by remember { mutableStateOf(false) }
     var overflowOpen by remember { mutableStateOf(false) }
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(state.search.isNotEmpty()) }
     val searchFocus = remember { FocusRequester() }
-    val showSearch = searchOpen || state.search.isNotEmpty()
+    val latestActions = rememberUpdatedState(actions)
+    val showSearch = searchOpen
     val message = logsMessageText(state.message)
     val messageIsWarning = state.message == LogsMessage.CLEAR_FAILED ||
         state.message == LogsMessage.LOAD_FAILED ||
         state.message == LogsMessage.EXPORT_FAILED
 
+    LaunchedEffect(state.search) {
+        if (state.search.isNotEmpty()) searchOpen = true
+    }
     LaunchedEffect(searchOpen) {
         if (searchOpen) {
             runCatching { searchFocus.requestFocus() }
@@ -260,10 +263,14 @@ fun LogsScreen(
     }
 
     val headerItems = 2 + if (showSearch) 1 else 0
-    LaunchedEffect(state.follow, state.entries.size, showSearch) {
-        if (state.follow && state.entries.isNotEmpty()) {
-            listState.animateScrollToItem(headerItems + state.entries.lastIndex)
+    LaunchedEffect(state.follow, state.entries.size) {
+        if (!state.follow || state.entries.isEmpty() || showSearch || state.search.isNotEmpty()) {
+            return@LaunchedEffect
         }
+        val layout = listState.layoutInfo
+        val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@LaunchedEffect
+        if (lastVisible < layout.totalItemsCount - 2) return@LaunchedEffect
+        listState.animateScrollToItem(headerItems + state.entries.lastIndex)
     }
 
     val insets = LocalShellInsets.current
@@ -277,8 +284,10 @@ fun LogsScreen(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(actions) {
-                    detectVerticalDragGestures { _, _ -> actions.onFollowChange(false) }
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures { _, _ ->
+                        latestActions.value.onFollowChange(false)
+                    }
                 }
                 .testTag(LogsTags.LIST),
             contentPadding = PaddingValues(
@@ -299,9 +308,11 @@ fun LogsScreen(
                     onOverflowOpen = { overflowOpen = it },
                     searchOpen = showSearch,
                     onSearchToggle = {
-                        searchOpen = !searchOpen
-                        if (searchOpen) {
-                            actions.onClearSearch()
+                        if (showSearch) {
+                            searchOpen = false
+                            if (state.search.isNotEmpty()) actions.onClearSearch()
+                        } else {
+                            searchOpen = true
                         }
                     },
                     modifier = Modifier.padding(bottom = Dimens.Space2),
@@ -746,6 +757,11 @@ private fun HealthLine(
                 modifier = Modifier.testTag(LogsTags.HEALTH_ERRORS),
             )
             Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
                 text = PersianFormat.formatNumber(state.health.warnings.toLong(), language) + " " + warningUnit,
                 style = MaterialTheme.typography.bodySmall,
@@ -754,13 +770,13 @@ private fun HealthLine(
                 modifier = Modifier.testTag(LogsTags.HEALTH_WARNINGS),
             )
             Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                text = PersianFormat.formatNumber(state.health.entries.toLong(), language) + " " + entryUnit,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag(LogsTags.HEALTH_ENTRIES),
-            )
         }
+        Text(
+            text = PersianFormat.formatNumber(state.health.entries.toLong(), language) + " " + entryUnit,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(LogsTags.HEALTH_ENTRIES),
+        )
         state.health.latest?.let { latest ->
             Text(
                 text = stringResource(R.string.logs_health_latest, LogFormat.clock(latest)),
@@ -896,17 +912,21 @@ private fun Modifier.logConsoleRow(
         .background(fill)
         .drawWithCache {
             val stroke = 1.dp.toPx()
-            val density: Density = this
-            val outlinePath = Path().also { path ->
-                when (val outline = shape.createOutline(size, layoutDirection, density)) {
-                    is Outline.Rounded -> path.addRoundRect(outline.roundRect)
-                    is Outline.Rectangle -> path.addRect(outline.rect)
-                    is Outline.Generic -> path.addPath(outline.path)
-                }
+            val outlinePath = if (isFirst || isLast) {
+                shape.insetBorderPath(
+                    size = size,
+                    layoutDirection = layoutDirection,
+                    density = this,
+                    inset = stroke / 2f,
+                    includeTop = isFirst,
+                    includeBottom = isLast,
+                )
+            } else {
+                null
             }
             onDrawWithContent {
                 drawContent()
-                if (isFirst || isLast) {
+                if (outlinePath != null) {
                     drawPath(outlinePath, border, style = Stroke(width = stroke))
                 } else {
                     drawLine(border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
