@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -1024,22 +1023,50 @@ private fun PhoneBlockedRegionGuide(
                             PhoneOptionHeader(
                                 title = stringResource(R.string.guide_option_one),
                                 expanded = optionOneOpen,
-                                selected = true,
+                                selected = hasPass,
                                 onClick = { optionOneOpen = !optionOneOpen },
                                 tag = "guide_option_one_toggle",
                                 modifier = Modifier.testTag("guide_option_one"),
                             )
                             if (optionOneOpen) {
-                                Text(
-                                    text = stringResource(R.string.guide_prepare_done),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        start = 14.dp,
-                                        end = 14.dp,
-                                        bottom = Dimens.Space3,
-                                    ),
-                                )
+                                if (hasPass) {
+                                    Text(
+                                        text = stringResource(R.string.guide_prepare_done),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(
+                                            start = 14.dp,
+                                            end = 14.dp,
+                                            bottom = Dimens.Space3,
+                                        ),
+                                    )
+                                } else {
+                                    Column(
+                                        modifier = Modifier.padding(
+                                            start = 14.dp,
+                                            end = 14.dp,
+                                            bottom = Dimens.Space3,
+                                        ),
+                                        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
+                                    ) {
+                                        listOf(
+                                            R.string.guide_option_one_step1,
+                                            R.string.guide_option_one_step2,
+                                            R.string.guide_option_one_step3,
+                                        ).forEachIndexed { index, res ->
+                                            Text(
+                                                text = "${index + 1}. ${stringResource(res)}",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        Text(
+                                            text = stringResource(R.string.guide_option_one_note),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                             }
                             HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
                             PhoneOptionHeader(
@@ -1221,7 +1248,7 @@ private fun PhoneOptionHeader(
             imageVector = if (expanded) {
                 Icons.Filled.KeyboardArrowDown
             } else {
-                Icons.Filled.KeyboardArrowRight
+                Icons.AutoMirrored.Filled.KeyboardArrowRight
             },
             contentDescription = stringResource(
                 if (expanded) R.string.settings_collapse else R.string.settings_expand,

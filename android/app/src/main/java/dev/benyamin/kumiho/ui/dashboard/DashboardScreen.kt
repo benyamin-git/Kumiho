@@ -249,6 +249,12 @@ fun DashboardScreen(
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
+                } else if (cancel) {
+                    Icon(
+                        imageVector = Icons.Filled.Clear,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
                 } else {
                     Icon(
                         painter = painterResource(R.drawable.ic_power),

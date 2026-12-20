@@ -229,6 +229,28 @@ class DashboardScreenTest {
         assertEquals(listOf("power"), calls)
     }
 
+    @Test
+    fun aConnectingHeroDoesNotLabelThePendingTargetSaved() {
+        show(
+            DashboardState.fromService(
+                snapshot(state = STATE_CONNECTING, location = "us"),
+            ).copy(locations = LocationLoad.Ready(COUNTRIES)),
+        )
+
+        rule.onNodeWithText(text(R.string.dashboard_saved_location)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.dashboard_cancel_connect)).assertExists()
+    }
+
+    @Test
+    fun aConnectedHeroWithoutRatesWaitsHonestly() {
+        val connected = connectedState()
+        show(connected.copy(status = connected.status?.copy(rates = null)))
+
+        rule.onNodeWithText(text(R.string.dashboard_traffic_live)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.dashboard_traffic_offline)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.dashboard_traffic_waiting)).assertDoesNotExist()
+    }
+
     // ---- permission ------------------------------------------------------
 
     @Test

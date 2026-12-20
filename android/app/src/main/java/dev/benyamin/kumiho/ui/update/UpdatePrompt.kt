@@ -366,6 +366,8 @@ private fun UpdateHeader(current: UpdateState, currentVersion: String) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             if (version.isNotBlank()) {
+                val targetVersion = versionLabel(version)
+                val installed = versionLabel(currentVersion)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -379,7 +381,7 @@ private fun UpdateHeader(current: UpdateState, currentVersion: String) {
                         ),
                     ) {
                         Text(
-                            text = "v$version",
+                            text = targetVersion,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(
@@ -388,9 +390,9 @@ private fun UpdateHeader(current: UpdateState, currentVersion: String) {
                             ),
                         )
                     }
-                    if (currentVersion.isNotBlank()) {
+                    if (installed.isNotBlank() && installed != targetVersion) {
                         Text(
-                            text = stringResource(R.string.update_prompt_from, currentVersion),
+                            text = stringResource(R.string.update_prompt_from, installed),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -456,4 +458,13 @@ private fun installedVersion(context: Context): String = try {
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
 } catch (_: Exception) {
     ""
+}
+
+private fun versionLabel(version: String): String {
+    val trimmed = version.trim()
+    return when {
+        trimmed.isEmpty() -> trimmed
+        trimmed.startsWith("v") -> trimmed
+        else -> "v$trimmed"
+    }
 }

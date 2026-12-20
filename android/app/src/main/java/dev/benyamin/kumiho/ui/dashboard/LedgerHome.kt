@@ -163,6 +163,7 @@ private fun HeroLocation(state: DashboardState) {
     }
     val saved = !state.phase.active &&
         state.phase != DashboardPhase.LOADING &&
+        state.phase != DashboardPhase.CONNECTING &&
         !recommended &&
         (code != null || status?.server != null)
 
@@ -217,6 +218,7 @@ internal fun LedgerRates(
     val status = state.status
     val active = state.phase.active
     val rates = status?.rates?.takeIf { state.showTrafficCards }
+    val live = active && rates != null
     val totals = status?.totals?.takeIf { active }
 
     GlassPanel(
@@ -235,37 +237,39 @@ internal fun LedgerRates(
                     text = stringResource(R.string.dashboard_traffic_title),
                     modifier = Modifier.weight(1f),
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    val liveColor = if (active) {
-                        LocalKumihoColors.current.profit
-                    } else {
-                        MaterialTheme.colorScheme.outline
-                    }
-                    Box(
-                        modifier = if (active) {
-                            Modifier
-                                .size(6.dp)
-                                .background(liveColor, CircleShape)
+                if (!active || live) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val liveColor = if (live) {
+                            LocalKumihoColors.current.profit
                         } else {
-                            Modifier
-                                .size(7.dp)
-                                .border(1.5.dp, liveColor, CircleShape)
-                        },
-                    )
-                    Text(
-                        text = stringResource(
-                            if (active) {
-                                R.string.dashboard_traffic_live
+                            MaterialTheme.colorScheme.outline
+                        }
+                        Box(
+                            modifier = if (live) {
+                                Modifier
+                                    .size(6.dp)
+                                    .background(liveColor, CircleShape)
                             } else {
-                                R.string.dashboard_traffic_offline
+                                Modifier
+                                    .size(7.dp)
+                                    .border(1.5.dp, liveColor, CircleShape)
                             },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                        )
+                        Text(
+                            text = stringResource(
+                                if (live) {
+                                    R.string.dashboard_traffic_live
+                                } else {
+                                    R.string.dashboard_traffic_offline
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             Row(
@@ -287,7 +291,7 @@ internal fun LedgerRates(
                     modifier = Modifier.weight(1f),
                 )
             }
-            if (!active || rates == null) {
+            if (!active) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
