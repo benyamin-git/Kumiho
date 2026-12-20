@@ -82,6 +82,8 @@ object DiagnosticsTags {
     const val LOADING = "diagnostics_loading"
     const val ERROR = "diagnostics_error"
     const val HEADER = "diagnostics_header"
+    const val VERDICT = "diagnostics_verdict"
+    const val REPORT_META = "diagnostics_report_meta"
     const val SUMMARY_FAILED = "diagnostics_summary_failed"
     const val SUMMARY_WARNED = "diagnostics_summary_warned"
     const val SUMMARY_PASSED = "diagnostics_summary_passed"
@@ -399,8 +401,8 @@ private fun ServiceCard(
     val shape = MaterialTheme.shapes.medium
     val device = facts?.let { "${it.device} · SDK ${it.sdk}" }
         ?: stringResource(R.string.diagnostics_not_reported)
-    val running = facts?.serviceRunning == true
-    val notificationsAllowed = facts?.notifications == true
+    val running = facts?.serviceRunning
+    val notificationsAllowed = facts?.notifications
     val batteryOptimized = facts?.batteryOptimized
     val dns = facts?.dnsServers?.takeIf { it.isNotEmpty() }?.joinToString(", ")
         ?: stringResource(R.string.diagnostics_not_reported)
@@ -424,33 +426,49 @@ private fun ServiceCard(
             FactChipRow(
                 label = stringResource(R.string.diagnostics_row_service),
                 labelText = stringResource(
-                    if (running) R.string.diagnostics_running else R.string.diagnostics_not_running,
+                    when (running) {
+                        null -> R.string.diagnostics_not_reported
+                        true -> R.string.diagnostics_running
+                        false -> R.string.diagnostics_not_running
+                    },
                 ),
-                tone = if (running) StatusTone.Profit else StatusTone.Neutral,
+                tone = when (running) {
+                    null -> StatusTone.Neutral
+                    true -> StatusTone.Profit
+                    false -> StatusTone.Neutral
+                },
             )
             HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
             FactChipRow(
                 label = stringResource(R.string.diagnostics_row_notifications),
                 labelText = stringResource(
-                    if (notificationsAllowed) {
-                        R.string.settings_notifications_allowed
-                    } else {
-                        R.string.settings_notifications_missing
+                    when (notificationsAllowed) {
+                        null -> R.string.diagnostics_not_reported
+                        true -> R.string.settings_notifications_allowed
+                        false -> R.string.settings_notifications_missing
                     },
                 ),
-                tone = if (notificationsAllowed) StatusTone.Profit else StatusTone.Warning,
+                tone = when (notificationsAllowed) {
+                    null -> StatusTone.Neutral
+                    true -> StatusTone.Profit
+                    false -> StatusTone.Warning
+                },
             )
             HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
             FactChipRow(
                 label = stringResource(R.string.diagnostics_row_battery),
                 labelText = stringResource(
-                    if (batteryOptimized == false) {
-                        R.string.diagnostics_battery_unrestricted
-                    } else {
-                        R.string.diagnostics_battery_optimized
+                    when (batteryOptimized) {
+                        null -> R.string.diagnostics_not_reported
+                        true -> R.string.diagnostics_battery_optimized
+                        false -> R.string.diagnostics_battery_unrestricted
                     },
                 ),
-                tone = if (batteryOptimized == false) StatusTone.Profit else StatusTone.Warning,
+                tone = when (batteryOptimized) {
+                    null -> StatusTone.Neutral
+                    true -> StatusTone.Warning
+                    false -> StatusTone.Profit
+                },
             )
             HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
             FactRow(label = stringResource(R.string.diagnostics_tunnel_dns), value = dns)

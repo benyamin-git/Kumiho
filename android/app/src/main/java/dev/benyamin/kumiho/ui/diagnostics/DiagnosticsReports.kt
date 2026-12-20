@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,8 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.ui.theme.PillShape
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** At 1.2× and above the hero is still one column; check titles can wrap. */
 private const val STACKED_SCALE = 1.2f
@@ -96,6 +99,7 @@ internal fun ReportSummary(
     val passed = groups.passed.size
     val attention = groups.attention.size
     val clear = attention == 0
+    val language = LocalAppLanguage.current
     val verdict = if (clear) {
         stringResource(R.string.diagnostics_verdict_clear)
     } else {
@@ -103,10 +107,33 @@ internal fun ReportSummary(
     }
     val support = stringResource(
         R.string.diagnostics_support,
-        PersianFormat.formatNumber(passed.toLong(), LocalAppLanguage.current),
-        PersianFormat.formatNumber(attention.toLong(), LocalAppLanguage.current),
+        PersianFormat.formatNumber(passed.toLong(), language),
+        pluralStringResource(
+            R.plurals.diagnostics_attention_count,
+            attention,
+            PersianFormat.formatNumber(attention.toLong(), language),
+        ),
     )
-    val meta = stringResource(R.string.diagnostics_report_meta, report.version, report.time)
+    val zone = remember { ZoneId.systemDefault() }
+    val reportInstant = remember(report.time) { DiagnosticsReducer.reportInstant(report.time) }
+    val reportTime = if (reportInstant != null) {
+        val today = reportInstant.atZone(zone).toLocalDate() == LocalDate.now(zone)
+        if (today) {
+            stringResource(
+                R.string.diagnostics_report_today,
+                DiagnosticsReducer.reportClock(reportInstant, zone, language),
+            )
+        } else {
+            PersianFormat.formatDateTime(reportInstant.epochSecond, zone, language) ?: report.time
+        }
+    } else {
+        report.time
+    }
+    val meta = stringResource(
+        R.string.diagnostics_report_meta,
+        reportTime,
+        DiagnosticsReducer.shortVersion(report.version),
+    )
 
     KumihoCard(
         modifier = Modifier
@@ -152,6 +179,7 @@ internal fun ReportSummary(
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag(DiagnosticsTags.VERDICT),
                 )
                 Text(
                     text = support,
@@ -186,7 +214,9 @@ internal fun ReportSummary(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(DiagnosticsTags.REPORT_META),
             )
             TextButton(
                 onClick = actions.onRerun,

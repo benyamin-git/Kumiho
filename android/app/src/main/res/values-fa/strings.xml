@@ -527,7 +527,8 @@
     <string name="diagnostics_load_failed_title">عیب‌یابی به پایان نرسید</string>
     <string name="diagnostics_dismiss">بستن</string>
     <string name="diagnostics_summary_title">عیب‌یابی</string>
-    <string name="diagnostics_report_meta">Kumiho %1$s · %2$s</string>
+    <string name="diagnostics_report_meta">%1$s · %2$s</string>
+    <string name="diagnostics_report_today">امروز، %1$s</string>
     <string name="diagnostics_report_host">%1$s · %2$s</string>
     <string name="diagnostics_summary">%1$d&#160;ناموفق · %2$d&#160;هشدار · %3$d&#160;ردشده</string>
     <string name="diagnostics_group_checks">بررسی‌ها</string>
@@ -868,7 +869,11 @@
     <string name="logs_more_actions">کنش‌های بیشتر گزارش</string>
     <string name="logs_clear_log">پاک کردن گزارش</string>
     <string name="diagnostics_verdict_clear">همه‌چیز مرتب است</string>
-    <string name="diagnostics_support">%1$s موفق · %2$s نیازمند توجه</string>
+    <string name="diagnostics_support">%1$s موفق · %2$s</string>
+    <plurals name="diagnostics_attention_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">%1$s نیازمند توجه</item>
+        <item quantity="other">%1$s نیازمند توجه</item>
+    </plurals>
     <string name="diagnostics_section_passed">بررسی‌های موفق</string>
     <string name="diagnostics_section_device">سرویس و دستگاه</string>
     <string name="diagnostics_section_shortcuts">میان‌برها</string>

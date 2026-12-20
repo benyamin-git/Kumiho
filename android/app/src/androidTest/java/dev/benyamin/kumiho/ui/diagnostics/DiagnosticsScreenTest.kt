@@ -1,10 +1,14 @@
 package dev.benyamin.kumiho.ui.diagnostics
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +22,8 @@ import dev.benyamin.kumiho.ui.theme.KumihoTheme
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.SplitMode
+import java.time.Instant
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -68,8 +74,8 @@ class DiagnosticsScreenTest {
 
         rule.onNodeWithTag(DiagnosticsTags.SCREEN).assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.HEADER).assertIsDisplayed()
-        rule.onNodeWithText("Needs attention", substring = true).assertExists()
-        rule.onNodeWithText("1 passed · 1 need attention").assertExists()
+        rule.onNodeWithTag(DiagnosticsTags.VERDICT).assertTextEquals("Needs attention")
+        rule.onNodeWithText("1 passed · 1 needs attention").assertExists()
 
         scrollTo(DiagnosticsTags.CHECKS)
         rule.onNodeWithTag(DiagnosticsTags.CHECKS).assertIsDisplayed()
@@ -175,6 +181,38 @@ class DiagnosticsScreenTest {
         assertTrue(calls.contains("vpn-settings"))
         assertTrue(calls.contains("notification-settings"))
         assertTrue(calls.contains("battery-settings"))
+    }
+
+    @Test
+    fun theHeroMetaShowsTheShortVersionAndFriendlyTime() {
+        show(
+            state = readyState().copy(
+                report = REPORT.copy(
+                    version = "1.8.0 (commit abc1234, built 2026-12-20T00:00:00Z)",
+                    time = Instant.now().toString(),
+                ),
+            ),
+        )
+
+        val meta = rule.onNodeWithTag(DiagnosticsTags.REPORT_META)
+            .fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.Text)
+            .orEmpty()
+            .joinToString("") { it.text }
+        assertTrue(meta.startsWith("Today, "))
+        assertTrue(meta.contains("v1.8.0"))
+        assertFalse(meta.contains("commit"))
+    }
+
+    @Test
+    fun missingAndroidFactsAreNotReportedInsteadOfFailures() {
+        show(state = readyState().copy(facts = null))
+
+        scrollTo(DiagnosticsTags.SERVICE_CARD)
+        rule.onNodeWithText("Not running").assertDoesNotExist()
+        rule.onNodeWithText("Missing").assertDoesNotExist()
+        rule.onNodeWithText("Optimized").assertDoesNotExist()
+        rule.onAllNodesWithText("Not reported").assertCountEquals(5)
     }
 
     @Test
