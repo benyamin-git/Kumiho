@@ -259,10 +259,14 @@ data class LocationRow(
     /** Full country name, or "Recommended"; never a country code unless unknown. */
     val countryName: String get() = LocationTree.displayCountryName(country)
 
-    /** The full city name unless it is blank or repeats the country name. */
+    /** The full city name unless blank, repeating the country, or Recommended. */
     val cityName: String?
-        get() = city.name.trim()
-            .takeIf { it.isNotEmpty() && !it.equals(countryName, ignoreCase = true) }
+        get() = if (recommended) {
+            null
+        } else {
+            city.name.trim()
+                .takeIf { it.isNotEmpty() && !it.equals(countryName, ignoreCase = true) }
+        }
 
     /** `Country · City`, or just the country when the city adds nothing. */
     val title: String
@@ -328,10 +332,14 @@ data class LocationSelection(
         get() = country?.let(LocationTree::displayCountryName)
             ?: countryCode.takeIf { it.isNotBlank() }
 
-    /** The full city name unless it is blank or repeats the country name. */
+    /** The full city name unless blank, repeating the country, or Recommended. */
     val cityName: String?
-        get() = city?.name?.trim()
-            ?.takeIf { it.isNotEmpty() && !it.equals(countryName, ignoreCase = true) }
+        get() = if (recommended) {
+            null
+        } else {
+            city?.name?.trim()
+                ?.takeIf { it.isNotEmpty() && !it.equals(countryName, ignoreCase = true) }
+        }
 
     /** The canonical `host:port`, or the engine's raw address when unresolved. */
     val serverAddress: String?

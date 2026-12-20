@@ -6,12 +6,14 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -39,11 +42,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -261,113 +268,120 @@ fun SetupFlow(
     // Back is one step at a time; at the first step the system exits the app.
     BackHandler(enabled = state.step != SetupStep.CONSENT) { viewModel.back() }
 
+    val insets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+    val density = LocalDensity.current
+    val topInset = with(density) { insets.getTop(this).toDp() }
+    val chromeHeight = 64.dp
+    var actionBarHeightPx by remember { mutableStateOf(0) }
+    val contentBottom = with(density) { actionBarHeightPx.toDp() } + Dimens.Space4
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = glassPageColor(),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             GlassBackdrop()
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
-                contentAlignment = Alignment.TopCenter,
-            ) {
             Column(
                 modifier = Modifier
+                    .align(Alignment.TopCenter)
                     .widthIn(max = Dimens.ContentMaxWidth)
                     .fillMaxSize()
-                    .imePadding(),
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = Dimens.ScreenPadding,
+                        end = Dimens.ScreenPadding,
+                        top = topInset + chromeHeight + Dimens.Space4,
+                        bottom = contentBottom,
+                    ),
             ) {
-                SetupBar(
-                    state = state,
-                    onBack = { viewModel.back() },
-                )
-                StepIndicator(step = state.step)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(
-                            start = Dimens.ScreenPadding,
-                            end = Dimens.ScreenPadding,
-                            top = Dimens.Space4,
-                            bottom = Dimens.Space6,
-                        ),
-                ) {
-                    when (state.step) {
-                        SetupStep.CONSENT -> ConsentStep(
-                            languagePreference = state.languagePreference,
-                            effectiveLanguage = state.effectiveLanguage,
-                            languageBusy = state.languageBusy,
-                            languageError = state.languageError,
-                            onLanguageSelected = onLanguageSelected,
-                            onRetryLanguage = onRetryLanguage,
-                        )
-                        SetupStep.SIGN_IN -> SignInStep(
-                            state = state.signIn,
-                            notice = state.notice,
-                            browser = state.browser,
-                            browserPasteOpen = state.browserPasteOpen,
-                            browserPasteValue = state.browserPasteValue,
-                            browserPasteError = state.browserPasteError,
-                            browserPasteMessage = state.browserPasteMessage,
-                            browserSubmitting = state.browserSubmitting,
-                            browserFallback = state.browserFallback,
-                            onBrowser = viewModel::startBrowser,
-                            onOpenBrowser = viewModel::openBrowser,
-                            onToggleBrowserPaste = viewModel::toggleBrowserPaste,
-                            onBrowserPasteChange = viewModel::setBrowserPasteValue,
-                            onBrowserPasteSubmit = viewModel::submitBrowserPaste,
-                            onUsePassword = viewModel::cancelBrowser,
-                            onCancelBrowser = viewModel::cancelBrowser,
-                            onSubmitEmail = viewModel::submitEmail,
-                            onSubmitPassword = viewModel::submitPassword,
-                            onSubmitCode = viewModel::submitCode,
-                            onSubmitCaptcha = viewModel::submitCaptcha,
-                            onCaptchaBrowser = viewModel::submitCaptchaBrowser,
-                            onRecheck = viewModel::recheckEmailLink,
-                            onResendCode = viewModel::resendCode,
-                        )
-                        SetupStep.PERMISSIONS -> PermissionsStep(
-                            permissions = state.permissions,
-                            onRequestVpn = requestVpn,
-                            onRequestNotifications = requestNotifications,
-                            onOpenNotificationSettings = openNotificationSettings,
-                        )
-                        SetupStep.ALWAYS_ON -> AlwaysOnStep(
-                            alwaysOn = state.alwaysOn,
-                            lockdown = state.lockdown,
-                            canConnectNow = state.canConnectNow,
-                            signedIn = state.signedIn,
-                            vpnConsentGranted = state.permissions.vpnConsentGranted,
-                            onOpenVpnSettings = openVpnSettings,
-                        )
-                    }
+                when (state.step) {
+                    SetupStep.CONSENT -> ConsentStep(
+                        languagePreference = state.languagePreference,
+                        effectiveLanguage = state.effectiveLanguage,
+                        languageBusy = state.languageBusy,
+                        languageError = state.languageError,
+                        onLanguageSelected = onLanguageSelected,
+                        onRetryLanguage = onRetryLanguage,
+                    )
+                    SetupStep.SIGN_IN -> SignInStep(
+                        state = state.signIn,
+                        notice = state.notice,
+                        browser = state.browser,
+                        browserPasteOpen = state.browserPasteOpen,
+                        browserPasteValue = state.browserPasteValue,
+                        browserPasteError = state.browserPasteError,
+                        browserPasteMessage = state.browserPasteMessage,
+                        browserSubmitting = state.browserSubmitting,
+                        browserFallback = state.browserFallback,
+                        onBrowser = viewModel::startBrowser,
+                        onOpenBrowser = viewModel::openBrowser,
+                        onToggleBrowserPaste = viewModel::toggleBrowserPaste,
+                        onBrowserPasteChange = viewModel::setBrowserPasteValue,
+                        onBrowserPasteSubmit = viewModel::submitBrowserPaste,
+                        onUsePassword = viewModel::cancelBrowser,
+                        onCancelBrowser = viewModel::cancelBrowser,
+                        onSubmitEmail = viewModel::submitEmail,
+                        onSubmitPassword = viewModel::submitPassword,
+                        onSubmitCode = viewModel::submitCode,
+                        onSubmitCaptcha = viewModel::submitCaptcha,
+                        onCaptchaBrowser = viewModel::submitCaptchaBrowser,
+                        onRecheck = viewModel::recheckEmailLink,
+                        onResendCode = viewModel::resendCode,
+                    )
+                    SetupStep.PERMISSIONS -> PermissionsStep(
+                        permissions = state.permissions,
+                        onRequestVpn = requestVpn,
+                        onRequestNotifications = requestNotifications,
+                        onOpenNotificationSettings = openNotificationSettings,
+                    )
+                    SetupStep.ALWAYS_ON -> AlwaysOnStep(
+                        alwaysOn = state.alwaysOn,
+                        lockdown = state.lockdown,
+                        canConnectNow = state.canConnectNow,
+                        signedIn = state.signedIn,
+                        vpnConsentGranted = state.permissions.vpnConsentGranted,
+                        onOpenVpnSettings = openVpnSettings,
+                    )
                 }
-                // The required tick is part of the fixed bottom action, not
-                // the scrollable copy, so a disabled Continue is never shown
-                // without the tick that enables it in view.
-                val consentRow: (@Composable () -> Unit)? =
-                    if (state.step == SetupStep.CONSENT) {
-                        {
-                            ConsentTickRow(
-                                accepted = state.consentAccepted,
-                                onAcceptedChange = viewModel::setConsentAccepted,
-                                modifier = Modifier.padding(bottom = Dimens.Space2),
-                            )
-                        }
-                    } else {
-                        null
+            }
+
+            SetupTopChrome(
+                state = state,
+                onBack = { viewModel.back() },
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+
+            // The required tick is part of the fixed bottom action, not the
+            // scrollable copy, so a disabled Continue is never shown without
+            // the tick that enables it in view.
+            val consentRow: (@Composable () -> Unit)? =
+                if (state.step == SetupStep.CONSENT) {
+                    {
+                        ConsentTickRow(
+                            accepted = state.consentAccepted,
+                            onAcceptedChange = viewModel::setConsentAccepted,
+                            modifier = Modifier.padding(bottom = Dimens.Space2),
+                        )
                     }
+                } else {
+                    null
+                }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { actionBarHeightPx = it.height },
+            ) {
                 SetupActions(
                     state = state,
                     consentRow = consentRow,
+                    onBack = { viewModel.back() },
                     onContinue = viewModel::next,
                     onFinish = { viewModel.finish(connectNow = false) },
                     onConnectNow = { viewModel.finish(connectNow = true) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            }
             }
         }
     }
@@ -389,7 +403,36 @@ fun SetupFlow(
     }
 }
 
-/** The 64dp top bar: back when there is a previous step, the title and the count. */
+/** The 64dp glass setup chrome: 48dp bar + 16dp segmented progress track. */
+@Composable
+private fun SetupTopChrome(
+    state: SetupState,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val barInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .glassChrome(
+                edge = ChromeEdge.Bottom,
+                end = true,
+                stackLift = true,
+                source = GlassSource.Panel,
+                fallback = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
+            .windowInsetsPadding(
+                barInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            ),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SetupBar(state = state, onBack = onBack)
+            StepIndicator(step = state.step)
+        }
+    }
+}
+
+/** The 48dp top bar: optional back, Set up Kumiho and the step position. */
 @Composable
 private fun SetupBar(
     state: SetupState,
@@ -398,7 +441,7 @@ private fun SetupBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(Dimens.TopBarHeight)
+            .height(48.dp)
             .padding(horizontal = Dimens.Space2)
             .testTag(SetupTags.TOP_BAR),
         verticalAlignment = Alignment.CenterVertically,
@@ -418,30 +461,29 @@ private fun SetupBar(
                 )
             }
         }
-        Column(
+        Text(
+            text = stringResource(R.string.setup_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = if (canGoBack) Dimens.Space1 else Dimens.Space2),
-        ) {
-            Text(
-                text = stringResource(R.string.setup_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.setup_step_position, state.step.number),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        )
+        Text(
+            text = stringResource(R.string.setup_step_position, state.step.number),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.padding(end = Dimens.Space2),
+        )
     }
 }
 
 /**
- * The step indicator. The numbers are the real sequence (Ban 11 carve-out:
- * this is a genuine ordered flow), the current step is marked by a filled
- * badge and a heavier label as well as the accent, and the whole row reads as
- * one accessible sentence.
+ * The thin segmented progress track. The numbers stay in the accessible
+ * description; the visual is four bars, filled up to and including the
+ * current step.
  */
 @Composable
 private fun StepIndicator(step: SetupStep) {
@@ -453,73 +495,28 @@ private fun StepIndicator(step: SetupStep) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2)
+            .height(16.dp)
+            .padding(horizontal = Dimens.ScreenPadding)
             .testTag(SetupTags.STEP_INDICATOR)
             .clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         SetupStep.entries.forEach { entry ->
-            StepBadge(
-                step = entry,
-                current = entry == step,
-                modifier = Modifier.weight(1f),
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(4.dp)
+                    .background(
+                        color = if (step.number >= entry.number) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                        shape = PillShape,
+                    ),
             )
         }
-    }
-}
-
-@Composable
-private fun StepBadge(
-    step: SetupStep,
-    current: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
-    ) {
-        Surface(
-            shape = PillShape,
-            color = if (current) MaterialTheme.colorScheme.primary else Color.Transparent,
-            border = BorderStroke(
-                1.dp,
-                if (current) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                },
-            ),
-            modifier = Modifier.size(24.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = if (LocalAppLanguage.current == dev.benyamin.kumiho.data.AppLanguage.PERSIAN) {
-                        PersianFormat.formatNumber(step.number.toLong())
-                    } else {
-                        step.number.toString()
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (current) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        }
-        Text(
-            text = stepLabel(step),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (current) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-        )
     }
 }
 
@@ -541,20 +538,27 @@ private fun stepLabel(step: SetupStep): String = stringResource(
 @Composable
 private fun SetupActions(
     state: SetupState,
+    onBack: () -> Unit,
     onContinue: () -> Unit,
     onFinish: () -> Unit,
     onConnectNow: () -> Unit,
     consentRow: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
+    val barInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
     Surface(
         color = Color.Transparent,
-        modifier = Modifier.glassChrome(
-            edge = ChromeEdge.Top,
-            end = true,
-            stackLift = true,
-            source = GlassSource.Panel,
-            fallback = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        modifier = modifier
+            .glassChrome(
+                edge = ChromeEdge.Top,
+                end = true,
+                stackLift = true,
+                source = GlassSource.Panel,
+                fallback = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
+            .windowInsetsPadding(
+                barInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+            ),
     ) {
         Column(
             modifier = Modifier
@@ -595,26 +599,31 @@ private fun SetupActions(
             }
             if (state.step == SetupStep.ALWAYS_ON) {
                 if (state.canConnectNow) {
-                    Button(
-                        shape = MaterialTheme.shapes.small,
-                        onClick = onConnectNow,
-                        enabled = !state.finishing,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = Dimens.ControlHeight)
-                            .testTag(SetupTags.CONNECT_NOW),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                     ) {
-                        Text(stringResource(R.string.setup_finish_connect))
-                    }
-                    TextButton(
-                        onClick = onFinish,
-                        enabled = !state.finishing,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = Dimens.TouchTarget)
-                            .testTag(SetupTags.FINISH),
-                    ) {
-                        Text(stringResource(R.string.setup_finish_without_connect))
+                        TextButton(
+                            onClick = onFinish,
+                            enabled = !state.finishing,
+                            modifier = Modifier
+                                .heightIn(min = Dimens.TouchTarget)
+                                .testTag(SetupTags.FINISH),
+                        ) {
+                            Text(stringResource(R.string.setup_finish_without_connect))
+                        }
+                        Button(
+                            shape = MaterialTheme.shapes.small,
+                            onClick = onConnectNow,
+                            enabled = !state.finishing,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 52.dp)
+                                .testTag(SetupTags.CONNECT_NOW),
+                        ) {
+                            Text(stringResource(R.string.setup_finish_connect))
+                        }
                     }
                 } else {
                     Button(
@@ -623,23 +632,40 @@ private fun SetupActions(
                         enabled = !state.finishing,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = Dimens.ControlHeight)
+                            .heightIn(min = 52.dp)
                             .testTag(SetupTags.FINISH),
                     ) {
                         Text(stringResource(R.string.setup_finish))
                     }
                 }
             } else {
-                Button(
-                    shape = MaterialTheme.shapes.small,
-                    onClick = onContinue,
-                    enabled = state.canContinue && !state.finishing,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Dimens.ControlHeight)
-                        .testTag(SetupTags.CONTINUE),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                 ) {
-                    Text(stringResource(R.string.setup_continue))
+                    if (state.step != SetupStep.CONSENT) {
+                        TextButton(
+                            onClick = onBack,
+                            enabled = !state.finishing,
+                            modifier = Modifier
+                                .heightIn(min = Dimens.TouchTarget)
+                                .testTag(SetupTags.QUIET_BACK),
+                        ) {
+                            Text(stringResource(R.string.setup_back))
+                        }
+                    }
+                    Button(
+                        shape = MaterialTheme.shapes.small,
+                        onClick = onContinue,
+                        enabled = state.canContinue && !state.finishing,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
+                            .testTag(SetupTags.CONTINUE),
+                    ) {
+                        Text(stringResource(R.string.setup_continue))
+                    }
                 }
             }
         }

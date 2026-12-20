@@ -1,0 +1,11 @@
+{
+  "name": "mockup-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "shots": "node shot.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

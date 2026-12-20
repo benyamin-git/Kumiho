@@ -3,6 +3,8 @@ package dev.benyamin.kumiho.ui.guide
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,7 +28,7 @@ class BlockedRegionGuideTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun show(state: BlockedRegionGuideState) {
+    private fun show(state: BlockedRegionGuideState, phoneSheet: Boolean = false) {
         rule.setContent {
             KumihoTheme(
                 colors = PaletteMapping.fromJson(
@@ -51,6 +53,7 @@ class BlockedRegionGuideTest {
                         onSaveRelayToken = { calls += "save-token" },
                         onTestRelay = { calls += "test-relay" },
                     ),
+                    phoneSheet = phoneSheet,
                 )
             }
         }
@@ -135,6 +138,69 @@ class BlockedRegionGuideTest {
 
         rule.onNodeWithText("The pass expired").assertIsDisplayed()
         rule.onNodeWithTag("guide_prepare").assertIsDisplayed()
+        rule.onNodeWithTag("guide_connect").assertDoesNotExist()
+    }
+
+    @Test
+    fun phoneSheetShowsThePreparedOptionOnlyWhenThePassIsReady() {
+        show(readyState(), phoneSheet = true)
+
+        rule.onNodeWithTag("guide_sheet").assertIsDisplayed()
+        rule.onNodeWithTag("guide_connect").assertExists()
+        rule.onNodeWithText("Selected").assertExists()
+        rule.onNodeWithText("Prepared. The server list, profile and pass are ready.").assertExists()
+    }
+
+    @Test
+    fun phoneSheetWithoutAPassShowsTheStepsInsteadOfPrepared() {
+        show(
+            readyState().copy(
+                remainingSeconds = 0,
+                status = readyState().status?.copy(passExpires = 0L),
+            ),
+            phoneSheet = true,
+        )
+
+        rule.onNodeWithText("Selected").assertDoesNotExist()
+        rule.onNodeWithText("Prepared. The server list, profile and pass are ready.").assertDoesNotExist()
+        rule.onAllNodesWithText("Choose Prepare.", substring = true).onFirst().assertExists()
+        rule.onNodeWithTag("guide_prepare").assertExists()
+        rule.onNodeWithTag("guide_connect").assertDoesNotExist()
+    }
+
+    @Test
+    fun phoneSheetExpiredPassShowsStepsNotPrepared() {
+        show(
+            readyState().copy(
+                remainingSeconds = 0,
+                status = readyState().status?.copy(passExpires = 1L),
+            ),
+            phoneSheet = true,
+        )
+
+        rule.onNodeWithText("The pass expired").assertExists()
+        rule.onNodeWithText("Selected").assertDoesNotExist()
+        rule.onNodeWithText("Prepared. The server list, profile and pass are ready.").assertDoesNotExist()
+        rule.onNodeWithText("Choose Prepare.", substring = true).assertExists()
+        rule.onNodeWithTag("guide_prepare").assertExists()
+        rule.onNodeWithTag("guide_connect").assertDoesNotExist()
+    }
+
+    @Test
+    fun phoneSheetSignedOutShowsStepsNotPrepared() {
+        show(
+            readyState().copy(
+                remainingSeconds = 0,
+                status = readyState().status?.copy(authenticated = false, passExpires = 0L),
+            ),
+            phoneSheet = true,
+        )
+
+        rule.onNodeWithText("Sign in to continue").assertExists()
+        rule.onNodeWithText("Selected").assertDoesNotExist()
+        rule.onNodeWithText("Prepared. The server list, profile and pass are ready.").assertDoesNotExist()
+        rule.onNodeWithText("Sign in to Kumiho", substring = true).assertExists()
+        rule.onNodeWithTag("guide_prepare").assertExists()
         rule.onNodeWithTag("guide_connect").assertDoesNotExist()
     }
 

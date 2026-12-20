@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho phone redesign — Logs + Diagnostics</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+/* ============================================================
+   Area C — Logs + Diagnostics (scoped: log- / diag-)
+   ============================================================ */
+.log-ico, .diag-ico { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.log-sb { height: 12px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.log-sb-signal { width: 16px; }
+.log-sb-wifi { width: 16px; }
+.log-sb-battery { width: 24px; }
+
+/* ---------------- Logs ---------------- */
+.log-page { gap: 6px; }
+.log-page.log-page-scrolled { padding: 66px 16px 0; gap: 0; }
+.log-toolbar { flex: 0 0 48px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.log-level { flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 10px 0 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--on-surface); appearance: none; text-align: start; }
+.log-level-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-level-chev { width: 16px; height: 16px; flex: 0 0 16px; color: var(--text-2); }
+.log-level[aria-expanded="true"] { border-color: var(--primary); }
+.log-level[aria-expanded="true"] .log-level-chev { transform: rotate(180deg); color: var(--primary); }
+.log-iconbtn { width: 48px; height: 48px; flex: 0 0 48px; padding: 0; border-radius: 8px; display: grid; place-items: center; color: var(--on-surface); appearance: none; }
+.log-iconbtn .log-ico { width: 20px; height: 20px; }
+.log-follow { flex: 0 0 auto; height: 48px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; color: var(--on-surface); appearance: none; }
+.log-follow .log-ico { width: 16px; height: 16px; }
+.log-follow-on { background-color: var(--primary); background-image: none; border-color: var(--primary); box-shadow: none; color: var(--on-primary); }
+.log-health { flex: 0 0 16px; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; white-space: nowrap; color: var(--text-2); }
+.log-counts { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.log-err { color: var(--loss); font-weight: 500; }
+.log-warn { color: var(--warning); font-weight: 500; }
+.log-entries { color: var(--text-2); }
+.log-latest { flex: 0 0 auto; color: var(--text-2); }
+.log-console { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background-color: var(--surface-1); border: 1px solid var(--outline-variant); border-radius: 12px; overflow: hidden; }
+.log-console-scrolled { border-top: 0; border-bottom: 0; border-radius: 0; }
+.log-row { appearance: none; flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 10px 12px; border: 0; background: transparent; color: var(--on-surface); text-align: start; font: inherit; cursor: pointer; }
+.log-row + .log-row { border-top: 1px solid var(--outline-soft); }
+.log-row:last-child { padding-bottom: 8px; }
+.log-row:focus-visible { outline-offset: -2px; }
+.log-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.log-time { flex: 0 0 auto; color: var(--text-2); }
+.log-level-word { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; letter-spacing: 0; }
+.log-level-word .log-ico { width: 12px; height: 12px; stroke-width: 2.2; }
+.log-level-warn { color: var(--warning); }
+.log-level-error { color: var(--loss); }
+.log-level-info { color: var(--text-2); }
+.log-tag { margin-inline-start: auto; flex: 0 1 auto; min-width: 0; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-msg { color: var(--on-surface); overflow-wrap: anywhere; }
+.log-menu { top: 160px; left: 16px; width: 200px; }
+
+/* ---------------- Diagnostics ---------------- */
+.diag-page { gap: 6px; }
+.diag-hero { flex: 0 0 auto; display: flex; flex-direction: column; padding: 10px 14px 8px; }
+.diag-hero-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.diag-hero-tile { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; display: grid; place-items: center; background-color: var(--primary-container); color: var(--on-primary-container); }
+.diag-hero-tile .diag-ico { width: 22px; height: 22px; }
+.diag-hero-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.diag-verdict { margin: 0; color: var(--primary); }
+.diag-support { margin: 0; color: var(--on-surface); }
+.diag-hero-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.diag-stamp { color: var(--text-2); white-space: nowrap; }
+.diag-rerun { appearance: none; position: relative; flex: 0 0 auto; height: 32px; margin-inline-end: -8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--primary); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.diag-rerun .diag-ico { width: 16px; height: 16px; }
+.diag-rerun::after { content: ""; position: absolute; inset: -8px -4px; }
+.diag-section { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+.diag-head { min-height: 16px; padding: 0 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.diag-head-title { margin: 0; }
+.diag-passed { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.diag-pass { appearance: none; position: relative; height: 44px; min-width: 0; padding: 0 10px; border: 0; background: transparent; color: var(--on-surface); display: flex; align-items: center; gap: 6px; text-align: start; cursor: pointer; }
+.diag-pass::after { content: ""; position: absolute; inset: -2px 0; }
+.diag-pass:nth-child(odd) { border-inline-end: 1px solid var(--outline-soft); }
+.diag-pass:not(:nth-last-child(-n+2)) { border-bottom: 1px solid var(--outline-soft); }
+.diag-pass:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.diag-pass-check { width: 16px; height: 16px; flex: 0 0 16px; color: var(--profit); }
+.diag-pass-title { flex: 1 1 auto; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag-pass-chev { width: 14px; height: 14px; flex: 0 0 14px; color: var(--text-2); }
+.diag-facts { display: flex; flex-direction: column; overflow: hidden; }
+.diag-fact { min-height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.diag-fact + .diag-fact { border-top: 1px solid var(--outline-soft); }
+.diag-fact-label { flex: 0 0 auto; color: var(--text-2); white-space: nowrap; }
+.diag-fact-value { min-width: 0; color: var(--on-surface); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag-chip { gap: 4px; }
+.diag-chip .diag-ico { width: 12px; height: 12px; stroke-width: 2.2; }
+.diag-chip-profit { border-color: color-mix(in srgb, var(--profit) 42%, var(--outline-variant)); background-color: color-mix(in srgb, var(--profit) 10%, transparent); }
+.diag-chip-loss { border-color: color-mix(in srgb, var(--loss) 42%, var(--outline-variant)); background-color: color-mix(in srgb, var(--loss) 10%, transparent); }
+.diag-chip-warning { border-color: color-mix(in srgb, var(--warning) 42%, var(--outline-variant)); background-color: color-mix(in srgb, var(--warning) 10%, transparent); }
+.diag-links { display: flex; flex-direction: column; overflow: hidden; }
+.diag-link { appearance: none; position: relative; height: 48px; padding: 0 10px 0 8px; border: 0; background: transparent; color: var(--on-surface); display: flex; align-items: center; gap: 10px; text-align: start; cursor: pointer; }
+.diag-link + .diag-link { border-top: 1px solid var(--outline-soft); }
+.diag-link:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.diag-link-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); }
+.diag-link-icon .diag-ico { width: 18px; height: 18px; }
+.diag-link-title { flex: 1 1 auto; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag-link-meta { flex: 0 0 auto; color: var(--text-2); white-space: nowrap; }
+.diag-link-chev { width: 16px; height: 16px; flex: 0 0 16px; color: var(--text-2); }
+.diag-issues { display: flex; flex-direction: column; gap: 8px; }
+.diag-issue { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.diag-issue-loss { border-color: color-mix(in srgb, var(--loss) 45%, var(--outline-variant)); }
+.diag-issue-warn { border-color: color-mix(in srgb, var(--warning) 45%, var(--outline-variant)); }
+.diag-issue-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.diag-issue-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; display: grid; place-items: center; }
+.diag-issue-icon .diag-ico { width: 18px; height: 18px; }
+.diag-issue-loss .diag-issue-icon { color: var(--loss); background-color: color-mix(in srgb, var(--loss) 14%, var(--surface-2)); }
+.diag-issue-warn .diag-issue-icon { color: var(--warning); background-color: color-mix(in srgb, var(--warning) 14%, var(--surface-2)); }
+.diag-issue-title { margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag-issue-body { margin: 0; color: var(--on-surface); }
+.diag-fix { appearance: none; position: relative; align-self: flex-start; height: 36px; padding: 0 12px; border: 1px solid var(--outline-variant); border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; color: var(--primary); cursor: pointer; }
+.diag-fix .diag-ico { width: 14px; height: 14px; }
+.diag-fix::after { content: ""; position: absolute; inset: -6px -4px; }
+.diag-fix:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<span class="sr-only fa" lang="fa" aria-hidden="true">تنظیمات</span>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">
+  <defs>
+    <symbol id="log-sym-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+    <symbol id="log-sym-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="log-sym-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="log-sym-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="log-sym-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="log-sym-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="log-sym-pause" viewBox="0 0 24 24"><path d="M8.5 5v14" stroke-width="3"/><path d="M15.5 5v14" stroke-width="3"/></symbol>
+    <symbol id="log-sym-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="log-sym-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="log-sym-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="log-sym-warn" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9.5v5"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="log-sym-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="log-sym-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.2V21h13V9.2"/><path d="M9.5 21v-6.5h5V21"/></symbol>
+    <symbol id="log-sym-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.7 5.6 3.7 9s-1.3 6.5-3.7 9c-2.4-2.5-3.7-5.6-3.7-9S9.6 5.5 12 3Z"/></symbol>
+    <symbol id="log-sym-signal" viewBox="0 0 16 12"><rect x="0" y="8" width="2.4" height="4" rx=".6" fill="currentColor" stroke="none"/><rect x="4.3" y="5.8" width="2.4" height="6.2" rx=".6" fill="currentColor" stroke="none"/><rect x="8.6" y="3.4" width="2.4" height="8.6" rx="1" fill="currentColor" stroke="none"/><rect x="12.9" y="1" width="2.4" height="11" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="log-sym-wifi" viewBox="0 0 18 13"><path d="M1.5 4.6a10.6 10.6 0 0 1 15 0"/><path d="M4.4 7.4a6.5 6.5 0 0 1 9.2 0"/><path d="M7.2 10.1a2.6 2.6 0 0 1 3.6 0"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="log-sym-battery" viewBox="0 0 24 12"><rect x="1" y="2" width="18" height="8" rx="2"/><path d="M22 4.5v3"/><rect x="3" y="4" width="13" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="diag-sym-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.7 2.7L16 9.2"/></symbol>
+    <symbol id="diag-sym-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5"/><path d="M12.5 15H16"/></symbol>
+    <symbol id="diag-sym-split" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2.2c0 2 2.2 3.2 4.4 4.2"/><path d="M18 7v2.2c0 2-2.2 3.2-4.4 4.2"/><path d="M12 13.4V17"/></symbol>
+    <symbol id="diag-sym-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  </defs>
+</svg>
+<section class="screen frame-android theme-light accent-blue" data-screen="16-logs-light" aria-label="Logs, Light theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page">
+        <div class="log-toolbar" role="toolbar" aria-label="Log controls">
+          <button class="log-level glass-field control-border ty-label-lg" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="log-level-label">All levels</span>
+            <svg class="log-ico log-level-chev" aria-hidden="true"><use href="#log-sym-chevron-down"/></svg>
+          </button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="Search the log">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-search"/></svg>
+          </button>
+          <button class="log-follow glass-field control-border log-follow-on ty-label-lg" type="button" aria-pressed="true"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-check"/></svg><span>Following</span></button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="More log actions" aria-haspopup="menu" aria-expanded="false">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg>
+          </button>
+        </div>
+        <p class="log-health ty-body-sm">
+          <span class="log-counts"><span class="log-err">3 errors</span> · <span class="log-warn">193 warnings</span> · <span class="log-entries">315 entries</span></span>
+          <span class="log-latest">Latest 12:55:02</span>
+        </p>
+        <section class="log-console" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:54:41 INFO route: New York · United States · 42 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:41</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">route</span>
+            </span>
+            <span class="log-msg ty-body">New York · United States · 42 ms</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN tunnel: handshake stalled · retrying CONNECT">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">handshake stalled · retrying CONNECT</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: CONNECT edge.example.net:443 · 200">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 · 200</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: TUN up · 10.8.0.2 · MTU 1500">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">TUN up · 10.8.0.2 · MTU 1500</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:44 INFO dns: resolver ready · AAAA empty">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:44</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver ready · AAAA empty</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:47 ERROR exitcheck: exit IP mismatch · 198.51.100.24">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:47</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit IP mismatch · 198.51.100.24</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:49 INFO exitcheck: exit check ok · 203.0.113.7">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:49</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit check ok · 203.0.113.7</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:55 INFO settings: allow_locked off · relay not set">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:55</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">allow_locked off · relay not set</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:55:02 INFO watchdog: health ok · 38 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:55:02</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">health ok · 38 ms</span>
+          </button>
+        </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="17-logs-dark" aria-label="Logs, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page">
+        <div class="log-toolbar" role="toolbar" aria-label="Log controls">
+          <button class="log-level glass-field control-border ty-label-lg" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="log-level-label">All levels</span>
+            <svg class="log-ico log-level-chev" aria-hidden="true"><use href="#log-sym-chevron-down"/></svg>
+          </button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="Search the log">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-search"/></svg>
+          </button>
+          <button class="log-follow glass-field control-border log-follow-on ty-label-lg" type="button" aria-pressed="true"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-check"/></svg><span>Following</span></button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="More log actions" aria-haspopup="menu" aria-expanded="false">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg>
+          </button>
+        </div>
+        <p class="log-health ty-body-sm">
+          <span class="log-counts"><span class="log-err">3 errors</span> · <span class="log-warn">193 warnings</span> · <span class="log-entries">315 entries</span></span>
+          <span class="log-latest">Latest 12:55:02</span>
+        </p>
+        <section class="log-console" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:54:41 INFO route: New York · United States · 42 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:41</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">route</span>
+            </span>
+            <span class="log-msg ty-body">New York · United States · 42 ms</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN tunnel: handshake stalled · retrying CONNECT">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">handshake stalled · retrying CONNECT</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: CONNECT edge.example.net:443 · 200">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 · 200</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: TUN up · 10.8.0.2 · MTU 1500">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">TUN up · 10.8.0.2 · MTU 1500</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:44 INFO dns: resolver ready · AAAA empty">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:44</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver ready · AAAA empty</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:47 ERROR exitcheck: exit IP mismatch · 198.51.100.24">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:47</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit IP mismatch · 198.51.100.24</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:49 INFO exitcheck: exit check ok · 203.0.113.7">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:49</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit check ok · 203.0.113.7</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:55 INFO settings: allow_locked off · relay not set">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:55</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">allow_locked off · relay not set</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:55:02 INFO watchdog: health ok · 38 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:55:02</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">health ok · 38 ms</span>
+          </button>
+        </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-oled accent-blue" data-screen="18-logs-oled" aria-label="Logs, OLED theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page">
+        <div class="log-toolbar" role="toolbar" aria-label="Log controls">
+          <button class="log-level glass-field control-border ty-label-lg" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="log-level-label">All levels</span>
+            <svg class="log-ico log-level-chev" aria-hidden="true"><use href="#log-sym-chevron-down"/></svg>
+          </button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="Search the log">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-search"/></svg>
+          </button>
+          <button class="log-follow glass-field control-border log-follow-on ty-label-lg" type="button" aria-pressed="true"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-check"/></svg><span>Following</span></button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="More log actions" aria-haspopup="menu" aria-expanded="false">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg>
+          </button>
+        </div>
+        <p class="log-health ty-body-sm">
+          <span class="log-counts"><span class="log-err">3 errors</span> · <span class="log-warn">193 warnings</span> · <span class="log-entries">315 entries</span></span>
+          <span class="log-latest">Latest 12:55:02</span>
+        </p>
+        <section class="log-console" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:54:41 INFO route: New York · United States · 42 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:41</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">route</span>
+            </span>
+            <span class="log-msg ty-body">New York · United States · 42 ms</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN tunnel: handshake stalled · retrying CONNECT">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">handshake stalled · retrying CONNECT</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: CONNECT edge.example.net:443 · 200">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 · 200</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: TUN up · 10.8.0.2 · MTU 1500">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">TUN up · 10.8.0.2 · MTU 1500</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:44 INFO dns: resolver ready · AAAA empty">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:44</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver ready · AAAA empty</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:47 ERROR exitcheck: exit IP mismatch · 198.51.100.24">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:47</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit IP mismatch · 198.51.100.24</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:49 INFO exitcheck: exit check ok · 203.0.113.7">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:49</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit check ok · 203.0.113.7</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:55 INFO settings: allow_locked off · relay not set">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:55</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">allow_locked off · relay not set</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:55:02 INFO watchdog: health ok · 38 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:55:02</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">health ok · 38 ms</span>
+          </button>
+        </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="19-logs-level-menu-dark" aria-label="Logs, level menu open, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page">
+        <div class="log-toolbar" role="toolbar" aria-label="Log controls">
+          <button class="log-level glass-field control-border ty-label-lg" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="log-level-menu-19">
+            <span class="log-level-label">All levels</span>
+            <svg class="log-ico log-level-chev" aria-hidden="true"><use href="#log-sym-chevron-down"/></svg>
+          </button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="Search the log">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-search"/></svg>
+          </button>
+          <button class="log-follow glass-field control-border log-follow-on ty-label-lg" type="button" aria-pressed="true"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-check"/></svg><span>Following</span></button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="More log actions" aria-haspopup="menu" aria-expanded="false">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg>
+          </button>
+        </div>
+        <p class="log-health ty-body-sm">
+          <span class="log-counts"><span class="log-err">3 errors</span> · <span class="log-warn">193 warnings</span> · <span class="log-entries">315 entries</span></span>
+          <span class="log-latest">Latest 12:55:02</span>
+        </p>
+        <section class="log-console" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:54:41 INFO route: New York · United States · 42 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:41</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">route</span>
+            </span>
+            <span class="log-msg ty-body">New York · United States · 42 ms</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:42 WARN tunnel: handshake stalled · retrying CONNECT">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:42</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">handshake stalled · retrying CONNECT</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: CONNECT edge.example.net:443 · 200">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 · 200</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:43 INFO tunnel: TUN up · 10.8.0.2 · MTU 1500">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:43</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">TUN up · 10.8.0.2 · MTU 1500</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:44 INFO dns: resolver ready · AAAA empty">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:44</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver ready · AAAA empty</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:47 ERROR exitcheck: exit IP mismatch · 198.51.100.24">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:47</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit IP mismatch · 198.51.100.24</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:49 INFO exitcheck: exit check ok · 203.0.113.7">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:49</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit check ok · 203.0.113.7</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:55 INFO settings: allow_locked off · relay not set">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:55</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">allow_locked off · relay not set</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:55:02 INFO watchdog: health ok · 38 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:55:02</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">health ok · 38 ms</span>
+          </button>
+        </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="menu log-menu" id="log-level-menu-19" role="listbox" aria-label="Log level">
+            <button class="menu-item is-selected" type="button" role="option" aria-selected="true"><span>All levels</span><svg class="log-ico menu-check" aria-hidden="true"><use href="#log-sym-check"/></svg></button>
+            <button class="menu-item" type="button" role="option" aria-selected="false"><span>Debug</span></button>
+            <button class="menu-item" type="button" role="option" aria-selected="false"><span>Info</span></button>
+            <button class="menu-item" type="button" role="option" aria-selected="false"><span>Warn</span></button>
+            <button class="menu-item" type="button" role="option" aria-selected="false"><span>Error</span></button>
+    </div>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="20-logs-problems-dark" aria-label="Logs, Warn and Error filter, paused, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page">
+        <div class="log-toolbar" role="toolbar" aria-label="Log controls">
+          <button class="log-level glass-field control-border ty-label-lg" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="log-level-label">Warn + Error</span>
+            <svg class="log-ico log-level-chev" aria-hidden="true"><use href="#log-sym-chevron-down"/></svg>
+          </button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="Search the log">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-search"/></svg>
+          </button>
+          <button class="log-follow glass-field control-border ty-label-lg" type="button" aria-pressed="false"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-pause"/></svg><span>Paused</span></button>
+          <button class="log-iconbtn glass-field control-border" type="button" aria-label="More log actions" aria-haspopup="menu" aria-expanded="false">
+            <svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg>
+          </button>
+        </div>
+        <p class="log-health ty-body-sm">
+          <span class="log-counts"><span class="log-err">3 errors</span> · <span class="log-warn">193 warnings</span> · <span class="log-entries">315 entries</span></span>
+          <span class="log-latest">Latest 12:55:02</span>
+        </p>
+        <section class="log-console" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:51:08 ERROR exitcheck: exit IP mismatch · 198.51.100.24">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:51:08</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit IP mismatch · 198.51.100.24</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:51:12 WARN tunnel: handshake stalled · retrying CONNECT">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:51:12</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">handshake stalled · retrying CONNECT</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:51:20 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:51:20</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:51:33 ERROR fastly: challenge loop · gave up after 3 tries">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:51:33</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge loop · gave up after 3 tries</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:51:47 WARN dns: resolver slow · 1.2 s · cached">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:51:47</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver slow · 1.2 s · cached</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:52:05 ERROR dns: DoH timeout · 10.8.0.2:443">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:52:05</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">DoH timeout · 10.8.0.2:443</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:52:26 WARN watchdog: probe slow · 1.4 s · retrying">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:52:26</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">probe slow · 1.4 s · retrying</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:52:49 WARN exitcheck: exit probe slow · 1.8 s">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:52:49</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit probe slow · 1.8 s</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:53:10 WARN tunnel: reconnect #1 · New York · 42 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:53:10</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">reconnect #1 · New York · 42 ms</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:55:02 WARN watchdog: probe slow · 1.6 s · retrying">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:55:02</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">probe slow · 1.6 s · retrying</span>
+          </button>
+        </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="21-logs-scrolled-dark" aria-label="Logs, scrolled page, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Logs</h1>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav log-page log-page-scrolled">
+          <section class="log-console log-console-scrolled" aria-label="Log lines">
+          <button class="log-row" type="button" aria-label="Copy line 12:54:02 INFO settings: theme dark · accent blue">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:02</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">theme dark · accent blue</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:04 INFO settings: log level info · redact targets off">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:04</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">settings</span>
+            </span>
+            <span class="log-msg ty-body">log level info · redact targets off</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:09 WARN fastly: challenge solved on retry 1">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:09</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">fastly</span>
+            </span>
+            <span class="log-msg ty-body">challenge solved on retry 1</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:11 ERROR tunnel: CONNECT edge.example.net:443 failed: dial tcp 198.51.100.24:443: i/o timeout after 10.0 s · retrying via fallback edge">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:11</span>
+              <span class="log-level-word log-level-error ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>ERROR</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 failed: dial tcp 198.51.100.24:443: i/o timeout after 10.0 s · retrying via fallback edge</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:13 WARN watchdog: previous handshake stalled · watchdog re-arming tunnel">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:13</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">previous handshake stalled · watchdog re-arming tunnel</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:14 INFO tunnel: CONNECT edge.example.net:443 · 200">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:14</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">CONNECT edge.example.net:443 · 200</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:14 INFO tunnel: TUN up · 10.8.0.2 · MTU 1500">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:14</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">tunnel</span>
+            </span>
+            <span class="log-msg ty-body">TUN up · 10.8.0.2 · MTU 1500</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:15 INFO dns: resolver ready · AAAA answered empty">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:15</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">dns</span>
+            </span>
+            <span class="log-msg ty-body">resolver ready · AAAA answered empty</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:16 INFO exitcheck: exit check ok · 203.0.113.7 · 0.4 s">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:16</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">exit check ok · 203.0.113.7 · 0.4 s</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:21 WARN exitcheck: first exit probe returned 503 after 2.0 s · retrying">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:21</span>
+              <span class="log-level-word log-level-warn ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>WARN</span>
+              <span class="log-tag ty-label-md">exitcheck</span>
+            </span>
+            <span class="log-msg ty-body">first exit probe returned 503 after 2.0 s · retrying</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:22 INFO fxa: token refreshed · expires in 59m">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:22</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">fxa</span>
+            </span>
+            <span class="log-msg ty-body">token refreshed · expires in 59m</span>
+          </button>
+          <button class="log-row" type="button" aria-label="Copy line 12:54:33 INFO watchdog: health ok · 38 ms">
+            <span class="log-meta">
+              <span class="log-time ty-body-sm">12:54:33</span>
+              <span class="log-level-word log-level-info ty-label-md"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-info"/></svg>INFO</span>
+              <span class="log-tag ty-label-md">watchdog</span>
+            </span>
+            <span class="log-msg ty-body">health ok · 38 ms</span>
+          </button>
+          </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-light accent-blue" data-screen="22-diagnostics-clear-light" aria-label="Diagnostics, all clear, Light theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Diagnostics</h1>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Copy diagnostics report"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-copy"/></svg></button>
+        </div>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav diag-page">
+      <section class="accent-panel diag-hero" aria-label="Health verdict">
+        <div class="diag-hero-top">
+          <span class="diag-hero-tile" aria-hidden="true"><svg class="diag-ico"><use href="#diag-sym-check-circle"/></svg></span>
+          <div class="diag-hero-text">
+            <h2 class="ty-headline diag-verdict">All clear</h2>
+            <p class="ty-body diag-support">10 checks passed · 0 need attention</p>
+          </div>
+        </div>
+        <div class="diag-hero-meta">
+          <span class="ty-body-sm diag-stamp">Today, 09:41 · v1.7.2</span>
+          <button class="ty-label-lg diag-rerun" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-refresh"/></svg>Run again</button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Passed checks">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Passed checks</h2></div>
+        <div class="glass-sub diag-passed">
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">VPN permission</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Always-on VPN</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Lockdown</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Notifications</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Battery</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Network</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">DNS servers</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Local ports</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Clock skew</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Endpoints</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Service and device">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Service &amp; device</h2></div>
+        <div class="glass-sub diag-facts">
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Device</span><span class="diag-fact-value ty-body">Pixel 8 · Android 16 · SDK 36</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">VPN service</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Running</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Notifications</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Allowed</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Battery</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Unrestricted</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Tunnel DNS</span><span class="diag-fact-value ty-body">10.8.0.2</span></div>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Shortcuts">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Shortcuts</h2></div>
+        <div class="glass-sub diag-links">
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-terminal"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Logs</span>
+            <span class="diag-link-meta ty-body-sm">315 entries</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-split"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Split tunneling</span>
+            <span class="diag-link-meta ty-body-sm">Excluding 3 apps</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="23-diagnostics-clear-dark" aria-label="Diagnostics, all clear, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Diagnostics</h1>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Copy diagnostics report"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-copy"/></svg></button>
+        </div>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav diag-page">
+      <section class="accent-panel diag-hero" aria-label="Health verdict">
+        <div class="diag-hero-top">
+          <span class="diag-hero-tile" aria-hidden="true"><svg class="diag-ico"><use href="#diag-sym-check-circle"/></svg></span>
+          <div class="diag-hero-text">
+            <h2 class="ty-headline diag-verdict">All clear</h2>
+            <p class="ty-body diag-support">10 checks passed · 0 need attention</p>
+          </div>
+        </div>
+        <div class="diag-hero-meta">
+          <span class="ty-body-sm diag-stamp">Today, 09:41 · v1.7.2</span>
+          <button class="ty-label-lg diag-rerun" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-refresh"/></svg>Run again</button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Passed checks">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Passed checks</h2></div>
+        <div class="glass-sub diag-passed">
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">VPN permission</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Always-on VPN</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Lockdown</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Notifications</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Battery</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Network</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">DNS servers</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Local ports</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Clock skew</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Endpoints</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Service and device">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Service &amp; device</h2></div>
+        <div class="glass-sub diag-facts">
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Device</span><span class="diag-fact-value ty-body">Pixel 8 · Android 16 · SDK 36</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">VPN service</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Running</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Notifications</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Allowed</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Battery</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Unrestricted</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Tunnel DNS</span><span class="diag-fact-value ty-body">10.8.0.2</span></div>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Shortcuts">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Shortcuts</h2></div>
+        <div class="glass-sub diag-links">
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-terminal"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Logs</span>
+            <span class="diag-link-meta ty-body-sm">315 entries</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-split"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Split tunneling</span>
+            <span class="diag-link-meta ty-body-sm">Excluding 3 apps</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-oled accent-blue" data-screen="24-diagnostics-clear-oled" aria-label="Diagnostics, all clear, OLED theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Diagnostics</h1>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Copy diagnostics report"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-copy"/></svg></button>
+        </div>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav diag-page">
+      <section class="accent-panel diag-hero" aria-label="Health verdict">
+        <div class="diag-hero-top">
+          <span class="diag-hero-tile" aria-hidden="true"><svg class="diag-ico"><use href="#diag-sym-check-circle"/></svg></span>
+          <div class="diag-hero-text">
+            <h2 class="ty-headline diag-verdict">All clear</h2>
+            <p class="ty-body diag-support">10 checks passed · 0 need attention</p>
+          </div>
+        </div>
+        <div class="diag-hero-meta">
+          <span class="ty-body-sm diag-stamp">Today, 09:41 · v1.7.2</span>
+          <button class="ty-label-lg diag-rerun" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-refresh"/></svg>Run again</button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Passed checks">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Passed checks</h2></div>
+        <div class="glass-sub diag-passed">
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">VPN permission</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Always-on VPN</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Lockdown</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Notifications</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Battery</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Network</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">DNS servers</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Local ports</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Clock skew</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Endpoints</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Service and device">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Service &amp; device</h2></div>
+        <div class="glass-sub diag-facts">
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Device</span><span class="diag-fact-value ty-body">Pixel 8 · Android 16 · SDK 36</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">VPN service</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Running</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Notifications</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Allowed</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Battery</span><span class="chip chip-profit diag-chip diag-chip-profit"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>Unrestricted</span></div>
+          <div class="diag-fact"><span class="diag-fact-label ty-body">Tunnel DNS</span><span class="diag-fact-value ty-body">10.8.0.2</span></div>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Shortcuts">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Shortcuts</h2></div>
+        <div class="glass-sub diag-links">
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-terminal"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Logs</span>
+            <span class="diag-link-meta ty-body-sm">315 entries</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-link" type="button">
+            <span class="diag-link-icon glass-tint"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-split"/></svg></span>
+            <span class="diag-link-title ty-body-lg">Split tunneling</span>
+            <span class="diag-link-meta ty-body-sm">Excluding 3 apps</span>
+            <svg class="diag-ico diag-link-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+<section class="screen frame-android theme-dark accent-blue" data-screen="25-diagnostics-attention-dark" aria-label="Diagnostics, needs attention, Dark theme">
+  <div class="field" aria-hidden="true"><div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div></div>
+    <header class="chrome-stack">
+      <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="log-sb log-sb-signal" viewBox="0 0 16 12"><use href="#log-sym-signal"/></svg>
+          <svg class="log-sb log-sb-wifi" viewBox="0 0 18 13"><use href="#log-sym-wifi"/></svg>
+          <svg class="log-sb log-sb-battery" viewBox="0 0 24 12"><use href="#log-sym-battery"/></svg>
+        </span>
+      </div>
+        <div class="topbar">
+          <button class="icon-btn topbar-back" type="button" aria-label="Back"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-back"/></svg></button>
+          <h1 class="topbar-title">Diagnostics</h1>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Copy diagnostics report"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-copy"/></svg></button>
+        </div>
+        </div>
+      </div>
+    </header>
+  <div class="app">
+    <main class="page has-nav diag-page">
+      <section class="accent-panel diag-hero" aria-label="Health verdict">
+        <div class="diag-hero-top">
+          <span class="diag-hero-tile" aria-hidden="true"><svg class="diag-ico"><use href="#log-sym-warn"/></svg></span>
+          <div class="diag-hero-text">
+            <h2 class="ty-headline diag-verdict">Needs attention</h2>
+            <p class="ty-body diag-support">2 need attention · 8 passed</p>
+          </div>
+        </div>
+        <div class="diag-hero-meta">
+          <span class="ty-body-sm diag-stamp">Today, 09:41 · v1.7.2</span>
+          <button class="ty-label-lg diag-rerun" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-refresh"/></svg>Run again</button>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Needs attention">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Needs attention</h2></div>
+        <div class="diag-issues">
+        <article class="glass-sub diag-issue diag-issue-loss">
+          <div class="diag-issue-head">
+            <span class="diag-issue-icon" aria-hidden="true"><svg class="diag-ico"><use href="#log-sym-error"/></svg></span>
+            <h3 class="ty-title-md diag-issue-title">Notifications</h3>
+            <span class="chip chip-loss diag-chip diag-chip-loss"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-error"/></svg>Failed</span>
+          </div>
+          <p class="ty-body diag-issue-body">Off — the foreground service notice is hidden.</p>
+          <button class="ty-label-lg diag-fix glass-tint" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-wrench"/></svg>Fix · Open notification settings</button>
+        </article>
+        <article class="glass-sub diag-issue diag-issue-warn">
+          <div class="diag-issue-head">
+            <span class="diag-issue-icon" aria-hidden="true"><svg class="diag-ico"><use href="#log-sym-warn"/></svg></span>
+            <h3 class="ty-title-md diag-issue-title">Battery optimization</h3>
+            <span class="chip chip-warning diag-chip diag-chip-warning"><svg class="diag-ico" aria-hidden="true"><use href="#log-sym-warn"/></svg>Warning</span>
+          </div>
+          <p class="ty-body diag-issue-body">Android may throttle the tunnel in the background.</p>
+          <button class="ty-label-lg diag-fix glass-tint" type="button"><svg class="diag-ico" aria-hidden="true"><use href="#diag-sym-wrench"/></svg>Fix · Open battery settings</button>
+        </article>
+        </div>
+      </section>
+      <section class="diag-section" aria-label="Passed checks">
+        <div class="diag-head"><h2 class="section-label diag-head-title">Passed checks</h2></div>
+        <div class="glass-sub diag-passed">
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">VPN permission</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Always-on VPN</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Lockdown</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Network</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">DNS servers</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Local ports</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Clock skew</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+          <button class="diag-pass" type="button" aria-expanded="false">
+            <svg class="diag-ico diag-pass-check" aria-hidden="true"><use href="#diag-sym-check-circle"/></svg>
+            <span class="diag-pass-title ty-body">Endpoints</span>
+            <svg class="diag-ico diag-pass-chev" aria-hidden="true"><use href="#log-sym-chevron-right"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+    <nav class="bottom-chrome" aria-label="Primary">
+      <div class="glass-chrome glass-chrome-end chrome-lift">
+        <div class="navbar">
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-home"/></svg></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" type="button">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-globe"/></svg></span>
+            <span>Locations</span>
+          </button>
+          <button class="nav-item" type="button" aria-current="page">
+            <span class="nav-indicator"><svg class="log-ico" aria-hidden="true"><use href="#log-sym-more"/></svg></span>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+</section>
+</body>
+</html>

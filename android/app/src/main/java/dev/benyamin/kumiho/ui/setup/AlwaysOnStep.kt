@@ -45,7 +45,7 @@ fun AlwaysOnStep(
     ) {
         Text(
             text = stringResource(R.string.always_on_heading),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
 

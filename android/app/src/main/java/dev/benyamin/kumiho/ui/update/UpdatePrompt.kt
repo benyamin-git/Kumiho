@@ -3,10 +3,22 @@ package dev.benyamin.kumiho.ui.update
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,11 +27,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -37,9 +51,13 @@ import dev.benyamin.kumiho.update.UpdateInstaller
  * The one launch-time consent dialog, shared by phone and TV. Settings owns
  * its own update row; this overlay only appears when the app-scoped manager
  * says a newer release was found or the user started an install there.
+ *
+ * The phone presentation (the approved redesign) is the icon-tile header,
+ * version chip and filled primary action inside the same 16dp glass dialog;
+ * TV keeps the plain alert layout.
  */
 @Composable
-fun UpdatePromptHost(container: AppContainer) {
+fun UpdatePromptHost(container: AppContainer, phone: Boolean = true) {
     val manager = container.updateManager
     val state by manager.state.collectAsStateWithLifecycle()
     val prompt by manager.prompt.collectAsStateWithLifecycle()
@@ -57,6 +75,7 @@ fun UpdatePromptHost(container: AppContainer) {
     var launchError by remember { mutableStateOf<String?>(null) }
     val focus = remember { FocusRequester() }
     val current = state
+    val currentVersion = remember(context) { installedVersion(context) }
 
     LifecycleResumeEffect(Unit) {
         canInstall = UpdateInstaller.canInstall(context)
@@ -127,22 +146,26 @@ fun UpdatePromptHost(container: AppContainer) {
             dismissOnClickOutside = false,
         ),
         title = {
-            Text(
-                when (current) {
-                    is UpdateState.ReadyToInstall ->
-                        stringResource(R.string.update_prompt_ready_title)
-                    is UpdateState.Installing ->
-                        stringResource(R.string.update_prompt_installing_title)
-                    is UpdateState.Installed ->
-                        stringResource(R.string.update_prompt_installed_title)
-                    is UpdateState.Failed ->
-                        stringResource(R.string.settings_update_failed)
-                    else -> stringResource(
-                        R.string.update_prompt_title,
-                        versionOf(current),
-                    )
-                },
-            )
+            if (phone) {
+                UpdateHeader(current = current, currentVersion = currentVersion)
+            } else {
+                Text(
+                    when (current) {
+                        is UpdateState.ReadyToInstall ->
+                            stringResource(R.string.update_prompt_ready_title)
+                        is UpdateState.Installing ->
+                            stringResource(R.string.update_prompt_installing_title)
+                        is UpdateState.Installed ->
+                            stringResource(R.string.update_prompt_installed_title)
+                        is UpdateState.Failed ->
+                            stringResource(R.string.settings_update_failed)
+                        else -> stringResource(
+                            R.string.update_prompt_title,
+                            versionOf(current),
+                        )
+                    },
+                )
+            }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,74 +224,85 @@ fun UpdatePromptHost(container: AppContainer) {
         confirmButton = {
             when (current) {
                 is UpdateState.Available -> {
+                    val enabled = true
                     if (current.installable) {
-                        TextButton(
+                        UpdateConfirmButton(
+                            phone = phone,
+                            primary = phone,
+                            label = stringResource(
+                                if (phone) R.string.update_prompt_download else R.string.update_prompt_update,
+                            ),
+                            icon = if (phone) R.drawable.ic_download else null,
                             onClick = manager::install,
+                            enabled = enabled,
                             modifier = Modifier
                                 .focusRequester(focus)
                                 .testTag("update_prompt_confirm"),
-                        ) {
-                            Text(stringResource(R.string.update_prompt_update))
-                        }
+                        )
                     } else {
-                        TextButton(
+                        UpdateConfirmButton(
+                            phone = phone,
+                            primary = phone,
+                            label = stringResource(R.string.update_prompt_open),
+                            icon = if (phone) R.drawable.ic_download else null,
                             onClick = { openRelease(current.url) },
                             modifier = Modifier
                                 .focusRequester(focus)
                                 .testTag("update_prompt_confirm"),
-                        ) {
-                            Text(stringResource(R.string.update_prompt_open))
-                        }
+                        )
                     }
                 }
-                is UpdateState.Downloading -> TextButton(
+                is UpdateState.Downloading -> UpdateConfirmButton(
+                    phone = phone,
+                    primary = false,
+                    label = stringResource(R.string.update_prompt_cancel),
                     onClick = dismiss,
                     modifier = Modifier
                         .focusRequester(focus)
                         .testTag("update_prompt_confirm"),
-                ) {
-                    Text(stringResource(R.string.update_prompt_cancel))
-                }
-                is UpdateState.ReadyToInstall -> TextButton(
+                )
+                is UpdateState.ReadyToInstall -> UpdateConfirmButton(
+                    phone = phone,
+                    primary = phone,
+                    label = stringResource(
+                        if (canInstall) {
+                            R.string.update_prompt_install
+                        } else {
+                            R.string.update_prompt_allow
+                        },
+                    ),
                     onClick = if (canInstall) install else allowInstalls,
                     modifier = Modifier
                         .focusRequester(focus)
                         .testTag("update_prompt_confirm"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (canInstall) {
-                                R.string.update_prompt_install
-                            } else {
-                                R.string.update_prompt_allow
-                            },
-                        ),
-                    )
-                }
-                is UpdateState.Installing -> TextButton(
+                )
+                is UpdateState.Installing -> UpdateConfirmButton(
+                    phone = phone,
+                    primary = false,
+                    label = stringResource(R.string.update_prompt_close),
                     onClick = dismiss,
                     modifier = Modifier
                         .focusRequester(focus)
                         .testTag("update_prompt_confirm"),
-                ) {
-                    Text(stringResource(R.string.update_prompt_close))
-                }
-                is UpdateState.Installed -> TextButton(
+                )
+                is UpdateState.Installed -> UpdateConfirmButton(
+                    phone = phone,
+                    primary = false,
+                    label = stringResource(R.string.update_prompt_close),
                     onClick = dismiss,
                     modifier = Modifier
                         .focusRequester(focus)
                         .testTag("update_prompt_confirm"),
-                ) {
-                    Text(stringResource(R.string.update_prompt_close))
-                }
-                is UpdateState.Failed -> TextButton(
+                )
+                is UpdateState.Failed -> UpdateConfirmButton(
+                    phone = phone,
+                    primary = false,
+                    label = stringResource(R.string.update_prompt_close),
                     onClick = dismiss,
                     modifier = Modifier
                         .focusRequester(focus)
                         .testTag("update_prompt_confirm"),
-                ) {
-                    Text(stringResource(R.string.update_prompt_close))
-                }
+                )
                 else -> Unit
             }
         },
@@ -278,13 +312,137 @@ fun UpdatePromptHost(container: AppContainer) {
             ) {
                 TextButton(
                     onClick = dismiss,
-                    modifier = Modifier.testTag("update_prompt_dismiss"),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("update_prompt_dismiss"),
                 ) {
                     Text(stringResource(R.string.update_prompt_later))
                 }
             }
         },
     )
+}
+
+@Composable
+private fun UpdateHeader(current: UpdateState, currentVersion: String) {
+    val version = versionOf(current)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            modifier = Modifier.size(42.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = LocalKumihoColors.current.primarySurface,
+            border = BorderStroke(1.dp, LocalKumihoColors.current.primaryLine),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_download),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = stringResource(
+                    when (current) {
+                        is UpdateState.Available, is UpdateState.Downloading ->
+                            R.string.update_prompt_available_title
+                        is UpdateState.ReadyToInstall -> R.string.update_prompt_ready_title
+                        is UpdateState.Installing -> R.string.update_prompt_installing_title
+                        is UpdateState.Installed -> R.string.update_prompt_installed_title
+                        is UpdateState.Failed -> R.string.settings_update_failed
+                        else -> R.string.update_prompt_available_title
+                    },
+                ),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (version.isNotBlank()) {
+                val targetVersion = versionLabel(version)
+                val installed = versionLabel(currentVersion)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = LocalKumihoColors.current.primarySurface,
+                        border = BorderStroke(
+                            1.dp,
+                            LocalKumihoColors.current.primaryLine,
+                        ),
+                    ) {
+                        Text(
+                            text = targetVersion,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(
+                                horizontal = 8.dp,
+                                vertical = 2.dp,
+                            ),
+                        )
+                    }
+                    if (installed.isNotBlank() && installed != targetVersion) {
+                        Text(
+                            text = stringResource(R.string.update_prompt_from, installed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateConfirmButton(
+    phone: Boolean,
+    primary: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: Int? = null,
+) {
+    if (phone && primary) {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            shape = MaterialTheme.shapes.small,
+            modifier = modifier.heightIn(min = 48.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        ) {
+            if (icon != null) {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(start = if (icon != null) 8.dp else 0.dp),
+            )
+        }
+    } else {
+        TextButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier.heightIn(min = 48.dp),
+        ) {
+            Text(label)
+        }
+    }
 }
 
 private fun versionOf(state: UpdateState): String = when (state) {
@@ -300,4 +458,13 @@ private fun installedVersion(context: Context): String = try {
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
 } catch (_: Exception) {
     ""
+}
+
+private fun versionLabel(version: String): String {
+    val trimmed = version.trim()
+    return when {
+        trimmed.isEmpty() -> trimmed
+        trimmed.startsWith("v") -> trimmed
+        else -> "v$trimmed"
+    }
 }

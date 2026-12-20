@@ -9,6 +9,7 @@ object SetupTags {
     const val STEP_INDICATOR = "setup_step_indicator"
     const val TOP_BAR = "setup_top_bar"
     const val BACK = "setup_back"
+    const val QUIET_BACK = "setup_quiet_back"
     const val CONTINUE = "setup_continue"
     const val FINISH = "setup_finish"
     const val CONNECT_NOW = "setup_connect_now"

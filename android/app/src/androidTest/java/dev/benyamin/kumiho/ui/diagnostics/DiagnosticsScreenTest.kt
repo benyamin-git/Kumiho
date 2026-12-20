@@ -1,10 +1,14 @@
 package dev.benyamin.kumiho.ui.diagnostics
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +22,8 @@ import dev.benyamin.kumiho.ui.theme.KumihoTheme
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.SplitMode
+import java.time.Instant
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -63,36 +69,39 @@ class DiagnosticsScreenTest {
     }
 
     @Test
-    fun theReportRendersItsHeaderServiceSplitAndCheckSections() {
+    fun theVerdictFirstReportRendersChecksServiceSplitAndShortcuts() {
         show()
 
         rule.onNodeWithTag(DiagnosticsTags.SCREEN).assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.HEADER).assertIsDisplayed()
+        rule.onNodeWithTag(DiagnosticsTags.VERDICT).assertTextEquals("Needs attention")
+        rule.onNodeWithText("1 passed · 1 needs attention").assertExists()
+
+        scrollTo(DiagnosticsTags.CHECKS)
+        rule.onNodeWithTag(DiagnosticsTags.CHECKS).assertIsDisplayed()
+
+        scrollTo(DiagnosticsTags.SERVICE_CARD)
         rule.onNodeWithTag(DiagnosticsTags.SERVICE_CARD).assertIsDisplayed()
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_FAILED).assertTextEquals("1")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_WARNED).assertTextEquals("0")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_PASSED).assertTextEquals("1")
-        rule.onNodeWithTag(DiagnosticsTags.SUMMARY_SKIPPED).assertTextEquals("0")
-        rule.onNodeWithText("Needs attention").assertExists()
 
         scrollTo(DiagnosticsTags.SPLIT_CARD)
         rule.onNodeWithTag(DiagnosticsTags.SPLIT_CARD).assertIsDisplayed()
         rule.onNodeWithText("Excluding 2 app(s)").assertIsDisplayed()
-
-        scrollTo(DiagnosticsTags.CHECKS)
-        rule.onNodeWithTag(DiagnosticsTags.CHECKS).assertIsDisplayed()
     }
 
     @Test
-    fun eachCheckChipShowsItsStatusDetailAndRemediation() {
+    fun attentionChecksShowDetailAndRemediationAndPassedChecksExpand() {
         show()
 
-        for (check in DiagnosticsReducer.visibleChecks(REPORT)) {
-            scrollTo(DiagnosticsTags.check(check.name))
-            rule.onNodeWithTag(DiagnosticsTags.check(check.name)).assertIsDisplayed()
-        }
-        rule.onNodeWithText("Grant VPN permission").assertIsDisplayed()
+        scrollTo(DiagnosticsTags.check("dns"))
+        rule.onNodeWithTag(DiagnosticsTags.check("dns")).assertIsDisplayed()
+        rule.onNodeWithText("Private DNS blocks the resolver").assertIsDisplayed()
         rule.onNodeWithText("Fix: Allow Kumiho to use the VPN.").assertIsDisplayed()
+
+        scrollTo(DiagnosticsTags.check("vpn-permission"))
+        rule.onNodeWithText("Grant VPN permission").assertDoesNotExist()
+        rule.onNodeWithTag(DiagnosticsTags.check("vpn-permission")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Grant VPN permission").assertIsDisplayed()
     }
 
     @Test
@@ -142,6 +151,20 @@ class DiagnosticsScreenTest {
     }
 
     @Test
+    fun theShortcutRowsArePresentAndWired() {
+        show()
+
+        scrollTo(DiagnosticsTags.OPEN_LOGS)
+        rule.onNodeWithTag(DiagnosticsTags.OPEN_LOGS).performClick()
+        scrollTo(DiagnosticsTags.OPEN_SPLIT_TUNNELING)
+        rule.onNodeWithTag(DiagnosticsTags.OPEN_SPLIT_TUNNELING).performClick()
+        rule.waitForIdle()
+
+        assertTrue(calls.contains("open-logs"))
+        assertTrue(calls.contains("open-split"))
+    }
+
+    @Test
     fun theSystemShortcutsArePresentAndWired() {
         show()
 
@@ -158,6 +181,38 @@ class DiagnosticsScreenTest {
         assertTrue(calls.contains("vpn-settings"))
         assertTrue(calls.contains("notification-settings"))
         assertTrue(calls.contains("battery-settings"))
+    }
+
+    @Test
+    fun theHeroMetaShowsTheShortVersionAndFriendlyTime() {
+        show(
+            state = readyState().copy(
+                report = REPORT.copy(
+                    version = "1.8.0 (commit abc1234, built 2026-12-20T00:00:00Z)",
+                    time = Instant.now().toString(),
+                ),
+            ),
+        )
+
+        val meta = rule.onNodeWithTag(DiagnosticsTags.REPORT_META)
+            .fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.Text)
+            .orEmpty()
+            .joinToString("") { it.text }
+        assertTrue(meta.startsWith("Today, "))
+        assertTrue(meta.contains("v1.8.0"))
+        assertFalse(meta.contains("commit"))
+    }
+
+    @Test
+    fun missingAndroidFactsAreNotReportedInsteadOfFailures() {
+        show(state = readyState().copy(facts = null))
+
+        scrollTo(DiagnosticsTags.SERVICE_CARD)
+        rule.onNodeWithText("Not running").assertDoesNotExist()
+        rule.onNodeWithText("Missing").assertDoesNotExist()
+        rule.onNodeWithText("Optimized").assertDoesNotExist()
+        rule.onAllNodesWithText("Not reported").assertCountEquals(5)
     }
 
     @Test
@@ -191,6 +246,8 @@ class DiagnosticsScreenTest {
         onRequestReset = { calls += "request-reset" },
         onDismissReset = { calls += "dismiss-reset" },
         onConfirmReset = { calls += "confirm-reset" },
+        onOpenLogs = { calls += "open-logs" },
+        onOpenSplitTunneling = { calls += "open-split" },
     )
 
     private fun readyState() = DiagnosticsUiState(

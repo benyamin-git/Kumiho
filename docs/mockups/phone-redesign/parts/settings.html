@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho phone redesign — Settings, Split tunneling, Setup, Update</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  /* ============================================================
+     Area D — settings + split tunneling + setup + update prompt
+     Every invented class is prefixed set- / split- / setup- / upd-.
+     All colours come from base.css tokens and the active theme.
+     ============================================================ */
+
+  .set-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .set-ico { width: 20px; height: 20px; flex: 0 0 auto; }
+  .set-ico-14 { width: 14px; height: 14px; }
+  .set-ico-16 { width: 16px; height: 16px; }
+  .set-ico-18 { width: 18px; height: 18px; }
+  .set-ico-24 { width: 24px; height: 24px; }
+  .set-status-ico { width: 14px; height: 14px; }
+  .set-nav-ico { width: 24px; height: 24px; }
+
+  /* ---------- shared switch hit area (visual stays 52x32) ---------- */
+  .set-hit::before { content: ""; position: absolute; inset: -8px; }
+
+  /* ---------- page stacks ---------- */
+  .set-page { gap: 0; }
+  .set-stack { flex: 0 0 auto; display: flex; flex-direction: column; min-width: 0; }
+  .set-scrolled { padding-top: 0; }
+
+  /* ---------- account card (not collapsible) ---------- */
+  .set-account { flex: 0 0 auto; }
+  .set-card-head {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 0 16px; color: var(--primary);
+  }
+  .set-card-head-title { margin: 0; color: var(--on-surface); }
+  .set-card-rule { height: 1px; background: var(--outline-soft); }
+  .set-account-body {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 16px 16px;
+  }
+  .set-accounts-head { display: flex; align-items: center; gap: 8px; }
+  .set-accounts-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .set-accounts-title { display: block; color: var(--on-surface); }
+  .set-accounts-hint { display: block; }
+  .set-link {
+    flex: 0 0 auto; min-height: 48px; display: inline-flex; align-items: center;
+    padding: 0 8px; margin-inline-end: -8px; border: 0; background: transparent;
+    color: var(--primary); font-family: var(--latin); font-size: 14px; line-height: 20px; font-weight: 600;
+  }
+  .set-account-row { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+  .set-radio {
+    width: 20px; height: 20px; flex: 0 0 20px; margin-inline-start: 2px;
+    border-radius: 50%; border: 2px solid var(--primary);
+    display: grid; place-items: center;
+  }
+  .set-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+  .set-account-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .set-account-name { display: block; color: var(--on-surface); }
+  .set-account-email { display: block; }
+  .set-method-chip {
+    margin-top: 3px; height: 24px; padding: 0 8px; border-radius: 6px;
+    display: inline-flex; align-items: center;
+    font-family: var(--latin); font-size: 12px; line-height: 16px; font-weight: 500;
+    color: var(--on-surface); border: 1px solid var(--outline-variant);
+  }
+  .set-overflow { margin-inline-end: -8px; color: var(--text-2); }
+  .set-signout { width: 100%; border-radius: 8px; }
+  .set-signout-note { display: block; }
+
+  /* ---------- appearance (inline, no outer card) ---------- */
+  .set-appearance { flex: 0 0 auto; display: flex; flex-direction: column; margin-top: 20px; }
+  .set-appearance-title { margin: 0; color: var(--on-surface); }
+  .set-info-line {
+    margin: 6px 0 0; display: flex; align-items: flex-start; gap: 8px;
+    color: var(--text-2);
+  }
+  .set-info-line svg { margin-top: 1px; }
+  .set-info-line span { display: block; flex: 1 1 auto; min-width: 0; }
+  .set-eyebrow { margin: 14px 0 8px; color: var(--text-2); display: block; }
+
+  .set-choice {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-2);
+    color: var(--on-surface);
+    text-align: start; padding: 0; border-radius: 12px;
+  }
+  .set-choice.set-selected {
+    background: var(--primary-surface);
+    border-color: var(--primary-line);
+  }
+  .set-check { width: 16px; height: 16px; flex: 0 0 16px; color: var(--primary); }
+
+  .set-theme-list { display: flex; flex-direction: column; gap: 12px; }
+  .set-theme-card {
+    width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px;
+    border-radius: 12px;
+  }
+  .set-preview {
+    display: flex; flex-direction: column; gap: 4px;
+    height: 96px; padding: 8px; border-radius: 8px; overflow: hidden;
+    background: var(--bg); color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+  }
+  .set-preview-top { display: flex; align-items: center; gap: 4px; height: 8px; flex: 0 0 auto; }
+  .set-preview-dot { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .set-preview-line {
+    display: block; width: 28px; height: 2px; border-radius: 1px;
+    background: var(--on-surface); opacity: .35;
+  }
+  .set-preview-spacer { flex: 1 1 auto; }
+  .set-preview-top-pill {
+    display: block; width: 18px; height: 6px; border-radius: 2px; background: var(--surface-4);
+  }
+  .set-preview-main { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; }
+  .set-preview-card {
+    flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;
+    padding: 6px; border-radius: 6px; background: var(--surface-2);
+  }
+  .set-preview-text { display: flex; flex-direction: column; gap: 3px; }
+  .set-preview-text span { display: block; height: 3px; border-radius: 1px; background: var(--on-surface); }
+  .set-preview-text .set-t1 { width: 80%; opacity: .5; }
+  .set-preview-text .set-t2 { width: 55%; opacity: .3; }
+  .set-preview-bars { margin-top: auto; display: flex; align-items: flex-end; gap: 3px; }
+  .set-preview-bars span { display: block; width: 3px; border-radius: 1px; }
+  .set-preview-bars span:nth-child(1) { height: 6px; }
+  .set-preview-bars span:nth-child(2) { height: 8px; }
+  .set-preview-bars span:nth-child(3) { height: 10px; }
+  .set-preview-bars span:nth-child(4) { height: 12px; }
+  .set-preview-bars span:nth-child(5) { height: 14px; }
+  .set-preview-bars span:nth-child(6) { height: 16px; }
+  .set-bar-p { background: var(--primary); }
+  .set-bar-s { background: var(--secondary); }
+  .set-bar-t { background: var(--tertiary); }
+  .set-preview-rail { width: 24px; flex: 0 0 24px; display: flex; flex-direction: column; gap: 4px; }
+  .set-preview-rail span:first-child {
+    display: block; width: 100%; height: 12px; border-radius: 2px; background: var(--surface-4);
+  }
+  .set-preview-rail span:last-child {
+    display: block; width: 100%; flex: 1 1 auto; border-radius: 2px; background: var(--surface-5);
+  }
+  .set-preview-pill { display: block; width: 40px; height: 8px; border-radius: 4px; background: var(--primary); flex: 0 0 auto; }
+  .set-theme-meta { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+  .set-choice-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .set-choice-label { display: block; color: var(--on-surface); }
+  .set-choice-desc { display: block; color: var(--text-2); }
+
+  /* appearance panels */
+  .set-panel {
+    flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 16px 14px;
+  }
+  .set-panel-head { display: flex; flex-direction: column; gap: 2px; }
+  .set-panel-title { margin: 0; color: var(--on-surface); }
+  .set-panel-desc { display: block; color: var(--text-2); }
+  .set-accent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .set-accent-card {
+    min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 6px 8px; border-radius: 10px; text-align: start;
+    border: 1px solid var(--outline-variant); background: var(--surface-2); color: var(--on-surface);
+  }
+  .set-accent-card.set-selected { background: var(--primary-surface); border-color: var(--primary-line); }
+  .set-accent-top { display: flex; align-items: center; gap: 2px; width: 100%; }
+  .set-accent-triad { display: flex; align-items: center; gap: 3px; }
+  .set-accent-dot { display: block; border-radius: 50%; border: 1px solid var(--outline-variant); flex: 0 0 auto; }
+  .set-dot-24 { width: 24px; height: 24px; background: var(--primary); }
+  .set-dot-14 { width: 14px; height: 14px; background: var(--secondary); }
+  .set-dot-10 { width: 10px; height: 10px; background: var(--tertiary); }
+  .set-accent-top .set-check { margin-inline-start: auto; width: 14px; height: 14px; flex: 0 0 14px; }
+  .set-accent-label { display: block; color: var(--on-surface); }
+
+  .set-font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .set-font-card {
+    min-height: 48px; display: flex; flex-direction: column; gap: 6px;
+    padding: 8px; border-radius: 10px; text-align: start;
+    border: 1px solid var(--outline-variant); background: var(--surface-2); color: var(--on-surface);
+  }
+  .set-font-card.set-selected { background: var(--primary-surface); border-color: var(--primary-line); }
+  .set-font-specimen {
+    width: 100%; height: 56px; display: grid; place-items: center;
+    border-radius: 8px; border: 1px solid var(--outline-variant);
+    background: var(--surface-1); color: var(--on-surface);
+    font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em;
+  }
+  .set-font-app { font-family: var(--latin); }
+  .set-font-system {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .set-font-meta { display: flex; align-items: center; gap: 4px; width: 100%; }
+  .set-font-name { flex: 1 1 auto; min-width: 0; display: block; color: var(--on-surface); }
+
+  .set-glass-panel { gap: 0; padding: 12px 16px 14px; }
+  .set-glass-row { display: flex; align-items: flex-start; gap: 12px; }
+  .set-glass-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .set-glass-title { display: block; color: var(--on-surface); }
+  .set-glass-hint { display: block; color: var(--text-2); }
+
+  /* scrolled appearance controls (screen 29) */
+  .set-flow-29 { gap: 10px; margin-top: -112px; }
+
+  /* ---------- section headers + expanded glass-sub panels ---------- */
+  .set-sections { display: flex; flex-direction: column; gap: 4px; }
+  .set-section { display: flex; flex-direction: column; flex: 0 0 auto; }
+  .set-section-h { margin: 0; display: block; }
+  .set-section-head {
+    width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px;
+    padding: 6px 2px; border: 0; background: transparent; color: var(--on-surface); text-align: start;
+    border-radius: 8px;
+  }
+  .set-section-icon { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; color: var(--primary); }
+  .set-section-icon svg { width: 20px; height: 20px; }
+  .set-section-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .set-section-title { display: block; color: var(--on-surface); }
+  .set-section-summary { display: block; color: var(--text-2); }
+  .set-section-chev { width: 24px; height: 24px; flex: 0 0 24px; color: var(--text-2); }
+  .set-section-panel { margin-top: 8px; overflow: hidden; flex: 0 0 auto; }
+
+  .set-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; }
+  .set-row + .set-row,
+  .set-row + .set-row-btn,
+  .set-row-btn + .set-row,
+  .set-row-btn + .set-row-btn { border-top: 1px solid var(--outline-soft); }
+  .set-row-btn {
+    width: 100%; border: 0; background: transparent; color: inherit;
+    text-align: start; border-radius: 0;
+  }
+  .set-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .set-row-title { display: block; color: var(--on-surface); }
+  .set-row-hint { display: block; color: var(--text-2); }
+  .set-row-trail { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; color: var(--text-2); }
+  .set-row-value { display: block; color: var(--text-2); white-space: nowrap; }
+  .set-row-chev { width: 20px; height: 20px; flex: 0 0 20px; color: var(--text-2); }
+  .set-switch-wrap { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+  .set-switch-word { display: block; color: var(--text-2); white-space: nowrap; }
+  .set-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+  .set-row-line { display: flex; align-items: center; gap: 12px; }
+  .set-note { display: flex; align-items: flex-start; gap: 6px; color: var(--primary); }
+  .set-note svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; }
+  .set-note span { flex: 1 1 auto; min-width: 0; display: block; }
+  .set-version-vals { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+  .set-version-app { display: block; color: var(--on-surface); white-space: nowrap; }
+  .set-version-engine { display: block; color: var(--text-2); white-space: nowrap; }
+  .set-row-action {
+    flex: 0 0 auto; min-height: 48px; display: inline-flex; align-items: center;
+    padding: 0 8px; margin-inline-end: -8px; border: 0; background: transparent;
+    color: var(--primary); font-family: var(--latin); font-size: 14px; line-height: 20px; font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     Split tunneling (screen 32)
+     ============================================================ */
+  .split-page { gap: 0; }
+  .split-stack { flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .split-seg {
+    display: flex; align-items: stretch; gap: 2px;
+    padding: 4px; border-radius: 12px;
+  }
+  .split-seg-btn {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 4px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--text-2); font-family: var(--latin); font-size: 14px; line-height: 20px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .split-seg-btn[aria-checked="true"] { background: var(--primary); color: var(--on-primary); }
+  .split-seg-check { width: 16px; height: 16px; flex: 0 0 16px; }
+  .split-mode-block { display: flex; flex-direction: column; gap: 6px; }
+  .split-desc { margin: 0; color: var(--text-2); }
+  .split-mode-note { margin: 0; display: block; color: var(--text-2); }
+  .split-search { position: relative; }
+  .split-search-ico {
+    position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 20px; color: var(--text-2); pointer-events: none;
+  }
+  .split-search-input { padding-inline-start: 40px; padding-inline-end: 12px; }
+  .split-apps-block { display: flex; flex-direction: column; gap: 8px; }
+  .split-apps-head {
+    min-height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 2px;
+  }
+  .split-apps-label { margin: 0; color: var(--text-2); }
+  .split-apps-count { display: block; color: var(--text-2); }
+  .split-panel { overflow: hidden; flex: 0 0 auto; }
+  .split-app-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; }
+  .split-app-row + .split-app-row { border-top: 1px solid var(--outline-soft); }
+  .split-tile {
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px;
+    display: grid; place-items: center;
+    border: 1px solid var(--outline-variant);
+    font-family: var(--latin); font-size: 12px; line-height: 16px; font-weight: 600;
+  }
+  .split-tile-kumiho { background: var(--primary-surface); color: var(--primary); border-color: var(--primary-line); }
+  .split-tile-primary { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary-line); }
+  .split-tile-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .split-tile-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+  .split-tile-neutral { background: var(--surface-3); color: var(--text-body); }
+  .split-app-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .split-app-name { display: block; color: var(--on-surface); }
+  .split-app-pkg { display: block; color: var(--text-2); }
+  .split-pinned { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; color: var(--text-2); }
+  .split-pinned svg { width: 16px; height: 16px; }
+
+  /* ============================================================
+     Setup flow (screens 33, 34)
+     ============================================================ */
+  .setup-chrome { padding-bottom: 0; }
+  .setup-bar {
+    height: 48px; display: flex; align-items: center; gap: 8px;
+    padding: 0 16px;
+  }
+  .setup-back { margin-inline-start: -8px; color: var(--on-surface); }
+  .setup-bar-title { color: var(--on-surface); white-space: nowrap; }
+  .setup-bar-step { margin-inline-start: auto; color: var(--text-2); white-space: nowrap; }
+  .setup-bars { height: 16px; display: flex; align-items: flex-start; gap: 6px; padding: 4px 16px 8px; }
+  .setup-bar-seg { flex: 1 1 0; height: 4px; border-radius: 999px; background: var(--outline-variant); }
+  .setup-bar-seg.setup-on { background: var(--primary); }
+
+  .setup-page { gap: 0; padding-bottom: 104px; }
+  .setup-stack { flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .setup-heading { margin: 0; color: var(--on-surface); }
+  .setup-prose { margin: 0; display: block; color: var(--text-body); }
+  .setup-hint { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+  .setup-hint-ico { flex: 0 0 20px; margin-top: 1px; color: var(--primary); }
+  .setup-hint-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .setup-hint-title { display: block; color: var(--primary); }
+  .setup-hint-text { display: block; color: var(--on-surface); }
+  .setup-panel { overflow: hidden; flex: 0 0 auto; }
+  .setup-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; }
+  .setup-row + .setup-row,
+  .setup-row-btn + .setup-row { border-top: 1px solid var(--outline-soft); }
+  .setup-row-btn {
+    width: 100%; border: 0; background: transparent; color: inherit;
+    text-align: start; border-radius: 0;
+  }
+  .setup-row-ico { width: 20px; height: 20px; flex: 0 0 20px; color: var(--text-2); display: grid; place-items: center; }
+  .setup-row-ico svg { width: 20px; height: 20px; }
+  .setup-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .setup-row-title { display: block; color: var(--on-surface); }
+  .setup-row-hint { display: block; color: var(--text-2); }
+  .setup-row-chev { width: 20px; height: 20px; flex: 0 0 20px; color: var(--text-2); }
+  .setup-wait-chip {
+    flex: 0 0 auto; gap: 5px; color: var(--primary);
+    border-color: var(--primary-line); background: var(--primary-surface);
+  }
+  .setup-spinner {
+    width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%;
+    border: 2px solid var(--primary-line); border-top-color: var(--primary);
+    display: block;
+  }
+  .setup-chip { flex: 0 0 auto; gap: 4px; }
+  .setup-chip svg { width: 14px; height: 14px; flex: 0 0 14px; }
+  .setup-perm-row {
+    display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px;
+  }
+  .setup-perm-row + .setup-perm-row { border-top: 1px solid var(--outline-soft); }
+  .setup-perm-top { display: flex; align-items: flex-start; gap: 12px; }
+  .setup-icon-tile {
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px;
+    display: grid; place-items: center;
+    background-color: var(--glass-tile); border: 1px solid var(--outline-soft);
+    color: var(--text-body);
+  }
+  .setup-icon-tile svg { width: 18px; height: 18px; }
+  .setup-perm-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .setup-perm-title { display: block; color: var(--on-surface); }
+  .setup-perm-text { display: block; color: var(--text-2); }
+  .setup-allow { width: 100%; min-height: 48px; }
+  .setup-actionbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
+  .setup-bar-chrome { border-top: 1px solid var(--outline-soft); }
+  .setup-actions {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px 16px;
+  }
+  .setup-quiet {
+    flex: 0 0 auto; min-height: 52px; padding: 0 12px;
+    color: var(--text-2);
+  }
+  .setup-primary { flex: 1 1 auto; min-height: 52px; min-width: 0; }
+
+  /* ============================================================
+     Update prompt (screen 35)
+     ============================================================ */
+  .upd-dialog { gap: 14px; }
+  .upd-head { display: flex; align-items: flex-start; gap: 12px; }
+  .upd-icon-tile {
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--primary-surface); border: 1px solid var(--primary-line); color: var(--primary);
+  }
+  .upd-icon-tile svg { width: 22px; height: 22px; }
+  .upd-head-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .upd-title { margin: 0; color: var(--on-surface); }
+  .upd-version { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .upd-chip { height: 24px; padding: 0 8px; border-radius: 6px; }
+  .upd-from { color: var(--text-2); }
+  .upd-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .upd-note { display: flex; align-items: flex-start; gap: 8px; color: var(--on-surface); }
+  .upd-note svg { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 2px; color: var(--primary); }
+  .upd-note span { flex: 1 1 auto; min-width: 0; display: block; }
+  .upd-meta { display: block; color: var(--text-2); }
+  .upd-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .upd-later { flex: 0 0 auto; min-height: 48px; padding: 0 12px; }
+  .upd-download { flex: 1 1 auto; min-height: 48px; }
+</style>
+</head>
+<body>
+<span class="sr-only fa" lang="fa" aria-hidden="true">تنظیمات</span>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="set-sprite" aria-hidden="true">
+  <symbol id="set-i-person" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="set-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16v-4M12 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="set-i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-sliders" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="set-i-power" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 11v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5" y="10" width="7" height="4" rx="0.6" fill="currentColor"/></symbol>
+  <symbol id="set-i-split" viewBox="0 0 24 24"><path d="M6 3v12M18 6a9 9 0 0 1-9 9M18 6h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="set-i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22V12h6v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="set-i-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 9h20" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="set-i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4M12 16h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-signal" viewBox="0 0 24 24"><rect x="3" y="14" width="3" height="6" rx="1" fill="currentColor"/><rect x="8" y="10" width="3" height="10" rx="1" fill="currentColor"/><rect x="13" y="6" width="3" height="14" rx="1" fill="currentColor"/><rect x="18" y="3" width="3" height="17" rx="1" fill="currentColor"/></symbol>
+  <symbol id="set-i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="set-i-battery-status" viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="8.5" width="11" height="7" rx="1" fill="currentColor"/></symbol>
+</svg>
+
+<!-- ============================================================
+     26 — Settings top, Light
+     ============================================================ -->
+<section class="screen frame-android theme-light accent-blue" data-screen="26-settings-top-light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page">
+      <div class="set-stack">
+        <section class="glass-sub set-account" aria-label="Account">
+          <div class="set-card-head">
+            <svg class="set-ico" aria-hidden="true"><use href="#set-i-person"/></svg>
+            <h2 class="ty-title-md set-card-head-title">Account</h2>
+          </div>
+          <div class="set-card-rule"></div>
+          <div class="set-account-body">
+            <div class="set-accounts-head">
+              <div class="set-accounts-text">
+                <span class="ty-title-md set-accounts-title">Accounts</span>
+                <span class="ty-body-sm muted set-accounts-hint">Up to five. Tap a row to make that account active.</span>
+              </div>
+              <button type="button" class="set-link">Add</button>
+            </div>
+            <div class="set-account-row">
+              <span class="set-radio" aria-hidden="true"></span>
+              <div class="set-account-main">
+                <span class="ty-title-sm set-account-name">Home</span>
+                <span class="ty-body-sm muted set-account-email">user@example.com</span>
+                <span class="chip glass-tint set-method-chip">Browser</span>
+              </div>
+              <button type="button" class="icon-btn set-overflow" aria-label="Account actions">
+                <svg class="set-ico" aria-hidden="true"><use href="#set-i-more"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-loss set-signout">Sign out</button>
+            <span class="ty-body-sm muted set-signout-note">Signing out clears the tokens, asks Firefox Accounts to revoke this device's session, and disconnects the tunnel.</span>
+          </div>
+        </section>
+
+        <section class="set-appearance" aria-labelledby="set-26-appearance">
+          <h2 class="ty-title-md set-appearance-title" id="set-26-appearance">Appearance</h2>
+          <p class="ty-body-sm muted set-info-line">
+            <svg class="set-ico-14" aria-hidden="true"><use href="#set-i-info"/></svg>
+            <span>Themes use Material Design 3 color roles, so every screen follows your choice.</span>
+          </p>
+          <h3 class="ty-eyebrow set-eyebrow">Themes</h3>
+          <div class="set-theme-list">
+            <button type="button" class="set-choice set-theme-card set-selected" aria-pressed="true">
+              <span class="set-preview theme-light" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Light</span>
+                  <span class="ty-body-sm set-choice-desc">The default light theme for daylight</span>
+                </span>
+                <svg class="set-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-choice set-theme-card" aria-pressed="false">
+              <span class="set-preview theme-dark" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Dark</span>
+                  <span class="ty-body-sm set-choice-desc">A calm dark theme for low light</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     27 — Settings top, Dark
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="27-settings-top-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page">
+      <div class="set-stack">
+        <section class="glass-sub set-account" aria-label="Account">
+          <div class="set-card-head">
+            <svg class="set-ico" aria-hidden="true"><use href="#set-i-person"/></svg>
+            <h2 class="ty-title-md set-card-head-title">Account</h2>
+          </div>
+          <div class="set-card-rule"></div>
+          <div class="set-account-body">
+            <div class="set-accounts-head">
+              <div class="set-accounts-text">
+                <span class="ty-title-md set-accounts-title">Accounts</span>
+                <span class="ty-body-sm muted set-accounts-hint">Up to five. Tap a row to make that account active.</span>
+              </div>
+              <button type="button" class="set-link">Add</button>
+            </div>
+            <div class="set-account-row">
+              <span class="set-radio" aria-hidden="true"></span>
+              <div class="set-account-main">
+                <span class="ty-title-sm set-account-name">Home</span>
+                <span class="ty-body-sm muted set-account-email">user@example.com</span>
+                <span class="chip glass-tint set-method-chip">Browser</span>
+              </div>
+              <button type="button" class="icon-btn set-overflow" aria-label="Account actions">
+                <svg class="set-ico" aria-hidden="true"><use href="#set-i-more"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-loss set-signout">Sign out</button>
+            <span class="ty-body-sm muted set-signout-note">Signing out clears the tokens, asks Firefox Accounts to revoke this device's session, and disconnects the tunnel.</span>
+          </div>
+        </section>
+
+        <section class="set-appearance" aria-labelledby="set-27-appearance">
+          <h2 class="ty-title-md set-appearance-title" id="set-27-appearance">Appearance</h2>
+          <p class="ty-body-sm muted set-info-line">
+            <svg class="set-ico-14" aria-hidden="true"><use href="#set-i-info"/></svg>
+            <span>Themes use Material Design 3 color roles, so every screen follows your choice.</span>
+          </p>
+          <h3 class="ty-eyebrow set-eyebrow">Themes</h3>
+          <div class="set-theme-list">
+            <button type="button" class="set-choice set-theme-card" aria-pressed="false">
+              <span class="set-preview theme-light" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Light</span>
+                  <span class="ty-body-sm set-choice-desc">The default light theme for daylight</span>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="set-choice set-theme-card set-selected" aria-pressed="true">
+              <span class="set-preview theme-dark" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Dark</span>
+                  <span class="ty-body-sm set-choice-desc">A calm dark theme for low light</span>
+                </span>
+                <svg class="set-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     28 — Settings top, OLED
+     ============================================================ -->
+<section class="screen frame-android theme-oled accent-blue" data-screen="28-settings-top-oled">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page">
+      <div class="set-stack">
+        <section class="glass-sub set-account" aria-label="Account">
+          <div class="set-card-head">
+            <svg class="set-ico" aria-hidden="true"><use href="#set-i-person"/></svg>
+            <h2 class="ty-title-md set-card-head-title">Account</h2>
+          </div>
+          <div class="set-card-rule"></div>
+          <div class="set-account-body">
+            <div class="set-accounts-head">
+              <div class="set-accounts-text">
+                <span class="ty-title-md set-accounts-title">Accounts</span>
+                <span class="ty-body-sm muted set-accounts-hint">Up to five. Tap a row to make that account active.</span>
+              </div>
+              <button type="button" class="set-link">Add</button>
+            </div>
+            <div class="set-account-row">
+              <span class="set-radio" aria-hidden="true"></span>
+              <div class="set-account-main">
+                <span class="ty-title-sm set-account-name">Home</span>
+                <span class="ty-body-sm muted set-account-email">user@example.com</span>
+                <span class="chip glass-tint set-method-chip">Browser</span>
+              </div>
+              <button type="button" class="icon-btn set-overflow" aria-label="Account actions">
+                <svg class="set-ico" aria-hidden="true"><use href="#set-i-more"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-loss set-signout">Sign out</button>
+            <span class="ty-body-sm muted set-signout-note">Signing out clears the tokens, asks Firefox Accounts to revoke this device's session, and disconnects the tunnel.</span>
+          </div>
+        </section>
+
+        <section class="set-appearance" aria-labelledby="set-28-appearance">
+          <h2 class="ty-title-md set-appearance-title" id="set-28-appearance">Appearance</h2>
+          <p class="ty-body-sm muted set-info-line">
+            <svg class="set-ico-14" aria-hidden="true"><use href="#set-i-info"/></svg>
+            <span>Themes use Material Design 3 color roles, so every screen follows your choice.</span>
+          </p>
+          <h3 class="ty-eyebrow set-eyebrow">Themes</h3>
+          <div class="set-theme-list">
+            <button type="button" class="set-choice set-theme-card" aria-pressed="false">
+              <span class="set-preview theme-light" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Light</span>
+                  <span class="ty-body-sm set-choice-desc">The default light theme for daylight</span>
+                </span>
+              </span>
+            </button>
+            <button type="button" class="set-choice set-theme-card" aria-pressed="false">
+              <span class="set-preview theme-dark" aria-hidden="true">
+                <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+                <span class="set-preview-main">
+                  <span class="set-preview-card">
+                    <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                    <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                  </span>
+                  <span class="set-preview-rail"><span></span><span></span></span>
+                </span>
+                <span class="set-preview-pill"></span>
+              </span>
+              <span class="set-theme-meta">
+                <span class="set-choice-text">
+                  <span class="ty-label-lg set-choice-label">Dark</span>
+                  <span class="ty-body-sm set-choice-desc">A calm dark theme for low light</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     29 — Settings / Appearance lower controls, Dark (scrolled)
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="29-settings-appearance-controls-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page set-scrolled">
+      <div class="set-stack set-flow-29">
+        <div class="set-theme-list">
+          <button type="button" class="set-choice set-theme-card set-selected" aria-pressed="true">
+            <span class="set-preview theme-dark" aria-hidden="true">
+              <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+              <span class="set-preview-main">
+                <span class="set-preview-card">
+                  <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                  <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                </span>
+                <span class="set-preview-rail"><span></span><span></span></span>
+              </span>
+              <span class="set-preview-pill"></span>
+            </span>
+            <span class="set-theme-meta">
+              <span class="set-choice-text">
+                <span class="ty-label-lg set-choice-label">Dark</span>
+                <span class="ty-body-sm set-choice-desc">A calm dark theme for low light</span>
+              </span>
+              <svg class="set-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+            </span>
+          </button>
+          <button type="button" class="set-choice set-theme-card" aria-pressed="false">
+            <span class="set-preview theme-oled" aria-hidden="true">
+              <span class="set-preview-top"><span class="set-preview-dot"></span><span class="set-preview-line"></span><span class="set-preview-spacer"></span><span class="set-preview-top-pill"></span></span>
+              <span class="set-preview-main">
+                <span class="set-preview-card">
+                  <span class="set-preview-text"><span class="set-t1"></span><span class="set-t2"></span></span>
+                  <span class="set-preview-bars"><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span><span class="set-bar-p"></span><span class="set-bar-s"></span><span class="set-bar-t"></span></span>
+                </span>
+                <span class="set-preview-rail"><span></span><span></span></span>
+              </span>
+              <span class="set-preview-pill"></span>
+            </span>
+            <span class="set-theme-meta">
+              <span class="set-choice-text">
+                <span class="ty-label-lg set-choice-label">OLED</span>
+                <span class="ty-body-sm set-choice-desc">Pure-black OLED theme for night sessions</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <section class="glass-sub set-panel" aria-labelledby="set-29-accent">
+          <div class="set-panel-head">
+            <h3 class="ty-title-sm set-panel-title" id="set-29-accent">Accent</h3>
+            <span class="ty-body-sm set-panel-desc">Recolors primary, secondary and tertiary and tints the surfaces. Blue is the default.</span>
+          </div>
+          <div class="set-accent-grid">
+            <button type="button" class="set-accent-card set-selected" aria-pressed="true">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-blue" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+                <svg class="set-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+              </span>
+              <span class="ty-label-md set-accent-label">Blue</span>
+            </button>
+            <button type="button" class="set-accent-card" aria-pressed="false">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-teal" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+              </span>
+              <span class="ty-label-md set-accent-label">Teal</span>
+            </button>
+            <button type="button" class="set-accent-card" aria-pressed="false">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-green" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+              </span>
+              <span class="ty-label-md set-accent-label">Green</span>
+            </button>
+            <button type="button" class="set-accent-card" aria-pressed="false">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-orange" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+              </span>
+              <span class="ty-label-md set-accent-label">Orange</span>
+            </button>
+            <button type="button" class="set-accent-card" aria-pressed="false">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-rose" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+              </span>
+              <span class="ty-label-md set-accent-label">Rose</span>
+            </button>
+            <button type="button" class="set-accent-card" aria-pressed="false">
+              <span class="set-accent-top">
+                <span class="set-accent-triad theme-dark accent-violet" aria-hidden="true"><span class="set-accent-dot set-dot-24"></span><span class="set-accent-dot set-dot-14"></span><span class="set-accent-dot set-dot-10"></span></span>
+              </span>
+              <span class="ty-label-md set-accent-label">Violet</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="glass-sub set-panel" aria-labelledby="set-29-font">
+          <div class="set-panel-head">
+            <h3 class="ty-title-sm set-panel-title" id="set-29-font">Font</h3>
+            <span class="ty-body-sm set-panel-desc">The bundled app font or the platform UI font.</span>
+          </div>
+          <div class="set-font-grid">
+            <button type="button" class="set-font-card set-selected" aria-pressed="true">
+              <span class="set-font-specimen set-font-app" aria-hidden="true">Aa 123</span>
+              <span class="set-font-meta">
+                <span class="ty-label-md set-font-name">App font</span>
+                <svg class="set-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-font-card" aria-pressed="false">
+              <span class="set-font-specimen set-font-system" aria-hidden="true">Aa 123</span>
+              <span class="set-font-meta">
+                <span class="ty-label-md set-font-name">System font</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="glass-sub set-panel set-glass-panel" aria-labelledby="set-29-glass">
+          <div class="set-glass-row">
+            <div class="set-glass-text">
+              <span class="ty-title-sm set-glass-title" id="set-29-glass">Glass effects</span>
+              <span class="ty-body-sm set-glass-hint">Translucent panels over a soft backdrop.</span>
+            </div>
+            <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Glass effects"></button>
+          </div>
+        </section>
+
+        <div class="set-sections">
+          <section class="set-section">
+            <h2 class="set-section-h">
+              <button type="button" class="set-section-head" aria-expanded="false">
+                <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-sliders"/></svg></span>
+                <span class="set-section-text">
+                  <span class="ty-title-md set-section-title">Kumiho app</span>
+                  <span class="ty-body-sm set-section-summary">Version v1.7.2</span>
+                </span>
+                <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </button>
+            </h2>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     30 — Settings / section rhythm, Connection expanded, Light
+     ============================================================ -->
+<section class="screen frame-android theme-light accent-blue" data-screen="30-settings-sections-light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page">
+      <div class="set-stack set-sections">
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-sliders"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Kumiho app</span>
+                <span class="ty-body-sm set-section-summary">Version v1.7.2</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="true" aria-controls="set-30-conn-panel">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-power"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Connection</span>
+                <span class="ty-body-sm set-section-summary">Kill switch On · Autoconnect Off</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-down"/></svg>
+            </button>
+          </h2>
+          <div class="glass-sub set-section-panel" id="set-30-conn-panel">
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">MTU</span>
+                <span class="ty-body-sm set-row-hint">Applies on the next connect.</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">1500</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">SOCKS port</span>
+                <span class="ty-body-sm set-row-hint">Loopback SOCKS5 listener port.</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">1080</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Exit check</span>
+                <span class="ty-body-sm set-row-hint">Probe the public exit IP</span>
+              </div>
+              <div class="set-switch-wrap">
+                <span class="ty-body set-switch-word">On</span>
+                <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Exit check"></button>
+              </div>
+            </div>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">DoH provider</span>
+                <span class="ty-body-sm set-row-hint">DNS-over-HTTPS resolver</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">Automatic</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">DNS upstream</span>
+                <span class="ty-body-sm set-row-hint">Resolver IP for DoH</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">(provider default)</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Allow LAN</span>
+                <span class="ty-body-sm set-row-hint">RFC1918 private and multicast ranges bypass</span>
+              </div>
+              <div class="set-switch-wrap">
+                <span class="ty-body set-switch-word">Off</span>
+                <button type="button" class="switch set-hit" role="switch" aria-checked="false" aria-label="Allow LAN"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Region</span>
+                <span class="ty-body-sm set-section-summary">Relay not configured · Locked Off</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-shield"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Android VPN</span>
+                <span class="ty-body-sm set-section-summary">Always-on On · Lockdown Off</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-wrench"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Advanced</span>
+                <span class="ty-body-sm set-section-summary">Proxy and low-level engine settings</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     31 — Settings / section rhythm, Kumiho app expanded, Dark
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="31-settings-sections-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><h1 class="topbar-title">Settings</h1></div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav set-page">
+      <div class="set-stack set-sections">
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="true" aria-controls="set-31-app-panel">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-sliders"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Kumiho app</span>
+                <span class="ty-body-sm set-section-summary">Version v1.7.2</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-down"/></svg>
+            </button>
+          </h2>
+          <div class="glass-sub set-section-panel" id="set-31-app-panel">
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">Language</span>
+                <span class="ty-body-sm set-row-hint">App language; changes immediately</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">English</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Version</span>
+                <span class="ty-body-sm set-row-hint">Installed on this phone</span>
+              </div>
+              <div class="set-version-vals">
+                <span class="ty-body set-version-app">Kumiho v1.7.2</span>
+                <span class="ty-body-sm set-version-engine">Engine v1.7.2</span>
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Software updates</span>
+                <span class="ty-body-sm set-row-hint">Kumiho v1.8.0 is available</span>
+              </div>
+              <button type="button" class="set-row-action">Update now</button>
+            </div>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">Notifications</span>
+                <span class="ty-body-sm set-row-hint">Shows status and a Disconnect action</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">Allowed</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">Battery optimization</span>
+                <span class="ty-body-sm set-row-hint">May stop background work</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">Unrestricted</span>
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Always-on VPN</span>
+                <span class="ty-body-sm set-row-hint">Android starts Kumiho's VPN when on</span>
+              </div>
+              <div class="set-switch-wrap">
+                <span class="ty-body set-switch-word">On</span>
+                <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Always-on VPN"></button>
+              </div>
+            </div>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">Split tunneling</span>
+                <span class="ty-body-sm set-row-hint">Excluding 3 apps</span>
+              </span>
+              <span class="set-row-trail">
+                <svg class="set-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row set-row-stack">
+              <div class="set-row-line">
+                <div class="set-row-main">
+                  <span class="ty-body-lg set-row-title">Keep connections outside the tunnel</span>
+                  <span class="ty-body-sm set-row-hint">Keeps LAN and bypassed links open</span>
+                </div>
+                <div class="set-switch-wrap">
+                  <span class="ty-body set-switch-word">On</span>
+                  <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Keep connections outside the tunnel"></button>
+                </div>
+              </div>
+              <div class="set-note">
+                <svg aria-hidden="true"><use href="#set-i-info"/></svg>
+                <span class="ty-body-sm">Reconnect to apply this setting.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-power"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Connection</span>
+                <span class="ty-body-sm set-section-summary">Kill switch On · Autoconnect Off</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Region</span>
+                <span class="ty-body-sm set-section-summary">Relay not configured · Locked Off</span>
+              </span>
+              <svg class="set-section-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     32 — Split tunneling, Dark
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="32-split-tunnel-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <button type="button" class="icon-btn topbar-back" aria-label="Back to settings">
+          <svg class="set-ico" aria-hidden="true"><use href="#set-i-arrow-left"/></svg>
+        </button>
+        <h1 class="topbar-title">Split tunneling</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page has-nav split-page">
+      <div class="split-stack">
+        <div class="split-mode-block">
+          <div class="glass-track control-border split-seg" role="radiogroup" aria-label="Split tunnel mode">
+            <button type="button" class="split-seg-btn" role="radio" aria-checked="false">Off</button>
+            <button type="button" class="split-seg-btn" role="radio" aria-checked="true">
+              <svg class="split-seg-check" aria-hidden="true"><use href="#set-i-check"/></svg>
+              Exclude
+            </button>
+            <button type="button" class="split-seg-btn" role="radio" aria-checked="false">Include</button>
+          </div>
+          <p class="ty-body split-desc">Selected apps bypass the tunnel; everything else uses it.</p>
+          <p class="ty-body-sm split-mode-note">Changes are saved immediately and apply on the next connect.</p>
+        </div>
+
+        <div class="split-search">
+          <svg class="split-search-ico" aria-hidden="true"><use href="#set-i-search"/></svg>
+          <input class="input split-search-input" type="search" placeholder="Search apps" aria-label="Search apps">
+        </div>
+
+        <div class="split-apps-block">
+          <div class="split-apps-head">
+            <h2 class="section-label split-apps-label">Apps</h2>
+            <span class="ty-body-sm muted split-apps-count">3 selected</span>
+          </div>
+          <div class="glass-sub split-panel">
+            <div class="split-app-row">
+              <span class="split-tile split-tile-kumiho" aria-hidden="true">K</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Kumiho</span>
+                <span class="ty-body-sm split-app-pkg">dev.benyamin.kumiho</span>
+              </div>
+              <span class="split-pinned">
+                <svg aria-hidden="true"><use href="#set-i-lock"/></svg>
+                <span class="ty-body-sm">Always outside</span>
+              </span>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-primary" aria-hidden="true">FF</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Firefox</span>
+                <span class="ty-body-sm split-app-pkg">org.mozilla.firefox</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Firefox"></button>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-tertiary" aria-hidden="true">BR</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Brave</span>
+                <span class="ty-body-sm split-app-pkg">com.brave.browser</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Brave"></button>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-secondary" aria-hidden="true">SG</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Signal</span>
+                <span class="ty-body-sm split-app-pkg">org.thoughtcrime.securesms</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="true" aria-label="Signal"></button>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-neutral" aria-hidden="true">BK</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Banking</span>
+                <span class="ty-body-sm split-app-pkg">com.bank.example</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="false" aria-label="Banking"></button>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-primary" aria-hidden="true">SP</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Spotify</span>
+                <span class="ty-body-sm split-app-pkg">com.spotify.music</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="false" aria-label="Spotify"></button>
+            </div>
+            <div class="split-app-row">
+              <span class="split-tile split-tile-neutral" aria-hidden="true">SL</span>
+              <div class="split-app-main">
+                <span class="ty-body-lg split-app-name">Slack</span>
+                <span class="ty-body-sm split-app-pkg">com.Slack</span>
+              </div>
+              <button type="button" class="switch set-hit" role="switch" aria-checked="false" aria-label="Slack"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-label="Primary">
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico" aria-hidden="true"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</section>
+
+<!-- ============================================================
+     33 — Setup, step 2 sign-in waiting, Light
+     ============================================================ -->
+<section class="screen frame-android theme-light accent-blue" data-screen="33-setup-signin-light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome setup-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="setup-bar">
+        <button type="button" class="icon-btn setup-back" aria-label="Back">
+          <svg class="set-ico" aria-hidden="true"><use href="#set-i-arrow-left"/></svg>
+        </button>
+        <span class="ty-title-md setup-bar-title">Set up Kumiho</span>
+        <span class="ty-label-md setup-bar-step">Step 2 of 4</span>
+      </div>
+      <div class="setup-bars" aria-hidden="true">
+        <span class="setup-bar-seg setup-on"></span>
+        <span class="setup-bar-seg setup-on"></span>
+        <span class="setup-bar-seg"></span>
+        <span class="setup-bar-seg"></span>
+      </div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page setup-page">
+      <div class="setup-stack">
+        <h1 class="ty-headline setup-heading">Sign in</h1>
+        <p class="ty-body-lg setup-prose">Finish signing in using the browser window. This screen updates automatically; if it finishes elsewhere, paste the redirect URL below.</p>
+
+        <div class="accent-panel setup-hint">
+          <svg class="set-ico setup-hint-ico" aria-hidden="true"><use href="#set-i-info"/></svg>
+          <div class="setup-hint-main">
+            <span class="ty-title-sm setup-hint-title">Continue in browser</span>
+            <span class="ty-body-sm setup-hint-text">Recommended. Mozilla signs you in on its own site; Kumiho receives only the finished sign-in.</span>
+          </div>
+        </div>
+
+        <div class="glass-sub setup-panel">
+          <div class="setup-row">
+            <span class="setup-row-ico"><svg aria-hidden="true"><use href="#set-i-window"/></svg></span>
+            <div class="setup-row-main">
+              <span class="ty-body-lg setup-row-title">Browser sign-in</span>
+              <span class="ty-body-sm setup-row-hint">This screen updates automatically</span>
+            </div>
+            <span class="chip setup-wait-chip">
+              <span class="setup-spinner" aria-hidden="true"></span>
+              Waiting
+            </span>
+          </div>
+          <button type="button" class="setup-row setup-row-btn">
+            <span class="setup-row-ico"><svg aria-hidden="true"><use href="#set-i-clipboard"/></svg></span>
+            <span class="setup-row-main">
+              <span class="ty-body-lg setup-row-title">Paste redirect URL instead</span>
+            </span>
+            <svg class="setup-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+          </button>
+          <button type="button" class="setup-row setup-row-btn">
+            <span class="setup-row-ico"><svg aria-hidden="true"><use href="#set-i-key"/></svg></span>
+            <span class="setup-row-main">
+              <span class="ty-body-lg setup-row-title">Use password</span>
+            </span>
+            <svg class="setup-row-chev" aria-hidden="true"><use href="#set-i-chevron-right"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="setup-actionbar">
+    <div class="glass-chrome chrome-lift setup-bar-chrome">
+      <div class="setup-actions">
+        <button type="button" class="btn btn-text setup-quiet">Back</button>
+        <button type="button" class="btn btn-filled setup-primary">
+          <svg class="set-ico" aria-hidden="true"><use href="#set-i-window"/></svg>
+          Continue in browser
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     34 — Setup, step 3 access, Dark
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="34-setup-access-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome setup-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="setup-bar">
+        <button type="button" class="icon-btn setup-back" aria-label="Back">
+          <svg class="set-ico" aria-hidden="true"><use href="#set-i-arrow-left"/></svg>
+        </button>
+        <span class="ty-title-md setup-bar-title">Set up Kumiho</span>
+        <span class="ty-label-md setup-bar-step">Step 3 of 4</span>
+      </div>
+      <div class="setup-bars" aria-hidden="true">
+        <span class="setup-bar-seg setup-on"></span>
+        <span class="setup-bar-seg setup-on"></span>
+        <span class="setup-bar-seg setup-on"></span>
+        <span class="setup-bar-seg"></span>
+      </div>
+    </div>
+  </header>
+  <div class="app">
+    <main class="page setup-page">
+      <div class="setup-stack">
+        <h1 class="ty-headline setup-heading">Android permissions</h1>
+        <p class="ty-body-lg setup-prose">Two Android permissions make the tunnel usable. You can finish setup without either of them; Kumiho asks again when you connect.</p>
+
+        <div class="accent-panel setup-hint">
+          <svg class="set-ico setup-hint-ico" aria-hidden="true"><use href="#set-i-info"/></svg>
+          <div class="setup-hint-main">
+            <span class="ty-body setup-hint-text">Both permissions can be changed later in Android settings.</span>
+          </div>
+        </div>
+
+        <div class="glass-sub setup-panel">
+          <div class="setup-perm-row">
+            <div class="setup-perm-top">
+              <span class="setup-icon-tile"><svg aria-hidden="true"><use href="#set-i-shield"/></svg></span>
+              <div class="setup-perm-main">
+                <span class="ty-body-lg setup-perm-title">VPN permission</span>
+                <span class="ty-body-sm setup-perm-text">Android asks you to approve a VPN before any app can carry traffic. Granting it now saves a prompt on your first connect.</span>
+              </div>
+              <span class="chip chip-profit setup-chip">
+                <svg aria-hidden="true"><use href="#set-i-check"/></svg>
+                Granted
+              </span>
+            </div>
+          </div>
+          <div class="setup-perm-row">
+            <div class="setup-perm-top">
+              <span class="setup-icon-tile"><svg aria-hidden="true"><use href="#set-i-bell"/></svg></span>
+              <div class="setup-perm-main">
+                <span class="ty-body-lg setup-perm-title">Notifications</span>
+                <span class="ty-body-sm setup-perm-text">Kumiho shows a status notification while the tunnel is up, with a Disconnect action. Without it the tunnel still runs; Android just cannot show the status or the action.</span>
+              </div>
+              <span class="chip chip-warning setup-chip">
+                <svg aria-hidden="true"><use href="#set-i-alert"/></svg>
+                Needed
+              </span>
+            </div>
+            <button type="button" class="btn btn-tonal setup-allow">
+              <svg class="set-ico" aria-hidden="true"><use href="#set-i-bell"/></svg>
+              Allow notifications
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="setup-actionbar">
+    <div class="glass-chrome chrome-lift setup-bar-chrome">
+      <div class="setup-actions">
+        <button type="button" class="btn btn-text setup-quiet">Back</button>
+        <button type="button" class="btn btn-filled setup-primary">Continue</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     35 — Update prompt over dimmed Settings, Dark
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="35-update-prompt-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack" aria-hidden="true">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons">
+          <svg class="set-status-ico"><use href="#set-i-signal"/></svg>
+          <svg class="set-status-ico"><use href="#set-i-wifi"/></svg>
+          <svg class="set-ico-16"><use href="#set-i-battery-status"/></svg>
+        </span>
+      </div>
+      <div class="topbar"><span class="topbar-title">Settings</span></div>
+    </div>
+  </header>
+  <div class="app" aria-hidden="true" inert>
+    <main class="page has-nav set-page">
+      <div class="set-stack set-sections">
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg><use href="#set-i-sliders"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Kumiho app</span>
+                <span class="ty-body-sm set-section-summary">Version v1.7.2</span>
+              </span>
+              <svg class="set-section-chev"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="true">
+              <span class="set-section-icon"><svg><use href="#set-i-power"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Connection</span>
+                <span class="ty-body-sm set-section-summary">Kill switch On · Autoconnect Off</span>
+              </span>
+              <svg class="set-section-chev"><use href="#set-i-chevron-down"/></svg>
+            </button>
+          </h2>
+          <div class="glass-sub set-section-panel">
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">MTU</span>
+                <span class="ty-body-sm set-row-hint">Applies on the next connect.</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">1500</span>
+                <svg class="set-row-chev"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">SOCKS port</span>
+                <span class="ty-body-sm set-row-hint">Loopback SOCKS5 listener port.</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">1080</span>
+                <svg class="set-row-chev"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Exit check</span>
+                <span class="ty-body-sm set-row-hint">Probe the public exit IP</span>
+              </div>
+              <div class="set-switch-wrap">
+                <span class="ty-body set-switch-word">On</span>
+                <button type="button" class="switch set-hit" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">DoH provider</span>
+                <span class="ty-body-sm set-row-hint">DNS-over-HTTPS resolver</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">Automatic</span>
+                <svg class="set-row-chev"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <button type="button" class="set-row set-row-btn">
+              <span class="set-row-main">
+                <span class="ty-body-lg set-row-title">DNS upstream</span>
+                <span class="ty-body-sm set-row-hint">Resolver IP for DoH</span>
+              </span>
+              <span class="set-row-trail">
+                <span class="ty-body set-row-value">(provider default)</span>
+                <svg class="set-row-chev"><use href="#set-i-chevron-right"/></svg>
+              </span>
+            </button>
+            <div class="set-row">
+              <div class="set-row-main">
+                <span class="ty-body-lg set-row-title">Allow LAN</span>
+                <span class="ty-body-sm set-row-hint">RFC1918 private and multicast ranges bypass</span>
+              </div>
+              <div class="set-switch-wrap">
+                <span class="ty-body set-switch-word">Off</span>
+                <button type="button" class="switch set-hit" role="switch" aria-checked="false"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg><use href="#set-i-globe"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Region</span>
+                <span class="ty-body-sm set-section-summary">Relay not configured · Locked Off</span>
+              </span>
+              <svg class="set-section-chev"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+
+        <section class="set-section">
+          <h2 class="set-section-h">
+            <button type="button" class="set-section-head" aria-expanded="false">
+              <span class="set-section-icon"><svg><use href="#set-i-shield"/></svg></span>
+              <span class="set-section-text">
+                <span class="ty-title-md set-section-title">Android VPN</span>
+                <span class="ty-body-sm set-section-summary">Always-on On · Lockdown Off</span>
+              </span>
+              <svg class="set-section-chev"><use href="#set-i-chevron-right"/></svg>
+            </button>
+          </h2>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="bottom-chrome" aria-hidden="true" inert>
+    <div class="glass-chrome chrome-lift">
+      <div class="navbar">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico"><use href="#set-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg class="set-nav-ico"><use href="#set-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg class="set-nav-ico"><use href="#set-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="dialog glass-panel glass-sheet upd-dialog" role="dialog" aria-modal="true" aria-labelledby="upd-title">
+    <div class="upd-head">
+      <span class="upd-icon-tile" aria-hidden="true"><svg><use href="#set-i-download"/></svg></span>
+      <div class="upd-head-main">
+        <h2 class="dialog-title upd-title" id="upd-title">Update available</h2>
+        <div class="upd-version">
+          <span class="chip chip-primary upd-chip">v1.8.0</span>
+          <span class="ty-body-sm upd-from">from v1.7.2</span>
+        </div>
+      </div>
+    </div>
+    <ul class="upd-notes">
+      <li class="ty-body upd-note"><svg aria-hidden="true"><use href="#set-i-check"/></svg><span>Faster reconnects after sleep</span></li>
+      <li class="ty-body upd-note"><svg aria-hidden="true"><use href="#set-i-check"/></svg><span>Split tunneling without restart</span></li>
+      <li class="ty-body upd-note"><svg aria-hidden="true"><use href="#set-i-check"/></svg><span>Polished Settings appearance</span></li>
+    </ul>
+    <span class="ty-body-sm upd-meta">12 MB · arm64-v8a</span>
+    <div class="upd-actions">
+      <button type="button" class="btn btn-text upd-later">Later</button>
+      <button type="button" class="btn btn-filled upd-download">
+        <svg class="set-ico" aria-hidden="true"><use href="#set-i-download"/></svg>
+        Download update
+      </button>
+    </div>
+  </div>
+</section>
+</body>
+</html>

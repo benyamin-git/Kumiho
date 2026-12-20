@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho phone redesign — Area B: Locations + Blocked-region guide</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+/* ===== Area B — Locations + Blocked-region guide (loc-*, guide-*) ===== */
+.loc-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.loc-sb-icon { width: 15px; height: 15px; }
+.loc-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+
+/* Locations page flow */
+.loc-content { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+
+/* toolbar: matching 48px pair, shared glass tint + control border */
+.loc-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.loc-tool {
+  min-height: 48px; padding: 0 10px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--on-surface); white-space: nowrap;
+  font-family: var(--latin); font-size: 14px; line-height: 20px; font-weight: 600;
+}
+.loc-tool .loc-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+.loc-tool .loc-icon-spin { width: 18px; height: 18px; flex: 0 0 18px; color: var(--primary); }
+
+.loc-count { margin: 0; padding-inline: 2px; }
+
+/* current selection accent panel */
+.loc-summary { padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.loc-summary-label { color: var(--text-2); }
+.loc-summary-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.loc-flag {
+  width: 24px; height: 18px; flex: 0 0 24px; display: block;
+  border: 1px solid var(--outline-variant); border-radius: 3px;
+  overflow: hidden; background: var(--surface-1);
+}
+.loc-flag svg { width: 100%; height: 100%; display: block; }
+.loc-summary-flag { margin-top: 1px; }
+.loc-summary-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.loc-summary-name { color: var(--primary); }
+.loc-summary-detail { color: var(--text-2); }
+
+/* flat server cards (kept from current app) */
+.loc-list { display: flex; flex-direction: column; gap: 8px; }
+.loc-server {
+  width: 100%; min-height: 58px; padding: 8px 16px;
+  display: flex; align-items: center; gap: 12px;
+  color: var(--on-surface); text-align: start;
+  font-family: var(--latin);
+}
+.loc-server.loc-selected { border-color: var(--primary-line); }
+.loc-lead { position: relative; width: 24px; height: 18px; flex: 0 0 24px; display: grid; place-items: center; }
+.loc-star { width: 21px; height: 21px; color: var(--primary); }
+.loc-check-badge {
+  position: absolute; top: -6px; inset-inline-end: -7px;
+  width: 16px; height: 16px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--primary); color: var(--on-primary);
+  border: 2px solid var(--bg);
+}
+.loc-check-badge .loc-icon { width: 10px; height: 10px; }
+.loc-server-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.loc-server-title { color: var(--on-surface); }
+.loc-server-detail { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc-latency { flex: 0 0 auto; color: var(--text-2); white-space: nowrap; }
+.loc-timeout { display: inline-flex; align-items: center; gap: 4px; color: var(--warning); }
+.loc-timeout .loc-icon { width: 14px; height: 14px; flex: 0 0 14px; }
+.loc-locked-line { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: var(--text-2); }
+.loc-locked-line .loc-icon { width: 14px; height: 14px; flex: 0 0 14px; }
+.loc-server.loc-locked .loc-server-title { color: var(--text-body); }
+.loc-locked-footer { display: flex; justify-content: center; padding-top: 2px; }
+.loc-locked-footer .loc-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+
+/* Blocked-region guide sheet */
+.guide-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.guide-title { flex: 1 1 auto; min-width: 0; margin: 0; }
+.guide-close { margin-inline-end: -8px; }
+.guide-body {
+  flex: 0 1 auto; min-height: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.guide-body::-webkit-scrollbar { display: none; }
+
+.guide-hero { flex: 0 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.guide-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.guide-hero-state { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.guide-hero-eyebrow { color: var(--primary); }
+.guide-hero-title { color: var(--on-surface); }
+.guide-count { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+.guide-count-value { color: var(--primary); }
+.guide-count-label { color: var(--text-2); }
+.guide-hero-copy { margin: 0; color: var(--text-body); }
+
+.guide-connect { flex: 0 0 auto; width: 100%; min-height: 56px; }
+
+.guide-net { flex: 0 0 auto; padding: 2px 14px 8px; display: flex; flex-direction: column; gap: 2px; }
+.guide-net-head { min-height: 48px; display: flex; align-items: center; gap: 8px; }
+.guide-net-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.guide-net-title-main { color: var(--on-surface); }
+.guide-net-summary { color: var(--text-2); }
+.guide-recheck { flex: 0 0 auto; padding-inline: 6px; }
+.guide-recheck .loc-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.guide-net-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; }
+.guide-host { color: var(--text-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-net-status { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+.guide-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: 0 0 6px; }
+
+.guide-alts { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.guide-alts-head { padding-inline: 2px; }
+.guide-opts { overflow: hidden; }
+.guide-opt + .guide-opt { border-top: 1px solid var(--outline-soft); }
+.guide-opt-head {
+  width: 100%; min-height: 56px; padding: 8px 14px;
+  display: flex; align-items: center; gap: 8px;
+  border: 0; background: transparent; color: var(--on-surface); text-align: start;
+  font-family: var(--latin);
+}
+.guide-opt-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.guide-opt-title { display: block; color: var(--on-surface); }
+.guide-opt-hint { display: block; }
+.guide-opt-chevron { width: 20px; height: 20px; flex: 0 0 20px; color: var(--text-2); }
+.guide-opt-chip { flex: 0 0 auto; height: 24px; padding: 0 8px; gap: 4px; }
+.guide-opt-chip .loc-icon { width: 12px; height: 12px; flex: 0 0 12px; }
+.guide-opt-body { margin: 0; padding: 0 14px 10px; color: var(--text-body); }
+.guide-foot { margin: 0; padding-inline: 2px; }
+</style>
+</head>
+<body>
+
+<!-- shared inline icon sprite (prefixed ids) -->
+<svg class="loc-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="loc-i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+      <path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="loc-i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    </symbol>
+    <symbol id="loc-i-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="8" opacity="0.25"/>
+      <path d="M20 12a8 8 0 0 0-8-8"/>
+    </symbol>
+    <symbol id="loc-i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m20 6-11 11-5-5"/>
+    </symbol>
+    <symbol id="loc-i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="11" width="14" height="10" rx="2"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </symbol>
+    <symbol id="loc-i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+      <path d="M12 9v4"/>
+      <path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="loc-i-star" viewBox="0 0 24 24">
+      <path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 2.8Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="loc-i-home" viewBox="0 0 24 24">
+      <path d="M12 3.2 3.5 10.4V20a1 1 0 0 0 1 1h5.2v-6h4.6v6h5.2a1 1 0 0 0 1-1v-9.6L12 3.2Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="loc-i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18"/>
+      <path d="M12 3c2.4 2.5 3.8 5.6 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.6-3.8-9S9.6 5.5 12 3Z"/>
+    </symbol>
+    <symbol id="loc-i-more" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="1.8" fill="currentColor"/>
+      <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+      <circle cx="12" cy="19" r="1.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="loc-i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M18 6 6 18"/>
+      <path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="loc-i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="loc-i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="loc-i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2v10"/>
+      <path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============================================================
+     10 — Locations, Light (country order)
+     ============================================================ -->
+<section class="screen frame-android theme-light accent-blue" data-screen="10-locations-light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-activity"/></svg>
+            <span>Ping all</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 6 servers</p>
+
+        <div class="accent-panel loc-summary" aria-label="Current selection">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#000000"/><rect y="6" width="24" height="6" fill="#dd0000"/><rect y="12" width="24" height="6" fill="#ffce00"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Germany · Berlin</span>
+              <span class="ty-body-sm loc-server-detail">ber.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">96 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><circle cx="12" cy="9" r="5.2" fill="#bc002d"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Japan · Tokyo</span>
+              <span class="ty-body-sm loc-server-detail">tyo.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">164 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#012169"/><path d="M0 0 24 18M24 0 0 18" stroke="#ffffff" stroke-width="3.2"/><path d="M0 0 24 18M24 0 0 18" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v18M0 9h24" stroke="#ffffff" stroke-width="5"/><path d="M12 0v18M0 9h24" stroke="#c8102e" stroke-width="2.8"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;Kingdom · London</span>
+              <span class="ty-body-sm loc-server-detail">lon1.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">83 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected" aria-pressed="true">
+            <span class="loc-lead">
+              <span class="loc-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge" aria-hidden="true"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · San&nbsp;Francisco</span>
+              <span class="ty-body-sm loc-server-detail">west.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">71 ms</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome">
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     11 — Locations, Dark (country order)
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="11-locations-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-activity"/></svg>
+            <span>Ping all</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 6 servers</p>
+
+        <div class="accent-panel loc-summary" aria-label="Current selection">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#000000"/><rect y="6" width="24" height="6" fill="#dd0000"/><rect y="12" width="24" height="6" fill="#ffce00"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Germany · Berlin</span>
+              <span class="ty-body-sm loc-server-detail">ber.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">96 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><circle cx="12" cy="9" r="5.2" fill="#bc002d"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Japan · Tokyo</span>
+              <span class="ty-body-sm loc-server-detail">tyo.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">164 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#012169"/><path d="M0 0 24 18M24 0 0 18" stroke="#ffffff" stroke-width="3.2"/><path d="M0 0 24 18M24 0 0 18" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v18M0 9h24" stroke="#ffffff" stroke-width="5"/><path d="M12 0v18M0 9h24" stroke="#c8102e" stroke-width="2.8"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;Kingdom · London</span>
+              <span class="ty-body-sm loc-server-detail">lon1.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">83 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected" aria-pressed="true">
+            <span class="loc-lead">
+              <span class="loc-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge" aria-hidden="true"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · San&nbsp;Francisco</span>
+              <span class="ty-body-sm loc-server-detail">west.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">71 ms</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome">
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     12 — Locations, OLED (country order)
+     ============================================================ -->
+<section class="screen frame-android theme-oled accent-blue" data-screen="12-locations-oled">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-activity"/></svg>
+            <span>Ping all</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 6 servers</p>
+
+        <div class="accent-panel loc-summary" aria-label="Current selection">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#000000"/><rect y="6" width="24" height="6" fill="#dd0000"/><rect y="12" width="24" height="6" fill="#ffce00"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Germany · Berlin</span>
+              <span class="ty-body-sm loc-server-detail">ber.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">96 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><circle cx="12" cy="9" r="5.2" fill="#bc002d"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Japan · Tokyo</span>
+              <span class="ty-body-sm loc-server-detail">tyo.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">164 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#012169"/><path d="M0 0 24 18M24 0 0 18" stroke="#ffffff" stroke-width="3.2"/><path d="M0 0 24 18M24 0 0 18" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v18M0 9h24" stroke="#ffffff" stroke-width="5"/><path d="M12 0v18M0 9h24" stroke="#c8102e" stroke-width="2.8"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;Kingdom · London</span>
+              <span class="ty-body-sm loc-server-detail">lon1.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">83 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected" aria-pressed="true">
+            <span class="loc-lead">
+              <span class="loc-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge" aria-hidden="true"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · San&nbsp;Francisco</span>
+              <span class="ty-body-sm loc-server-detail">west.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">71 ms</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome">
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     13 — Locations, Dark — Ping all running, speed order,
+          timeout row, revealed locked row + Hide locked action
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="13-locations-speed-locked-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border" aria-busy="true">
+            <svg class="loc-icon-spin" aria-hidden="true"><use href="#loc-i-spinner"/></svg>
+            <span>Pinging 3 of 5…</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 5 servers</p>
+
+        <div class="accent-panel loc-summary" aria-label="Current selection">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected" aria-pressed="true">
+            <span class="loc-lead">
+              <span class="loc-flag" aria-hidden="true"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge" aria-hidden="true"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#012169"/><path d="M0 0 24 18M24 0 0 18" stroke="#ffffff" stroke-width="3.2"/><path d="M0 0 24 18M24 0 0 18" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v18M0 9h24" stroke="#ffffff" stroke-width="5"/><path d="M12 0v18M0 9h24" stroke="#c8102e" stroke-width="2.8"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;Kingdom · London</span>
+              <span class="ty-body-sm loc-server-detail">lon1.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">83 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-locked" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="8" height="18" fill="#0055a4"/><rect x="8" width="8" height="18" fill="#ffffff"/><rect x="16" width="8" height="18" fill="#ef4135"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">France · Paris</span>
+              <span class="ty-body-sm loc-server-detail">par.example.net:443 · connect</span>
+              <span class="ty-label-md loc-locked-line"><svg class="loc-icon" aria-hidden="true"><use href="#loc-i-lock"/></svg><span>Locked</span></span>
+            </span>
+            <span class="ty-label-md loc-latency">—</span>
+          </button>
+          <button type="button" class="loc-server glass-sub" aria-pressed="false">
+            <span class="loc-lead" aria-hidden="true"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><circle cx="12" cy="9" r="5.2" fill="#bc002d"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Japan · Tokyo</span>
+              <span class="ty-body-sm loc-server-detail">tyo.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency loc-timeout">
+              <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-warning"/></svg>
+              <span>timeout</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="loc-locked-footer">
+          <button type="button" class="link-action">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-lock"/></svg>
+            <span>Hide locked</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome">
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg aria-hidden="true"><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     14 — Blocked-region guide (Dark), prepared-pass sheet over dimmed app
+     ============================================================ -->
+<section class="screen frame-android theme-dark accent-blue" data-screen="14-guide-dark">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack" aria-hidden="true" inert>
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app" aria-hidden="true" inert>
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon"><use href="#loc-i-activity"/></svg>
+            <span>Ping all</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 6 servers</p>
+        <div class="accent-panel loc-summary">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#000000"/><rect y="6" width="24" height="6" fill="#dd0000"/><rect y="12" width="24" height="6" fill="#ffce00"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Germany · Berlin</span>
+              <span class="ty-body-sm loc-server-detail">ber.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">96 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected">
+            <span class="loc-lead">
+              <span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome" aria-hidden="true" inert>
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet glass-panel glass-sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title-14">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="guide-head">
+      <h2 class="ty-title-lg guide-title" id="guide-title-14">Blocked region</h2>
+      <button type="button" class="icon-btn guide-close" aria-label="Close guide">
+        <svg aria-hidden="true"><use href="#loc-i-close"/></svg>
+      </button>
+    </div>
+    <div class="guide-body">
+      <div class="accent-panel guide-hero">
+        <div class="guide-hero-top">
+          <div class="guide-hero-state">
+            <div class="ty-eyebrow guide-hero-eyebrow">Option 1 · Recommended</div>
+            <div class="ty-title-md guide-hero-title">Your pass is ready</div>
+          </div>
+          <div class="guide-count">
+            <div class="ty-numeric guide-count-value">09:42</div>
+            <div class="ty-body-sm guide-count-label">remaining</div>
+          </div>
+        </div>
+        <p class="ty-body guide-hero-copy">If you used another VPN, turn it off, then connect.</p>
+      </div>
+
+      <button type="button" class="btn btn-filled guide-connect">
+        <svg aria-hidden="true"><use href="#loc-i-power"/></svg>
+        <span>Connect</span>
+      </button>
+
+      <section class="glass-sub guide-net" aria-label="Network check">
+        <div class="guide-net-head">
+          <div class="guide-net-title">
+            <span class="ty-title-sm guide-net-title-main">This network</span>
+            <span class="ty-body-sm guide-net-summary">2 of 6 hosts answer HTTP 451</span>
+          </div>
+          <button type="button" class="link-action guide-recheck">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Recheck</span>
+          </button>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">accounts.firefox.com</span>
+          <span class="ty-label-md loss guide-net-status"><span class="guide-dot" aria-hidden="true"></span>blocked</span>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">api.accounts.firefox.com</span>
+          <span class="ty-label-md loss guide-net-status"><span class="guide-dot" aria-hidden="true"></span>blocked</span>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">oauth.accounts.firefox.com</span>
+          <span class="ty-label-md profit guide-net-status"><span class="guide-dot" aria-hidden="true"></span>reachable</span>
+        </div>
+      </section>
+
+      <div class="guide-alts">
+        <div class="ty-eyebrow muted guide-alts-head">Alternatives</div>
+        <div class="glass-sub guide-opts">
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="true" aria-controls="guide-opt1-14">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 1 · Prepare now</span>
+              </span>
+              <span class="chip chip-primary guide-opt-chip"><svg class="loc-icon" aria-hidden="true"><use href="#loc-i-check"/></svg>Selected</span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-down"/></svg>
+            </button>
+            <p class="ty-body guide-opt-body" id="guide-opt1-14">Server list, profile and pass are ready. If the pass expires, prepare again.</p>
+          </div>
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="false" data-opt="guide-opt2-14">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 2 · Another VPN</span>
+                <span class="ty-body-sm muted guide-opt-hint">Use a VPN you already have to prepare</span>
+              </span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-right"/></svg>
+            </button>
+          </div>
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="false" data-opt="guide-opt3-14">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 3 · Use your own relay</span>
+                <span class="ty-body-sm muted guide-opt-hint">For blocked Mozilla requests only</span>
+              </span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-right"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="ty-body-sm muted guide-foot">The pass is bound to this account and expires after ten minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     15 — Blocked-region guide (Light), prepared-pass sheet over dimmed app
+     ============================================================ -->
+<section class="screen frame-android theme-light accent-blue" data-screen="15-guide-light">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+
+  <header class="chrome-stack" aria-hidden="true" inert>
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>12:55</span>
+        <span class="status-icons">
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.2" height="6" rx="1"/><rect x="7.2" y="11" width="3.2" height="10" rx="1"/><rect x="12.4" y="7" width="3.2" height="14" rx="1"/><rect x="17.6" y="3" width="3.2" height="18" rx="1"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.2a15 15 0 0 1 19 0"/><path d="M6.2 12.7a10 10 0 0 1 11.6 0"/><path d="M9.6 16.1a5 5 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <svg class="loc-sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="17" height="10" rx="2.6"/><rect x="4.5" y="9.5" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Locations</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="app" aria-hidden="true" inert>
+    <main class="page has-nav">
+      <div class="loc-content">
+        <div class="loc-toolbar">
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon"><use href="#loc-i-refresh"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="loc-tool glass-tint control-border">
+            <svg class="loc-icon"><use href="#loc-i-activity"/></svg>
+            <span>Ping all</span>
+          </button>
+        </div>
+        <p class="ty-body-sm muted loc-count">5 countries · 6 servers</p>
+        <div class="accent-panel loc-summary">
+          <div class="ty-label-md loc-summary-label">Current selection</div>
+          <div class="loc-summary-main">
+            <span class="loc-flag loc-summary-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+            <div class="loc-summary-text">
+              <div class="ty-label-lg loc-summary-name">United&nbsp;States · New&nbsp;York</div>
+              <div class="ty-body-sm loc-summary-detail">edge.example.net:443 · connect</div>
+            </div>
+          </div>
+        </div>
+        <div class="loc-list">
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><svg class="loc-star"><use href="#loc-i-star"/></svg></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Recommended</span>
+              <span class="ty-body-sm loc-server-detail">auto.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">89 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#000000"/><rect y="6" width="24" height="6" fill="#dd0000"/><rect y="12" width="24" height="6" fill="#ffce00"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Germany · Berlin</span>
+              <span class="ty-body-sm loc-server-detail">ber.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">96 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub loc-selected">
+            <span class="loc-lead">
+              <span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="18" fill="#ffffff"/><g fill="#b22234"><rect width="24" height="1.38"/><rect y="2.77" width="24" height="1.38"/><rect y="5.54" width="24" height="1.38"/><rect y="8.31" width="24" height="1.38"/><rect y="11.08" width="24" height="1.38"/><rect y="13.85" width="24" height="1.38"/><rect y="16.62" width="24" height="1.38"/></g><rect width="10.5" height="8.3" fill="#3c3b6e"/><g fill="#ffffff"><circle cx="2" cy="1.7" r=".45"/><circle cx="4.6" cy="1.7" r=".45"/><circle cx="7.2" cy="1.7" r=".45"/><circle cx="3.3" cy="3.4" r=".45"/><circle cx="5.9" cy="3.4" r=".45"/><circle cx="8.5" cy="3.4" r=".45"/><circle cx="2" cy="5.1" r=".45"/><circle cx="4.6" cy="5.1" r=".45"/><circle cx="7.2" cy="5.1" r=".45"/><circle cx="3.3" cy="6.8" r=".45"/><circle cx="5.9" cy="6.8" r=".45"/><circle cx="8.5" cy="6.8" r=".45"/></g></svg></span>
+              <span class="loc-check-badge"><svg class="loc-icon"><use href="#loc-i-check"/></svg></span>
+            </span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">United&nbsp;States · New&nbsp;York</span>
+              <span class="ty-body-sm loc-server-detail">edge.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">42 ms</span>
+          </button>
+          <button type="button" class="loc-server glass-sub">
+            <span class="loc-lead"><span class="loc-flag"><svg viewBox="0 0 24 18" preserveAspectRatio="none"><rect width="24" height="6" fill="#ae1c28"/><rect y="6" width="24" height="6" fill="#ffffff"/><rect y="12" width="24" height="6" fill="#21468b"/></svg></span></span>
+            <span class="loc-server-main">
+              <span class="ty-body-lg loc-server-title">Netherlands · Amsterdam</span>
+              <span class="ty-body-sm loc-server-detail">ams.example.net:443 · connect</span>
+            </span>
+            <span class="ty-label-md loc-latency">38 ms</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-chrome" aria-hidden="true" inert>
+    <div class="glass-chrome glass-chrome-end chrome-lift">
+      <nav class="navbar" aria-label="Primary">
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg><use href="#loc-i-home"/></svg></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" aria-current="page">
+          <span class="nav-indicator"><svg><use href="#loc-i-globe"/></svg></span>
+          <span>Locations</span>
+        </button>
+        <button type="button" class="nav-item">
+          <span class="nav-indicator"><svg><use href="#loc-i-more"/></svg></span>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet glass-panel glass-sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title-15">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="guide-head">
+      <h2 class="ty-title-lg guide-title" id="guide-title-15">Blocked region</h2>
+      <button type="button" class="icon-btn guide-close" aria-label="Close guide">
+        <svg aria-hidden="true"><use href="#loc-i-close"/></svg>
+      </button>
+    </div>
+    <div class="guide-body">
+      <div class="accent-panel guide-hero">
+        <div class="guide-hero-top">
+          <div class="guide-hero-state">
+            <div class="ty-eyebrow guide-hero-eyebrow">Option 1 · Recommended</div>
+            <div class="ty-title-md guide-hero-title">Your pass is ready</div>
+          </div>
+          <div class="guide-count">
+            <div class="ty-numeric guide-count-value">09:42</div>
+            <div class="ty-body-sm guide-count-label">remaining</div>
+          </div>
+        </div>
+        <p class="ty-body guide-hero-copy">If you used another VPN, turn it off, then connect.</p>
+      </div>
+
+      <button type="button" class="btn btn-filled guide-connect">
+        <svg aria-hidden="true"><use href="#loc-i-power"/></svg>
+        <span>Connect</span>
+      </button>
+
+      <section class="glass-sub guide-net" aria-label="Network check">
+        <div class="guide-net-head">
+          <div class="guide-net-title">
+            <span class="ty-title-sm guide-net-title-main">This network</span>
+            <span class="ty-body-sm guide-net-summary">2 of 6 hosts answer HTTP 451</span>
+          </div>
+          <button type="button" class="link-action guide-recheck">
+            <svg class="loc-icon" aria-hidden="true"><use href="#loc-i-refresh"/></svg>
+            <span>Recheck</span>
+          </button>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">accounts.firefox.com</span>
+          <span class="ty-label-md loss guide-net-status"><span class="guide-dot" aria-hidden="true"></span>blocked</span>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">api.accounts.firefox.com</span>
+          <span class="ty-label-md loss guide-net-status"><span class="guide-dot" aria-hidden="true"></span>blocked</span>
+        </div>
+        <div class="guide-net-row">
+          <span class="ty-body-sm guide-host">oauth.accounts.firefox.com</span>
+          <span class="ty-label-md profit guide-net-status"><span class="guide-dot" aria-hidden="true"></span>reachable</span>
+        </div>
+      </section>
+
+      <div class="guide-alts">
+        <div class="ty-eyebrow muted guide-alts-head">Alternatives</div>
+        <div class="glass-sub guide-opts">
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="true" aria-controls="guide-opt1-15">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 1 · Prepare now</span>
+              </span>
+              <span class="chip chip-primary guide-opt-chip"><svg class="loc-icon" aria-hidden="true"><use href="#loc-i-check"/></svg>Selected</span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-down"/></svg>
+            </button>
+            <p class="ty-body guide-opt-body" id="guide-opt1-15">Server list, profile and pass are ready. If the pass expires, prepare again.</p>
+          </div>
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="false" data-opt="guide-opt2-15">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 2 · Another VPN</span>
+                <span class="ty-body-sm muted guide-opt-hint">Use a VPN you already have to prepare</span>
+              </span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-right"/></svg>
+            </button>
+          </div>
+          <div class="guide-opt">
+            <button type="button" class="guide-opt-head" aria-expanded="false" data-opt="guide-opt3-15">
+              <span class="guide-opt-text">
+                <span class="ty-title-sm guide-opt-title">Option 3 · Use your own relay</span>
+                <span class="ty-body-sm muted guide-opt-hint">For blocked Mozilla requests only</span>
+              </span>
+              <svg class="loc-icon guide-opt-chevron" aria-hidden="true"><use href="#loc-i-chevron-right"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="ty-body-sm muted guide-foot">The pass is bound to this account and expires after ten minutes.</p>
+    </div>
+  </div>
+</section>
+
+<span class="sr-only fa" lang="fa" aria-hidden="true">تنظیمات</span>
+</body>
+</html>

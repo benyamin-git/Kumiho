@@ -1,10 +1,13 @@
 package dev.benyamin.kumiho.ui.diagnostics
 
+import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.diagnostics.AndroidFacts
 import dev.benyamin.kumiho.engine.DoctorCheck
 import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.test.MainDispatcherRule
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -69,6 +72,29 @@ class DiagnosticsReducerTest {
         )
         assertEquals("1 failed · 1 warnings · 2 skipped", DiagnosticsReducer.summary(report(), checks))
         assertEquals("", DiagnosticsReducer.summary(null, checks))
+    }
+
+    @Test
+    fun `the hero version drops build metadata and keeps a release prefix`() {
+        assertEquals(
+            "v1.8.0",
+            DiagnosticsReducer.shortVersion("v1.8.0 (commit abc1234, built 2026-12-20T00:00:00Z)"),
+        )
+        assertEquals("v0.5.0", DiagnosticsReducer.shortVersion("0.5.0"))
+        assertEquals("dev", DiagnosticsReducer.shortVersion("dev"))
+    }
+
+    @Test
+    fun `the hero clock uses local digits in both languages`() {
+        val instant = Instant.parse("2026-12-20T09:41:00Z")
+        assertEquals(
+            "09:41",
+            DiagnosticsReducer.reportClock(instant, ZoneId.of("UTC"), AppLanguage.ENGLISH),
+        )
+        assertEquals(
+            "۰۹:۴۱",
+            DiagnosticsReducer.reportClock(instant, ZoneId.of("UTC"), AppLanguage.PERSIAN),
+        )
     }
 
     @Test

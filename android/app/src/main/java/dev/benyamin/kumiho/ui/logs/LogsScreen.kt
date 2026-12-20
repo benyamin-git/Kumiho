@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.logs
 
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -11,16 +12,25 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -37,19 +47,35 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -60,17 +86,23 @@ import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.LogExporter
 import dev.benyamin.kumiho.engine.EngineClient
 import dev.benyamin.kumiho.engine.LogEntry
-import dev.benyamin.kumiho.ui.components.KumihoChip
+import dev.benyamin.kumiho.engine.LogLevel
+import dev.benyamin.kumiho.ui.components.KumihoDropdownMenu
 import dev.benyamin.kumiho.ui.components.KumihoEmptyState
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.controlOutlineColor
+import dev.benyamin.kumiho.ui.components.glassField
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
+import dev.benyamin.kumiho.ui.components.insetBorderPath
+import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.PillShape
 import java.time.Instant
 
 /** Test tags for the logs console. */
@@ -94,8 +126,12 @@ object LogsTags {
     const val MESSAGE = "logs_message"
     const val MESSAGE_DISMISS = "logs_message_dismiss"
     const val FILTER_PREFIX = "logs_filter_"
+    const val LEVEL = "logs_level_trigger"
+    const val SEARCH_TOGGLE = "logs_search_toggle"
+    const val OVERFLOW = "logs_overflow"
 
     fun filter(level: LogFilterLevel): String = FILTER_PREFIX + level.name.lowercase()
+    fun levelOption(level: LogFilterLevel): String = FILTER_PREFIX + "option_" + level.name.lowercase()
     fun copy(index: Int): String = "logs_copy_$index"
 }
 
@@ -197,6 +233,7 @@ fun LogsRoute(
 }
 
 /** The stateless logs console. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LogsScreen(
     state: LogsUiState,
@@ -205,284 +242,711 @@ fun LogsScreen(
     launchError: String? = null,
 ) {
     val listState = rememberLazyListState()
+    var levelMenuOpen by remember { mutableStateOf(false) }
+    var overflowOpen by remember { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(state.search.isNotEmpty()) }
+    val searchFocus = remember { FocusRequester() }
+    val latestActions = rememberUpdatedState(actions)
+    val showSearch = searchOpen
     val message = logsMessageText(state.message)
     val messageIsWarning = state.message == LogsMessage.CLEAR_FAILED ||
         state.message == LogsMessage.LOAD_FAILED ||
         state.message == LogsMessage.EXPORT_FAILED
 
-    LaunchedEffect(state.follow, state.entries.size) {
-        if (state.follow && state.entries.isNotEmpty()) {
-            listState.animateScrollToItem(state.entries.lastIndex)
+    LaunchedEffect(state.search) {
+        if (state.search.isNotEmpty()) searchOpen = true
+    }
+    LaunchedEffect(searchOpen) {
+        if (searchOpen) {
+            runCatching { searchFocus.requestFocus() }
         }
     }
 
+    val headerItems = 2 + if (showSearch) 1 else 0
+    LaunchedEffect(state.follow, state.entries.size) {
+        if (!state.follow || state.entries.isEmpty() || showSearch || state.search.isNotEmpty()) {
+            return@LaunchedEffect
+        }
+        val layout = listState.layoutInfo
+        val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@LaunchedEffect
+        if (lastVisible < layout.totalItemsCount - 2) return@LaunchedEffect
+        listState.animateScrollToItem(headerItems + state.entries.lastIndex)
+    }
+
     val insets = LocalShellInsets.current
-    Column(
+    val entryCount = state.entries.size
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(top = insets.top, bottom = insets.bottom)
             .testTag(LogsTags.SCREEN),
     ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures { _, _ ->
+                        latestActions.value.onFollowChange(false)
+                    }
+                }
+                .testTag(LogsTags.LIST),
+            contentPadding = PaddingValues(
+                start = Dimens.ScreenPadding,
+                end = Dimens.ScreenPadding,
+                top = insets.top + Dimens.Space4,
+                bottom = insets.bottom + Dimens.Space4,
+            ),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            item(key = "toolbar") {
+                LogsToolbar(
+                    state = state,
+                    actions = actions,
+                    levelMenuOpen = levelMenuOpen,
+                    onLevelMenuOpen = { levelMenuOpen = it },
+                    overflowOpen = overflowOpen,
+                    onOverflowOpen = { overflowOpen = it },
+                    searchOpen = showSearch,
+                    onSearchToggle = {
+                        if (showSearch) {
+                            searchOpen = false
+                            if (state.search.isNotEmpty()) actions.onClearSearch()
+                        } else {
+                            searchOpen = true
+                        }
+                    },
+                    modifier = Modifier.padding(bottom = Dimens.Space2),
+                )
+            }
+            if (showSearch) {
+                item(key = "search") {
+                    KumihoTextField(
+                        value = state.search,
+                        onValueChange = actions.onSearchChange,
+                        label = stringResource(R.string.logs_search_label),
+                        singleLine = true,
+                        trailingIcon = {
+                            if (state.search.isNotEmpty()) {
+                                TextButton(
+                                    onClick = actions.onClearSearch,
+                                    modifier = Modifier.testTag(LogsTags.SEARCH_CLEAR),
+                                ) {
+                                    Text(stringResource(R.string.logs_search_clear))
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(searchFocus)
+                            .testTag(LogsTags.SEARCH)
+                            .padding(bottom = Dimens.Space2),
+                    )
+                }
+            }
+            item(key = "health") {
+                HealthLine(
+                    state = state,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(LogsTags.HEALTH)
+                        .padding(bottom = Dimens.Space2),
+                )
+            }
+            when {
+                state.loading && state.entries.isEmpty() -> item(key = "loading") {
+                    KumihoLoadingState(
+                        label = stringResource(R.string.logs_loading),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(LogsTags.LOADING),
+                    )
+                }
+                state.error != null && state.entries.isEmpty() -> item(key = "error") {
+                    KumihoErrorState(
+                        message = state.error,
+                        title = stringResource(R.string.logs_load_failed_title),
+                        onRetry = actions.onRetry,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(LogsTags.ERROR),
+                    )
+                }
+                state.isEmpty -> item(key = "empty") {
+                    KumihoEmptyState(
+                        title = stringResource(R.string.logs_empty_title),
+                        message = if (state.search.isNotBlank()) {
+                            stringResource(R.string.logs_no_match, state.search)
+                        } else {
+                            stringResource(R.string.logs_empty_message)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(LogsTags.EMPTY),
+                    )
+                }
+                else -> {
+                    itemsIndexed(
+                        items = state.entries,
+                        key = { index, entry -> "$index-${entry.time}-${entry.tag}" },
+                    ) { index, entry ->
+                        val first = index == 0
+                        val last = index == entryCount - 1
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            LogRow(
+                                entry = entry,
+                                index = index,
+                                onCopy = actions.onCopyLine,
+                                modifier = Modifier.logConsoleRow(
+                                    isFirst = first,
+                                    isLast = last,
+                                    drawDivider = !last,
+                                ),
+                            )
+                        }
+                    }
+                    if (entryCount >= LogFilter.MAX_ENTRIES) {
+                        item(key = "cap") {
+                            Text(
+                                text = stringResource(R.string.logs_cap, LogFilter.MAX_ENTRIES),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(Dimens.Space3),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         if (message != null || launchError != null) {
             LogsBanner(
                 title = message.orEmpty(),
                 detail = launchError ?: state.error,
                 warning = messageIsWarning,
                 onDismiss = actions.onDismissMessage,
-                modifier = Modifier.padding(
-                    start = Dimens.ScreenPadding,
-                    end = Dimens.ScreenPadding,
-                    top = Dimens.Space3,
-                ),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = Dimens.ScreenPadding,
+                        end = Dimens.ScreenPadding,
+                        bottom = insets.bottom + Dimens.Space3,
+                    ),
             )
         }
-        LogsHealthStrip(state = state, actions = actions)
-        LogsControls(state = state, actions = actions)
-        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            when {
-                state.loading && state.entries.isEmpty() -> KumihoLoadingState(
-                    label = stringResource(R.string.logs_loading),
-                    modifier = Modifier.testTag(LogsTags.LOADING),
-                )
-                state.error != null && state.entries.isEmpty() -> KumihoErrorState(
-                    message = state.error,
-                    title = stringResource(R.string.logs_load_failed_title),
-                    onRetry = actions.onRetry,
-                    modifier = Modifier
-                        .padding(Dimens.ScreenPadding)
-                        .testTag(LogsTags.ERROR),
-                )
-                state.isEmpty -> KumihoEmptyState(
-                    title = stringResource(R.string.logs_empty_title),
-                    message = if (state.search.isNotBlank()) {
-                        stringResource(R.string.logs_no_match, state.search)
-                    } else {
-                        stringResource(R.string.logs_empty_message)
-                    },
-                    modifier = Modifier.testTag(LogsTags.EMPTY),
-                )
-                else -> Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(
-                            start = Dimens.ScreenPadding,
-                            end = Dimens.ScreenPadding,
-                            bottom = Dimens.Space3,
-                        ),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    LogConsole(
-                        entries = state.entries,
-                        listState = listState,
-                        onCopy = actions.onCopyLine,
-                        onUserScroll = { actions.onFollowChange(false) },
-                    )
+    }
+}
+
+@Composable
+private fun LogsToolbar(
+    state: LogsUiState,
+    actions: LogsActions,
+    levelMenuOpen: Boolean,
+    onLevelMenuOpen: (Boolean) -> Unit,
+    overflowOpen: Boolean,
+    onOverflowOpen: (Boolean) -> Unit,
+    searchOpen: Boolean,
+    onSearchToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+    ) {
+        Box(modifier = Modifier.weight(1f)) {
+            LevelTrigger(
+                label = stringResource(filterTriggerLabel(state.level)),
+                expanded = levelMenuOpen,
+                onClick = { onLevelMenuOpen(true) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            KumihoDropdownMenu(
+                expanded = levelMenuOpen,
+                onDismissRequest = { onLevelMenuOpen(false) },
+                modifier = Modifier.width(200.dp),
+            ) {
+                LogFilterLevel.entries.forEach { level ->
+                    val selected = level == state.level
+                    Surface(
+                        onClick = {
+                            onLevelMenuOpen(false)
+                            actions.onLevelSelected(level)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = Dimens.TouchTarget)
+                            .testTag(LogsTags.levelOption(level)),
+                        shape = MaterialTheme.shapes.small,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = Dimens.Space3),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+                        ) {
+                            Text(
+                                text = stringResource(filterOptionLabel(level)),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
+        LogIconButton(
+            imageVector = Icons.Filled.Search,
+            contentDescription = stringResource(R.string.logs_search_label),
+            onClick = onSearchToggle,
+            tag = LogsTags.SEARCH_TOGGLE,
+            active = searchOpen,
+        )
+        FollowButton(state = state, actions = actions)
+        Box {
+            LogIconButton(
+                imageVector = Icons.Filled.MoreVert,
+                contentDescription = stringResource(R.string.logs_more_actions),
+                onClick = { onOverflowOpen(true) },
+                tag = LogsTags.OVERFLOW,
+            )
+            KumihoDropdownMenu(
+                expanded = overflowOpen,
+                onDismissRequest = { onOverflowOpen(false) },
+                modifier = Modifier.width(200.dp),
+            ) {
+                MenuAction(
+                    label = stringResource(R.string.logs_share_title),
+                    tag = LogsTags.SHARE,
+                    enabled = state.health.entries > 0,
+                    onClick = {
+                        onOverflowOpen(false)
+                        actions.onShare()
+                    },
+                )
+                MenuAction(
+                    label = stringResource(R.string.logs_clear_log),
+                    tag = LogsTags.CLEAR,
+                    enabled = !state.clearing,
+                    onClick = {
+                        onOverflowOpen(false)
+                        actions.onClear()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LevelTrigger(
+    label: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = MaterialTheme.shapes.small
+    val outline = controlOutlineColor()
+    val description = stringResource(R.string.logs_level_label)
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .glassField(shape)
+            .testTag(LogsTags.LEVEL)
+            .semantics { contentDescription = "$description: $label" },
+        shape = shape,
+        border = BorderStroke(1.dp, if (expanded) MaterialTheme.colorScheme.primary else outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(start = 12.dp, end = 10.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Start,
+        )
+        Icon(
+            imageVector = Icons.Filled.KeyboardArrowDown,
+            contentDescription = null,
+            tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun LogIconButton(
+    imageVector: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    tag: String,
+    active: Boolean = false,
+) {
+    val shape = MaterialTheme.shapes.small
+    val outline = controlOutlineColor()
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(Dimens.TouchTarget)
+            .glassField(shape)
+            .testTag(tag),
+        shape = shape,
+        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        ),
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun FollowButton(state: LogsUiState, actions: LogsActions) {
+    val shape = PillShape
+    val outline = controlOutlineColor()
+    OutlinedButton(
+        onClick = { actions.onFollowChange(!state.follow) },
+        modifier = Modifier
+            .heightIn(min = Dimens.TouchTarget)
+            .then(if (state.follow) Modifier else Modifier.glassField(shape))
+            .testTag(LogsTags.FOLLOW),
+        shape = shape,
+        border = BorderStroke(
+            1.dp,
+            if (state.follow) MaterialTheme.colorScheme.primary else outline,
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (state.follow) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                Color.Transparent
+            },
+            contentColor = if (state.follow) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        if (state.follow) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_pause),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        Text(
+            text = stringResource(
+                if (state.follow) R.string.logs_health_following else R.string.logs_health_paused,
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            modifier = Modifier
+                .padding(start = 6.dp)
+                .testTag(LogsTags.FOLLOW_STATE),
+        )
+    }
+}
+
+@Composable
+private fun MenuAction(
+    label: String,
+    tag: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = Dimens.TouchTarget)
+            .testTag(tag),
+        shape = MaterialTheme.shapes.small,
+        color = Color.Transparent,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+            },
+            modifier = Modifier.padding(horizontal = Dimens.Space3),
+        )
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LogsControls(state: LogsUiState, actions: LogsActions) {
-    val controlBorder = controlOutlineColor()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
+private fun HealthLine(
+    state: LogsUiState,
+    modifier: Modifier = Modifier,
+) {
+    val language = LocalAppLanguage.current
+    val errorUnit = pluralStringResource(
+        R.plurals.logs_health_errors,
+        state.health.errors,
+        state.health.errors,
+    )
+    val warningUnit = pluralStringResource(
+        R.plurals.logs_health_warnings,
+        state.health.warnings,
+        state.health.warnings,
+    )
+    val entryUnit = pluralStringResource(
+        R.plurals.logs_health_entries,
+        state.health.entries,
+        state.health.entries,
+    )
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        KumihoTextField(
-            value = state.search,
-            onValueChange = actions.onSearchChange,
-            label = stringResource(R.string.logs_search_label),
-            singleLine = true,
-            trailingIcon = {
-                if (state.search.isNotEmpty()) {
-                    TextButton(
-                        onClick = actions.onClearSearch,
-                        modifier = Modifier.testTag(LogsTags.SEARCH_CLEAR),
-                    ) {
-                        Text(stringResource(R.string.logs_search_clear))
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(LogsTags.SEARCH),
-        )
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            LogFilterLevel.entries.forEach { level ->
-                KumihoChip(
-                    label = stringResource(level.labelRes()),
-                    selected = state.level == level,
-                    onClick = { actions.onLevelSelected(level) },
-                    modifier = Modifier
-                        .heightIn(min = Dimens.TouchTarget)
-                        .testTag(LogsTags.filter(level)),
-                )
-            }
+            Text(
+                text = PersianFormat.formatNumber(state.health.errors.toLong(), language) + " " + errorUnit,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag(LogsTags.HEALTH_ERRORS),
+            )
+            Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
-                onClick = { actions.onFollowChange(!state.follow) },
-                colors = if (state.follow) {
-                    ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    ButtonDefaults.outlinedButtonColors()
-                },
-                border = BorderStroke(
-                    1.dp,
-                    if (state.follow) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        controlBorder
-                    },
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(LogsTags.FOLLOW),
-            ) {
-                Text(
-                    text = if (state.follow) {
-                        "✓ " + stringResource(R.string.logs_follow)
-                    } else {
-                        stringResource(R.string.logs_follow)
-                    },
-                    maxLines = 1,
-                )
-            }
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
-                onClick = actions.onClear,
-                enabled = !state.clearing,
-                border = BorderStroke(
-                    1.dp,
-                    if (state.clearing) controlBorder.copy(alpha = 0.38f) else controlBorder,
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Dimens.TouchTarget)
-                    .testTag(LogsTags.CLEAR),
-            ) {
-                Text(
-                    if (state.clearing) {
-                        stringResource(R.string.logs_clearing)
-                    } else {
-                        stringResource(R.string.logs_clear)
-                    },
-                    maxLines = 1,
-                )
-            }
+            Text(
+                text = PersianFormat.formatNumber(state.health.warnings.toLong(), language) + " " + warningUnit,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = LocalKumihoColors.current.warning,
+                modifier = Modifier.testTag(LogsTags.HEALTH_WARNINGS),
+            )
+            Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            text = stringResource(R.string.logs_copy_hint),
-            style = MaterialTheme.typography.labelSmall,
+            text = PersianFormat.formatNumber(state.health.entries.toLong(), language) + " " + entryUnit,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(LogsTags.HEALTH_ENTRIES),
         )
+        state.health.latest?.let { latest ->
+            Text(
+                text = stringResource(R.string.logs_health_latest, LogFormat.clock(latest)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
+private fun filterTriggerLabel(level: LogFilterLevel): Int = when (level) {
+    LogFilterLevel.ALL -> R.string.logs_filter_all_levels
+    LogFilterLevel.DEBUG -> R.string.logs_filter_debug
+    LogFilterLevel.INFO -> R.string.logs_filter_info
+    LogFilterLevel.WARN -> R.string.logs_filter_warn_error
+    LogFilterLevel.ERROR -> R.string.logs_filter_error
+}
+
+private fun filterOptionLabel(level: LogFilterLevel): Int = when (level) {
+    LogFilterLevel.ALL -> R.string.logs_filter_all_levels
+    LogFilterLevel.DEBUG -> R.string.logs_filter_debug
+    LogFilterLevel.INFO -> R.string.logs_filter_info
+    LogFilterLevel.WARN -> R.string.logs_filter_warn
+    LogFilterLevel.ERROR -> R.string.logs_filter_error
+}
+
+/** One log line inside the solid rung-1 console; long messages wrap in place. */
 @Composable
-private fun LogConsole(
-    entries: List<LogEntry>,
-    listState: LazyListState,
+private fun LogRow(
+    entry: LogEntry,
+    index: Int,
     onCopy: (LogEntry) -> Unit,
-    onUserScroll: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                detectVerticalDragGestures { _, _ -> onUserScroll() }
-            }
-            .testTag(LogsTags.LIST),
-        contentPadding = PaddingValues(bottom = Dimens.Space3),
-    ) {
-        itemsIndexed(entries, key = { index, entry -> "$index-${entry.time}-${entry.tag}" }) { index, entry ->
-            // Logs are raw English; keep the console a real LTR block in Persian.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                LogRow(entry = entry, index = index, onCopy = onCopy)
-            }
-            HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
-        }
-        if (entries.size >= LogFilter.MAX_ENTRIES) {
-            item(key = "cap") {
-                Text(
-                    text = stringResource(R.string.logs_cap, LogFilter.MAX_ENTRIES),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Dimens.Space3),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LogRow(entry: LogEntry, index: Int, onCopy: (LogEntry) -> Unit) {
     val copyLabel = stringResource(R.string.logs_copy)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
+    val levelColor = when (entry.level) {
+        LogLevel.DEBUG, LogLevel.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
+        LogLevel.WARN -> LocalKumihoColors.current.warning
+        LogLevel.ERROR -> LocalKumihoColors.current.loss
+    }
+    Column(
+        modifier = modifier
             .clickable(
                 role = Role.Button,
                 onClickLabel = copyLabel,
                 onClick = { onCopy(entry) },
             )
-            .padding(start = Dimens.Space3, end = Dimens.Space3, top = Dimens.Space2)
-            .testTag(LogsTags.copy(index)),
-        verticalAlignment = Alignment.Top,
+            .testTag(LogsTags.copy(index))
+            .padding(horizontal = Dimens.Space3, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        ) {
+            Text(
+                text = LogFormat.clock(entry.time),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Text(
-                    text = LogFormat.clock(entry.time),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                when (entry.level) {
+                    LogLevel.ERROR -> Icon(
+                        painter = painterResource(R.drawable.ic_error_circle),
+                        contentDescription = null,
+                        tint = levelColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    LogLevel.WARN -> Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = levelColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    else -> Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = null,
+                        tint = levelColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
                 Text(
                     text = entry.level.wire.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = entry.tag,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    color = levelColor,
                 )
             }
+            Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = entry.message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = Dimens.Space2),
+                text = entry.tag,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Text(
+            text = entry.message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
+}
+
+/**
+ * One lazy row of the solid rung-1 console: the first and last rows carry the
+ * rounded outline while the middle rows keep side hairlines and soft dividers,
+ * so the whole page can scroll as one list without a nested scroller.
+ */
+@Composable
+private fun Modifier.logConsoleRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+    drawDivider: Boolean,
+): Modifier {
+    val shape = when {
+        isFirst && isLast -> MaterialTheme.shapes.medium
+        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+        else -> RectangleShape
+    }
+    val fill = MaterialTheme.colorScheme.surfaceContainerLowest
+    val border = MaterialTheme.colorScheme.outlineVariant
+    val divider = LocalKumihoColors.current.outlineSoft
+    return this
+        .fillMaxWidth()
+        .clip(shape)
+        .background(fill)
+        .drawWithCache {
+            val stroke = 1.dp.toPx()
+            val outlinePath = if (isFirst || isLast) {
+                shape.insetBorderPath(
+                    size = size,
+                    layoutDirection = layoutDirection,
+                    density = this,
+                    inset = stroke / 2f,
+                    includeTop = isFirst,
+                    includeBottom = isLast,
+                )
+            } else {
+                null
+            }
+            onDrawWithContent {
+                drawContent()
+                if (outlinePath != null) {
+                    drawPath(outlinePath, border, style = Stroke(width = stroke))
+                } else {
+                    drawLine(border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
+                    drawLine(
+                        border,
+                        Offset(size.width - stroke / 2f, 0f),
+                        Offset(size.width - stroke / 2f, size.height),
+                        stroke,
+                    )
+                }
+                if (drawDivider) {
+                    drawLine(
+                        divider,
+                        Offset(0f, size.height - stroke / 2f),
+                        Offset(size.width, size.height - stroke / 2f),
+                        stroke,
+                    )
+                }
+            }
+        }
 }
 
 @Composable

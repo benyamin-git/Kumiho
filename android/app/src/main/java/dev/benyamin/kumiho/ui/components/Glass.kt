@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
@@ -63,6 +65,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -443,6 +446,120 @@ private fun blurStyle(fill: Color, fallbackTint: Color, dimBackdrop: Boolean): H
             fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
         }
     }
+}
+
+/**
+ * The outline path inset by half a stroke so a border drawn inside a clipped
+ * shape keeps its full width instead of losing the outer half. The optional
+ * top/bottom flags leave those edges open for adjoining grouped rows.
+ */
+internal fun Shape.insetBorderPath(
+    size: Size,
+    layoutDirection: LayoutDirection,
+    density: Density,
+    inset: Float,
+    includeTop: Boolean = true,
+    includeBottom: Boolean = true,
+): Path {
+    val outline = createOutline(size, layoutDirection, density)
+    val path = Path()
+    if (outline is Outline.Rectangle) {
+        val rect = outline.rect
+        val left = rect.left + inset
+        val top = rect.top + inset
+        val right = max(left, rect.right - inset)
+        val bottom = max(top, rect.bottom - inset)
+        if (includeTop && includeBottom) {
+            path.addRect(Rect(left, top, right, bottom))
+        } else {
+            if (includeTop) {
+                path.moveTo(left, bottom)
+                path.lineTo(left, top)
+                path.lineTo(right, top)
+                path.lineTo(right, bottom)
+            } else if (includeBottom) {
+                path.moveTo(left, top)
+                path.lineTo(left, bottom)
+                path.lineTo(right, bottom)
+                path.lineTo(right, top)
+            } else {
+                path.moveTo(left, top)
+                path.lineTo(left, bottom)
+                path.moveTo(right, top)
+                path.lineTo(right, bottom)
+            }
+        }
+        return path
+    }
+    if (outline is Outline.Generic) {
+        path.addPath(outline.path)
+        return path
+    }
+    val round = (outline as Outline.Rounded).roundRect
+    val left = round.left + inset
+    val top = round.top + inset
+    val right = max(left, round.right - inset)
+    val bottom = max(top, round.bottom - inset)
+    fun radius(corner: CornerRadius) = CornerRadius(
+        (corner.x - inset).coerceAtLeast(0f),
+        (corner.y - inset).coerceAtLeast(0f),
+    )
+    val tl = radius(round.topLeftCornerRadius)
+    val tr = radius(round.topRightCornerRadius)
+    val br = radius(round.bottomRightCornerRadius)
+    val bl = radius(round.bottomLeftCornerRadius)
+    if (!includeTop && !includeBottom) {
+        path.moveTo(left, top)
+        path.lineTo(left, bottom)
+        path.moveTo(right, top)
+        path.lineTo(right, bottom)
+        return path
+    }
+    if (includeTop && includeBottom) {
+        path.moveTo(left + tl.x, top)
+        path.lineTo(right - tr.x, top)
+        if (tr.x > 0f && tr.y > 0f) {
+            path.arcTo(Rect(right - 2 * tr.x, top, right, top + 2 * tr.y), 270f, 90f, false)
+        }
+        path.lineTo(right, bottom - br.y)
+        if (br.x > 0f && br.y > 0f) {
+            path.arcTo(Rect(right - 2 * br.x, bottom - 2 * br.y, right, bottom), 0f, 90f, false)
+        }
+        path.lineTo(left + bl.x, bottom)
+        if (bl.x > 0f && bl.y > 0f) {
+            path.arcTo(Rect(left, bottom - 2 * bl.y, left + 2 * bl.x, bottom), 90f, 90f, false)
+        }
+        path.lineTo(left, top + tl.y)
+        if (tl.x > 0f && tl.y > 0f) {
+            path.arcTo(Rect(left, top, left + 2 * tl.x, top + 2 * tl.y), 180f, 90f, false)
+        }
+        path.close()
+        return path
+    }
+    if (includeTop) {
+        path.moveTo(left, bottom)
+        path.lineTo(left, top + tl.y)
+        if (tl.x > 0f && tl.y > 0f) {
+            path.arcTo(Rect(left, top, left + 2 * tl.x, top + 2 * tl.y), 180f, 90f, false)
+        }
+        path.lineTo(right - tr.x, top)
+        if (tr.x > 0f && tr.y > 0f) {
+            path.arcTo(Rect(right - 2 * tr.x, top, right, top + 2 * tr.y), 270f, 90f, false)
+        }
+        path.lineTo(right, bottom)
+    } else {
+        path.moveTo(left, top)
+        path.lineTo(left, bottom - bl.y)
+        if (bl.x > 0f && bl.y > 0f) {
+            path.arcTo(Rect(left, bottom - 2 * bl.y, left + 2 * bl.x, bottom), 180f, -90f, false)
+        }
+        path.lineTo(right - br.x, bottom)
+        if (br.x > 0f && br.y > 0f) {
+            path.arcTo(Rect(right - 2 * br.x, bottom - 2 * br.y, right, bottom), 90f, -90f, false)
+        }
+        path.lineTo(right, top)
+    }
+    return path
 }
 
 /**
@@ -1181,6 +1298,80 @@ fun KumihoDropdownMenu(
         val scope = this
         ProvideOverlayLocals(overlayLocals) {
             scope.content()
+        }
+    }
+}
+
+/**
+ * One row of a grouped glass-sub panel whose rows are lazy siblings (the
+ * split-tunnel app list). It keeps the single panel fill/sheen and outer
+ * rounded corners without giving every row its own lift: the first row rounds
+ * its top corners, the last rounds its bottom corners, side hairlines run down
+ * every row, and non-last rows draw the soft divider at their bottom edge.
+ */
+@Composable
+fun Modifier.glassSubGroupRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+    drawDivider: Boolean = true,
+): Modifier {
+    val shape = when {
+        isFirst && isLast -> MaterialTheme.shapes.medium
+        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+        else -> RectangleShape
+    }
+    val glass = LocalGlass.current?.takeIf { it.enabled }
+    val fill = if (glass != null) {
+        fillFor(glass.colors, GlassTier.Sub)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val sheen = glass?.let { sheenFor(it.colors, GlassTier.Sub) }
+    val border = MaterialTheme.colorScheme.outlineVariant
+    val divider = LocalKumihoColors.current.outlineSoft
+    var result = this
+        .fillMaxWidth()
+        .clip(shape)
+        .background(fill, shape)
+    if (sheen != null) {
+        result = result.background(sheen, shape)
+    }
+    return result.drawWithCache {
+        val stroke = 1.dp.toPx()
+        val outlinePath = if (isFirst || isLast) {
+            shape.insetBorderPath(
+                size = size,
+                layoutDirection = layoutDirection,
+                density = this,
+                inset = stroke / 2f,
+                includeTop = isFirst,
+                includeBottom = isLast,
+            )
+        } else {
+            null
+        }
+        onDrawWithContent {
+            drawContent()
+            if (outlinePath != null) {
+                drawPath(outlinePath, border, style = Stroke(width = stroke))
+            } else {
+                drawLine(border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
+                drawLine(
+                    border,
+                    Offset(size.width - stroke / 2f, 0f),
+                    Offset(size.width - stroke / 2f, size.height),
+                    stroke,
+                )
+            }
+            if (!isLast && drawDivider) {
+                drawLine(
+                    divider,
+                    Offset(0f, size.height - stroke / 2f),
+                    Offset(size.width, size.height - stroke / 2f),
+                    stroke,
+                )
+            }
         }
     }
 }

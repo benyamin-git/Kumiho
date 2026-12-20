@@ -580,7 +580,8 @@
     <string name="diagnostics_load_failed_title">Diagnostics did not finish</string>
     <string name="diagnostics_dismiss">Dismiss</string>
     <string name="diagnostics_summary_title">Diagnostics</string>
-    <string name="diagnostics_report_meta">Kumiho %1$s · %2$s</string>
+    <string name="diagnostics_report_meta">%1$s · %2$s</string>
+    <string name="diagnostics_report_today">Today, %1$s</string>
     <string name="diagnostics_report_host">%1$s · %2$s</string>
     <string name="diagnostics_summary" tools:ignore="PluralsCandidate">%1$d&#160;failed · %2$d&#160;warnings · %3$d&#160;skipped</string>
     <string name="diagnostics_group_checks">Checks</string>
@@ -928,4 +929,42 @@
     <string name="update_prompt_close">Close</string>
     <string name="update_prompt_cancel">Cancel</string>
     <string name="update_prompt_launch_failed">Android could not open the installer.</string>
+
+    <string name="dashboard_uptime_label">Uptime</string>
+    <string name="dashboard_saved_location">Saved location</string>
+    <string name="dashboard_traffic_title">Traffic</string>
+    <string name="dashboard_traffic_live">Live</string>
+    <string name="dashboard_traffic_offline">Offline</string>
+    <string name="dashboard_traffic_waiting">Live traffic appears once connected.</string>
+    <string name="dashboard_connection_title">Connection</string>
+    <string name="locations_pinging_progress">Pinging %1$d of %2$d…</string>
+    <string name="logs_filter_all_levels">All levels</string>
+    <string name="logs_filter_warn_error">Warn + Error</string>
+    <string name="logs_level_label">Log level</string>
+    <string name="logs_more_actions">More log actions</string>
+    <string name="logs_clear_log">Clear log</string>
+    <string name="diagnostics_verdict_clear">All clear</string>
+    <string name="diagnostics_support">%1$s passed · %2$s</string>
+    <plurals name="diagnostics_attention_count">
+        <item quantity="one">%1$s needs attention</item>
+        <item quantity="other">%1$s need attention</item>
+    </plurals>
+    <string name="diagnostics_section_passed">Passed checks</string>
+    <string name="diagnostics_section_device">Service &amp; device</string>
+    <string name="diagnostics_section_shortcuts">Shortcuts</string>
+    <string name="diagnostics_fix_action">Fix · %1$s</string>
+    <string name="diagnostics_tunnel_dns">Tunnel DNS</string>
+    <string name="update_prompt_download">Download update</string>
+    <string name="update_prompt_from">from %1$s</string>
+    <string name="split_apps_label">Apps</string>
+    <string name="diagnostics_running">Running</string>
+    <string name="diagnostics_not_running">Not running</string>
+    <string name="split_mode_off_segment">Off</string>
+    <string name="split_mode_exclude_segment">Exclude</string>
+    <string name="split_mode_include_segment">Include</string>
+    <string name="update_prompt_available_title">Update available</string>
+    <string name="guide_remaining">remaining</string>
+    <string name="guide_hero_ready_copy">If you used another VPN, turn it off, then connect.</string>
+    <string name="guide_alternatives">Alternatives</string>
+    <string name="guide_selected">Selected</string>
 </resources>
