@@ -179,9 +179,10 @@ them locally for any change under `android/`, `mobile/` or
   `v1.5.1` phone and TV polish release on 2026-12-05, the `v1.6.0` design
   release on 2026-12-13, the `v1.6.1` glass chrome release on 2026-12-14, and
   the `v1.7.0` ClyTrade phone glass release on 2026-12-19, the `v1.7.1`
-  accent-following glass pool release on 2026-12-19, and the `v1.7.2` Android
-  Fastest-card cleanup release on 2026-12-19; each release workflow uploaded
-  the desktop and Android assets.
+  accent-following glass pool release on 2026-12-19, the `v1.7.2` Android
+  Fastest-card cleanup release on 2026-12-19, and the `v1.8.0` Android phone
+  redesign release on 2026-12-20; each release workflow uploaded the desktop
+  and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
 ## Architecture map
@@ -385,7 +386,23 @@ them locally for any change under `android/`, `mobile/` or
   fd, drops IPv6, leaves interface route/DNS work to Kotlin and answers the
   advertised tunnel DNS in userspace (apps cannot bind port 53).
   Protocol v1, `internal/ipc`, the daemon and the desktop clients are
-  untouched and stay byte-compatible.
+  untouched and stay byte-compatible. The v1.8.0 phone redesign (`ui/dashboard/
+  LedgerHome.kt`, `DashboardScreen.kt`, `locations/`, `logs/`,
+  `diagnostics/`, `settings/`, `setup/`, `guide/BlockedRegionGuide.kt`,
+  `update/UpdatePrompt.kt`) keeps the 64dp glass top bar, 80dp
+  Home/Locations/More bottom bar, More sheet, type scale and inline Appearance.
+  Phone Home has the Ledger hero and one pinned power action with no
+  Change-location/options sheet; phone Locations removes search and pairs
+  Refresh with Ping all; phone Logs is one page-scrolling `LazyColumn` with
+  compact level/search/Follow/overflow controls and a follow scroll guard that
+  keeps the controls in place while search is active; Diagnostics leads with
+  a verdict hero (short version and localized metadata), attention cards with
+  Fix actions, grouped checks and Not reported facts; the phone Blocked-region
+  guide is a state-honest glass sheet (Option 1 Selected/prepared only when a
+  pass exists); Setup uses glass chrome, segmented progress and a measured
+  action bar; the phone update prompt is the version-chip dialog. TV keeps its
+  legacy screens/dialogs through the gated paths (`phoneSheet=false`,
+  `phone=false`, TV `splitContent`).
 - **Deliberate OS branches outside the seam** (all small and paired):
   `internal/cli/doctor.go` (`runtime.GOOS` branches) plus
   `doctor_{windows,other}.go` (doctor checks),
@@ -549,7 +566,9 @@ them locally for any change under `android/`, `mobile/` or
   2026-12-13; field grain and frosted chrome divider 2026-12-14; phone
   glass redone to ClyTrade v0.13.3 (floating glass chrome, dense menu/sheet
   fills, control-outline and full tier coverage) approved 2026-12-18;
-  accent-following glass pool per ClyTrade v0.13.7 approved 2026-12-19
+  accent-following glass pool per ClyTrade v0.13.7 approved 2026-12-19;
+  approved round-2 Android phone redesign (current shell/type/glass,
+  restyled phone screens only) approved 2026-12-20
 
 ## Vendor policy
 

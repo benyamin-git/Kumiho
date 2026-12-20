@@ -6,8 +6,8 @@ process through a gomobile library; there is no daemon, no IPC socket and no
 separate service to install. A `VpnService` owns the tunnel and its
 foreground notification, and the UI is Jetpack Compose over that service.
 
-This guide describes the app as implemented for **v1.4.0**
-(`versionCode` 10400); the README carries the latest published release and
+This guide describes the app as implemented for **v1.8.0**
+(`versionCode` 10800); the README carries the latest published release and
 download links. Read the honesty note below before relying on it.
 
 > **Status.** The app and its unit/instrumented test suites are implemented and
@@ -65,16 +65,16 @@ three APKs and `SHA256SUMS`:
 
 | Asset | ABI | Use |
 |---|---|---|
-| `Kumiho-v1.4.0-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
-| `Kumiho-v1.4.0-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
-| `Kumiho-v1.4.0-Android-universal.apk` | both | One file if unsure |
+| `Kumiho-v1.8.0-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
+| `Kumiho-v1.8.0-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
+| `Kumiho-v1.8.0-Android-universal.apk` | both | One file if unsure |
 
-The versioned names are the primary v1.4.0 assets. The release also keeps the
+The versioned names are the primary v1.8.0 assets. The release also keeps the
 stable aliases `Kumiho-Android-arm64-v8a.apk`,
 `Kumiho-Android-armeabi-v7a.apk` and `Kumiho-Android-universal.apk` for
 `/releases/latest` compatibility. Both sets are produced by
 `.github/workflows/release.yml` from the per-version builds made by
-`scripts/android-release.sh`, and `SHA256SUMS-v1.4.0` (identical to
+`scripts/android-release.sh`, and `SHA256SUMS-v1.8.0` (identical to
 `SHA256SUMS`) lists both. Download from the project's GitHub Releases and
 check the APK against the checksum file published with it. Never install an
 APK from an untrusted mirror.
@@ -309,77 +309,56 @@ Split tunneling, Dashboard bottom bar, setup action bar) sample the quiet
 field behind chrome; and the Persian screenshot matrix now runs inside
 `GlassRoot` with glass-on dialog and More-sheet captures alongside the
 glass-off overlay captures.
-While connected the Ledger home shows the live down/up rates and the session
-total in a glass summary panel, then one glass fact panel. The panel lists the
-real location, server, exit IP with its country, DNS, IPv6 and quota;
-**Blackholed** marks the IPv6 family when it is blocked. A value the engine has
-not reported shows the em dash rather than a fake zero. **Change location**
-and **Connect**/**Disconnect** stay pinned at the bottom of the screen.
+The phone Home screen is one scrolling column above a single pinned action.
+Its accent hero shows the connection phase, live uptime while connected, and
+the selected server's flag, city and country (Recommended is the fallback).
+The traffic panel shows the live down/up rates and session total while
+connected, and em-dash placeholders while disconnected or before the first
+rate sample. The connection-facts panel lists server, exit IP with country,
+DNS, IPv6 and quota when live; unreported values use the em dash.
+**Blackholed** marks the IPv6 family when it is blocked. A single full-width
+**Connect**/**Disconnect** action stays pinned above the bottom navigation;
+while connecting it reads **Cancel** with a cancel glyph. There is no
+**Change location** control and no phone connection-options sheet.
 
-The dashboard no longer shows Android's Always-on, lockdown and autoconnect
+The dashboard does not show Android's Always-on, lockdown and autoconnect
 rows, the Android VPN settings shortcut, or token and subscription expiry.
-Always-on and autoconnect remain read-only in Settings; lockdown is also in the
-connect options sheet, and the Android VPN settings shortcut stays in both
-places. The autoconnect value still follows Android's Always-on VPN.
+Always-on and autoconnect remain read-only in Settings, and the Android VPN
+settings shortcut stays in Settings. The autoconnect value still follows
+Android's Always-on VPN. A reconnect or transient phase never labels its
+pending target as **Saved location**.
 
 A connection command is one-way: the UI follows the service and never invents
-a connection. The app allows one session at a time, so while a session is
-active the options sheet says **Disconnect first to change location** and
-Connect is disabled. A failed connect is reported with the engine's own words
-and a Retry or Dismiss action; a transient status-refresh failure never
-replaces a live tunnel with an error.
-
-### Connect options
-
-The options sheet (from the **Change location** action) has:
-
-- a **compact location picker** — Recommended, the saved location if there is
-  one, and flagged countries expanding to cities;
-- **Proxy only** — start the local proxies without the VPN interface;
-- a **Lockdown** row that explains it is managed in Android VPN settings and
-  opens them;
-- **Connect**, with an honest disabled reason when a session exists, a
-  command is in flight, you are signed out, or the service is unavailable.
-
-Recommended maps to the engine's `rec` selection; Saved sends no location so
-the engine keeps its persisted choice; a picked country/city lets the engine
-resolve and persist the first candidate. The sheet never calls
-`select_location`. If Android's VPN consent is missing, Connect opens the
-system dialog; a denial closes the sheet and shows the reason.
+a connection. A failed connect is reported with the engine's own words and a
+Retry or Dismiss action; a transient status-refresh failure never replaces a
+live tunnel with an error. Lockdown disconnect still asks for confirmation.
 
 ### Locations
 
 **Locations** stacks the selection summary above one flat server-only list on
-a phone; from 720 dp wide it puts the summary in a 280 dp side column. A count
-line reads `N countries · M servers` and describes the loaded
-tree before the search, excluding the Recommended entry and the sidecar.
-There are no country or city header rows, carets or expand/collapse controls.
-The full list puts the engine's recommended entry first, then countries A–Z,
-cities A–Z and hostnames A–Z. Every server is its own card: a
-surface-container fill, a 1 dp hairline outline, a 12 dp radius and 8 dp
-between rows. The selected card keeps the primary tint and gains a matching
-outline plus a check. The toolbar
-starts with a magnifying-glass **Search locations** action, then Refresh, and
-an outlined **Ping all** on the right; each section heading uses the Settings
-group-header scale. The search field stays hidden until that action is tapped;
-it then appears above the toolbar, takes focus and stays open for the visit.
-Every row carries a real 4:3 country flag (a red star for Recommended and a
-globe for an unknown code), the full `Country · City` on the first line and
-`hostname:port · protocols` on the second; the latency or selection check
+the phone; from 720 dp wide it puts the summary in a 280 dp side column.
+There is no search field or search action on Android phone. There are no
+country or city header rows, carets or expand/collapse controls. The full list
+puts the engine's recommended entry first, then countries A–Z, cities A–Z and
+hostnames A–Z. Every server is its own card: a surface-container or glass-sub
+fill, a 1 dp hairline outline, a 12 dp radius and 8 dp between rows. The
+selected card keeps the primary tint and gains a matching outline plus a
+check. Every row carries a real 4:3 country flag (a red star for Recommended
+and a globe for an unknown code), the full `Country · City` on the first line
+and `hostname:port · protocols` on the second; the latency or selection check
 trails the row. A locked row carries a text **Locked** badge. A quarantined or
 targetless server is never listed. Refresh keeps the previous list on failure
 and offers one Retry.
 
-The toolbar starts with the search action, then Refresh and **Ping all**; a
-footer action reads **Show locked locations** or **Hide locked locations** and
-writes `allow_locked`. Ping all opens a temporary real-edge session per visible
-server regardless of the search, deduped by address, skipping quarantined,
-targetless and hidden-locked entries; its button reads **Pinging N…** and stays
-disabled until the engine's `ping_done` event arrives (there is no timer). A
-measured round trip shows milliseconds, an unanswered probe shows **timeout**,
-and an untested host shows **—**; nothing pings on load, typing, refreshing or
-resuming. Results are cached by the engine for 30 minutes, so a fresh visit can
-show labels without a new run.
+The toolbar pairs matched **Refresh** and **Ping all** controls. A footer
+action reads **Show locked locations** or **Hide locked locations** and writes
+`allow_locked`. Ping all opens a temporary real-edge session per visible
+server, deduped by address, skipping quarantined, targetless and hidden-locked
+entries; its button reads **Pinging N…** and stays disabled until the engine's
+`ping_done` event arrives (there is no timer). A measured round trip shows
+milliseconds, an unanswered probe shows **timeout**, and an untested host shows
+**—**; nothing pings on load, refreshing or resuming. Results are cached by the
+engine for 30 minutes, so a fresh visit can show labels without a new run.
 
 Only a completed run with at least one result switches the **full list** to
 speed order: finite RTTs ascending, failures and untested servers last, and
@@ -387,18 +366,12 @@ Recommended always first. The order lasts for the current visit and Refresh
 restores country order. A timeout counts as a result; a transport failure or a
 run with no results leaves the current order alone.
 
-Search matches country name/code, city name/code, server hostname,
-`host:port` and protocol names, case-insensitively. The field starts hidden;
-the toolbar's magnifying-glass action reveals it, focuses it and leaves it open
-for the visit. The placeholder is **Country, city, server, or protocol**, and
-the no-match card names that scope. The current-selection summary keeps the
-flag and shows `Country · City · host:port · protocols`, including when its
-server is no longer in the loaded list. There is no connected-location hint;
-the summary is the only current-selection display.
-
-Selecting a row saves it for the **next** connection — the current session
-keeps its server and exit IP — so the screen says to disconnect on Home and
-connect again.
+The current-selection summary keeps the flag and shows
+`Country · City · host:port · protocols`, including when its server is no
+longer in the loaded list. There is no connected-location hint; the summary is
+the only current-selection display. Selecting a row saves it for the **next**
+connection — the current session keeps its server and exit IP — so the screen
+says to disconnect on Home and connect again.
 
 ## Home-screen widgets
 
@@ -799,46 +772,48 @@ the others signed in.
 ## Logs
 
 **More → Logs** shows the engine's log: a snapshot when the screen opens plus
-live lines while it is visible, capped at the newest **2000 entries**. A raised
-**Live log** strip leads with the follow/paused state, exact **errors /
-warnings / entries** counts from the retained buffer (after suppressions,
-before level or search filters), a **Problems only** shortcut that selects
-Warn and **Share**. Filter by **All / Debug / Info / Warn / Error**, search
-with the field, toggle **Follow**, and **Clear** the engine ring. Each line can
-be copied.
+live lines while it is visible, capped at the newest **2000 entries**. The
+page is one vertically scrolling list; the compact toolbar holds a level
+dropdown (**All levels**, Debug, Info, **Warn + Error**, Error), a Search
+toggle that expands and focuses the field, a **Following**/**Paused** pill,
+and an overflow menu with **Share log file** and **Clear log**. A compact
+health line shows the retained-buffer errors, warnings, entries and latest
+time (counts remain after suppressions and before level/search filters), and
+the page can be dragged up to pause Follow. Follow only scrolls to the tail
+when new lines arrive while already near the bottom and search is closed, so
+opening or editing search keeps the toolbar and field in place. Every line
+wraps its message and can be copied.
 
 **Share** writes `kumiho-logs-<timestamp>.log` to the app's
 `cacheDir/exports/` and opens the Android share sheet with a `FileProvider`
 URI. Nothing is uploaded: the file leaves the phone only through the app you
 pick. Clear empties the engine's ring; the console also hides the lines that
 were present at the moment you cleared, so it does not repaint them from its
-own mirror. The strip describes what remains, not the suppressed lines.
+own mirror. The health line describes what remains, not the suppressed lines.
 
 ## Diagnostics
 
 **More → Diagnostics** collects Android facts and runs the Go `doctor` report
-once per visit (no polling), caching the result until you press **Re-run**:
+once per visit (no polling), caching the result until you press **Run again**:
 
-- a raised **Health check** strip with the last-run time, the total check
-  count, four live counts (Failed / Warnings / Passed / Skipped) and **Re-run**
-  plus **Copy details**;
-- a **VPN service** card: service running, engine state, Always-on, lockdown,
-  notifications, battery optimization, the validated network, the VPN link's
-  DNS servers, Private DNS mode, the loopback SOCKS/HTTP ports, and the
-  doctor's clock-skew and endpoint checks;
-- checks grouped **Needs attention** (Fail, then Warn), **Not checked now**
-  (Skip) and **Passed**, with status chips, detail and a **Fix:** line only on
-  attention rows. Desktop-only checks are filtered out;
-- a **split tunneling** card with the active mode and selected app count, and
-  the note that changes apply on the next connect, followed by shortcuts to
+- a verdict-first accent hero showing **All clear** or **Needs attention**,
+  the passed/attention support line, the short release version with localized
+  timestamp (`Today, HH:mm · vX.Y.Z`), a Copy details action and **Run again**;
+- attention cards for Fail, Warn and Unknown checks with status, detail,
+  remediation and a **Fix** action that opens the matching system settings
+  where applicable;
+- passed and skipped checks in compact expandable two-column grouped panels;
+- a **Service & device** panel with device/SDK, service running, notifications,
+  battery optimization and tunnel DNS — missing facts read **Not reported**;
+- **Shortcuts** to Logs and Split tunneling, plus system shortcut buttons for
   Android's VPN, notification and battery settings;
 - **Reset local state…** as its own action row, which clears the cached server
   list, the log ring and the failure counters. It **never** signs you out and
   never touches your Firefox Account tokens.
 
-Diagnostics deliberately filters desktop-only doctor checks the phone cannot
-act on. It does not change Private DNS, the VPN flags or any system setting;
-the shortcuts are the only writes, and they open the system page for you.
+Desktop-only checks are filtered out. Diagnostics does not change Private DNS,
+the VPN flags or any system setting; the shortcuts are the only writes, and
+they open the system page for you.
 
 ## Privacy and security
 
@@ -949,7 +924,8 @@ shown.
 
 A tile tap **connects the saved selection** (the engine's persisted server,
 or REC if none is saved) or disconnects an active session. It never starts
-proxy-only; that choice belongs to the dashboard's options sheet. The first
+proxy-only; the redesigned phone has no proxy-only toggle, though it can still
+inspect or disconnect a session the engine reports as proxy-only. The first
 tap that needs VPN consent opens Android's dialog; when the grant is really
 returned, the connect completes on the tile's next listening pass or on a
 re-tap. A second tap while a connect is in flight is ignored, and a signed-out
@@ -1022,7 +998,7 @@ daemon or your Firefox Account.
   without waiting for a timeout. There is no IPv6 leak, but there is also no
   IPv6 connectivity.
 - **English and Persian UI only.** The TUI, CLI and English docs stay in
-  English; no other language ships in v1.4.0.
+  English; no other language ships in v1.8.0.
 - **No launcher long-press shortcuts**; the home-screen widgets and Quick
   Settings tile are the fast paths.
 - **No silent or store-delivered updates.** Kumiho checks GitHub at launch and
@@ -1058,16 +1034,16 @@ sign-off has happened.
 | FxA browser sign-in (captcha, TOTP, unblock) and password fallback | Full-screen in-app **Mozilla account** WebView with redirect interception, plus paste and native Compose password/2FA with an inline image captcha and a same-attempt browser fallback over the same engine |
 | Multiple accounts and labels | Settings → Account list/add/rename/remove/re-auth; rotation stays in Settings → Connection |
 | Logout | Settings → Account confirmation, `logout`, clears every account; the signed-out group offers browser and password sign-in |
-| Connect/disconnect, saved/REC selection | Ledger power square, bottom actions and connect options |
-| Per-connect location, proxy-only, kill-switch choice | Location picker, proxy-only toggle, OS lockdown shortcut |
-| Status rows | Ledger header and fact panel: location, server, exit IP, DNS, IPv6 and quota |
-| Locations flat server list, refresh, search and Ping all | Selection summary sidecar, count line, card rows with rounded selection, real flags, live search, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
+| Connect/disconnect, saved/REC selection | Ledger hero and single pinned power action; Locations selects the next server |
+| Per-connect location, proxy-only, kill-switch choice | Locations selection, Settings → Connection/Region and Android VPN/OS lockdown controls |
+| Status rows | Ledger hero, rates panel and connection-facts panel: flag/location, server, exit IP, DNS, IPv6 and quota |
+| Locations flat server list, refresh and Ping all | Selection summary, flat card rows with real flags, matched Refresh/Ping all, real-edge ping with `ping_done` completion, deferred speed order, locked footer |
 | Control-plane relay, HTTP 451 handling and `allow_locked` | Region settings (URL, write-only token, Test relay) and the Locations locked footer |
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |
 | Theme/accent/update check | App settings, a launch/manual GitHub check and a consented in-app update when an APK asset exists |
 | Account sign-in and sign-out | Settings → Account group (phone and TV) |
-| Logs: 2000 lines, filter/follow/search/clear/export | Logs screen, share sheet and a log file |
-| Diagnostics: doctor, copy, cleanup | Diagnostics with Android facts, Health check strip, attention grouping, Copy details and Reset local state |
+| Logs: 2000 lines, filter/follow/search/clear/export | Page-scrolling Logs, compact toolbar, share sheet and a log file |
+| Diagnostics: doctor, copy, cleanup | Diagnostics with verdict hero, attention cards/Fix, grouped checks, service facts, Copy details and Reset local state |
 | Tray/lifecycle/window | Foreground service, notification, Quick Settings tile, Always-on |
 | Kill switch/autoconnect | Read-only Always-on/lockdown rows and Android VPN settings |
 | Split tunneling | Off / Exclude / Include with a per-app picker |
