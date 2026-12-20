@@ -54,7 +54,7 @@ import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
 import dev.benyamin.kumiho.vpn.SplitMode
 import kotlinx.coroutines.delay
 
-/** How long a copied/reset/launch message stays before dismissing itself. */
+/** How long transient copy/reset feedback stays before dismissing itself. */
 private const val MESSAGE_TIMEOUT_MS = 4_000L
 
 /** Test tags for the diagnostics screen. */
@@ -190,13 +190,15 @@ fun DiagnosticsScreen(
 ) {
     val report = state.report
     val message = diagnosticsMessageText(state.message)
+    val transientFeedback = state.message == DiagnosticsMessage.COPIED ||
+        state.message == DiagnosticsMessage.RESET_DONE
     val insets = LocalShellInsets.current
     val hasBanner = message != null || launchError != null || (report != null && state.error != null)
     val rootTopInset = hasBanner || report == null
     val rootBottomInset = report == null
 
-    LaunchedEffect(message, launchError, state.error) {
-        if (hasBanner) {
+    LaunchedEffect(state.message, state.messageGeneration) {
+        if (transientFeedback) {
             delay(MESSAGE_TIMEOUT_MS)
             actions.onDismissMessage()
         }

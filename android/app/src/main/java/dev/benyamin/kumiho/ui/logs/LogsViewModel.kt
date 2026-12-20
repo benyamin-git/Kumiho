@@ -45,6 +45,8 @@ data class LogsUiState(
     val error: String? = null,
     val clearing: Boolean = false,
     val message: LogsMessage? = null,
+    /** Monotonic id for [message], so repeated feedback restarts its timer. */
+    val messageGeneration: Long = 0,
 ) {
     /** True when the console has nothing to show, either truly empty or filtered out. */
     val isEmpty: Boolean get() = !loading && entries.isEmpty()
@@ -128,7 +130,12 @@ class LogsViewModel(
     fun retry() = reload()
 
     fun dismissMessage() {
-        mutableState.update { it.copy(message = null, error = null) }
+        mutableState.update {
+            // A failed load's error is the only retry surface while the console
+            // is empty; dismissing the banner must not leave it on "No log lines".
+            val keepError = it.message == LogsMessage.LOAD_FAILED && it.entries.isEmpty()
+            it.copy(message = null, error = if (keepError) it.error else null)
+        }
     }
 
     // ---- controls --------------------------------------------------------
@@ -151,11 +158,23 @@ class LogsViewModel(
     fun clearSearch() = setSearch("")
 
     fun notifyCopied() {
-        mutableState.update { it.copy(message = LogsMessage.COPIED) }
+        mutableState.update {
+            it.copy(
+                message = LogsMessage.COPIED,
+                messageGeneration = it.messageGeneration + 1,
+                error = null,
+            )
+        }
     }
 
     fun notifyExportFailed() {
-        mutableState.update { it.copy(message = LogsMessage.EXPORT_FAILED) }
+        mutableState.update {
+            it.copy(
+                message = LogsMessage.EXPORT_FAILED,
+                messageGeneration = it.messageGeneration + 1,
+                error = null,
+            )
+        }
     }
 
     fun clear() {
@@ -166,7 +185,13 @@ class LogsViewModel(
                 gateway.clear()
                 suppressed = suppressed + streamed + snapshot
                 snapshot = emptyList()
-                mutableState.update { it.copy(clearing = false, message = LogsMessage.CLEARED) }
+                mutableState.update {
+                    it.copy(
+                        clearing = false,
+                        message = LogsMessage.CLEARED,
+                        messageGeneration = it.messageGeneration + 1,
+                    )
+                }
                 recompute()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -175,6 +200,7 @@ class LogsViewModel(
                     it.copy(
                         clearing = false,
                         message = LogsMessage.CLEAR_FAILED,
+                        messageGeneration = it.messageGeneration + 1,
                         error = messageOf(error),
                     )
                 }
@@ -187,7 +213,11 @@ class LogsViewModel(
     private fun reload() {
         if (loadJob?.isActive == true) return
         mutableState.update {
-            it.copy(loading = it.entries.isEmpty(), error = null)
+            it.copy(
+                loading = it.entries.isEmpty(),
+                error = null,
+                message = if (it.message == LogsMessage.LOAD_FAILED) null else it.message,
+            )
         }
         loadJob = viewModelScope.launch {
             try {
@@ -204,6 +234,7 @@ class LogsViewModel(
                     it.copy(
                         loading = false,
                         message = LogsMessage.LOAD_FAILED,
+                        messageGeneration = it.messageGeneration + 1,
                         error = messageOf(error),
                     )
                 }

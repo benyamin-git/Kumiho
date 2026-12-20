@@ -68,12 +68,23 @@ class DiagnosticsViewModel(
     fun rerun() = load()
 
     fun dismissMessage() {
-        mutableState.update { it.copy(message = null, error = null) }
+        mutableState.update {
+            // Before a report exists, the load error powers the Retry surface;
+            // dismissing its banner must keep it so the screen never spins.
+            val keepError = it.report == null && it.message == DiagnosticsMessage.LOAD_FAILED
+            it.copy(message = null, error = if (keepError) it.error else null)
+        }
     }
 
     /** Feedback after the report was copied to the clipboard. */
     fun notifyCopied() {
-        mutableState.update { it.copy(message = DiagnosticsMessage.COPIED, error = null) }
+        mutableState.update {
+            it.copy(
+                message = DiagnosticsMessage.COPIED,
+                messageGeneration = it.messageGeneration + 1,
+                error = null,
+            )
+        }
     }
 
     // ---- reset local state ----------------------------------------------
@@ -100,7 +111,11 @@ class DiagnosticsViewModel(
             try {
                 gateway.resetState()
                 mutableState.update {
-                    it.copy(resetting = false, message = DiagnosticsMessage.RESET_DONE)
+                    it.copy(
+                        resetting = false,
+                        message = DiagnosticsMessage.RESET_DONE,
+                        messageGeneration = it.messageGeneration + 1,
+                    )
                 }
                 load()
             } catch (cancelled: CancellationException) {
@@ -110,6 +125,7 @@ class DiagnosticsViewModel(
                     it.copy(
                         resetting = false,
                         message = DiagnosticsMessage.RESET_FAILED,
+                        messageGeneration = it.messageGeneration + 1,
                         error = messageOf(error),
                     )
                 }
@@ -126,7 +142,12 @@ class DiagnosticsViewModel(
             it.copy(
                 loading = true,
                 error = null,
-                message = if (hadReport) it.message else null,
+                message = when {
+                    !hadReport -> null
+                    it.message == DiagnosticsMessage.LOAD_FAILED ||
+                        it.message == DiagnosticsMessage.RESET_FAILED -> null
+                    else -> it.message
+                },
             )
         }
         loadJob = viewModelScope.launch {
@@ -148,6 +169,7 @@ class DiagnosticsViewModel(
                     it.copy(
                         loading = false,
                         message = DiagnosticsMessage.LOAD_FAILED,
+                        messageGeneration = it.messageGeneration + 1,
                         error = messageOf(error),
                     )
                 }

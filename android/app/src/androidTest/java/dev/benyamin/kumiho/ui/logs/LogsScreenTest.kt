@@ -139,7 +139,21 @@ class LogsScreenTest {
     }
 
     @Test
-    fun theLevelMenuCanAskForWarnAndErrorOnly() {
+    fun theLevelMenuUsesTheShortLabels() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.LEVEL).assertTextContains("All")
+        rule.onNodeWithTag(LogsTags.LEVEL).performClick()
+        rule.onNodeWithText("Debug").assertIsDisplayed()
+        rule.onNodeWithText("Info").assertIsDisplayed()
+        rule.onNodeWithText("Warn").assertIsDisplayed()
+        rule.onNodeWithText("Error").assertIsDisplayed()
+        rule.onNodeWithText("Warn + Error").assertDoesNotExist()
+        rule.onNodeWithText("All levels").assertDoesNotExist()
+    }
+
+    @Test
+    fun theLevelMenuOffersTheWarnFilter() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 
         rule.onNodeWithTag(LogsTags.LEVEL).performClick()

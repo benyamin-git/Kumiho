@@ -181,6 +181,11 @@ class LogsViewModelTest {
         assertEquals("the file is read-only", viewModel.state.value.error)
         assertEquals(1, viewModel.state.value.entries.size)
         assertFalse(viewModel.state.value.clearing)
+
+        viewModel.dismissMessage()
+        assertNull(viewModel.state.value.message)
+        assertNull(viewModel.state.value.error)
+        assertEquals(1, viewModel.state.value.entries.size)
     }
 
     @Test
@@ -194,7 +199,31 @@ class LogsViewModelTest {
         assertEquals(LogsMessage.LOAD_FAILED, viewModel.state.value.message)
         assertEquals("the engine is gone", viewModel.state.value.error)
         assertFalse(viewModel.state.value.loading)
+
+        // A retry replaces the failed-load banner; it must not linger after success.
+        gateway.snapshotError = null
+        gateway.snapshotResult = { listOf(entry(1)) }
+        viewModel.retry()
+        runCurrent()
+        assertNull(viewModel.state.value.message)
+        assertEquals(listOf(entry(1)), viewModel.state.value.entries)
     }
+
+    @Test
+    fun `dismissing a failed load keeps the error retry surface`() =
+        runTest(mainRule.testDispatcher) {
+            gateway.snapshotError = IllegalStateException("the engine is gone")
+            val viewModel = viewModel()
+
+            viewModel.onVisible()
+            runCurrent()
+            viewModel.dismissMessage()
+
+            assertNull(viewModel.state.value.message)
+            assertEquals("the engine is gone", viewModel.state.value.error)
+            assertTrue(viewModel.state.value.entries.isEmpty())
+            assertFalse(viewModel.state.value.loading)
+        }
 
     @Test
     fun `hiding unsubscribes and showing again starts a fresh subscription`() =
@@ -223,9 +252,15 @@ class LogsViewModelTest {
 
         viewModel.notifyCopied()
         assertEquals(LogsMessage.COPIED, viewModel.state.value.message)
+        val firstGeneration = viewModel.state.value.messageGeneration
+        viewModel.notifyCopied()
+        assertTrue(viewModel.state.value.messageGeneration > firstGeneration)
 
         viewModel.notifyExportFailed()
         assertEquals(LogsMessage.EXPORT_FAILED, viewModel.state.value.message)
+        val secondGeneration = viewModel.state.value.messageGeneration
+        viewModel.notifyExportFailed()
+        assertTrue(viewModel.state.value.messageGeneration > secondGeneration)
 
         viewModel.dismissMessage()
         assertNull(viewModel.state.value.message)

@@ -26,8 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The diagnostics report as drawn: the service/split cards, the visible check
- * chips with detail and remediation, copy/re-run and the reset confirmation.
+ * The diagnostics report as drawn: the verdict hero, attention cards with
+ * detail and settings actions, grouped checks, copy/re-run and the reset
+ * confirmation.
  */
 class DiagnosticsScreenTest {
 
@@ -85,6 +86,7 @@ class DiagnosticsScreenTest {
         rule.onNodeWithTag(DiagnosticsTags.check("dns")).assertIsDisplayed()
         rule.onNodeWithText("Private DNS blocks the resolver").assertIsDisplayed()
         rule.onNodeWithText("Fix: Allow Kumiho to use the VPN.").assertIsDisplayed()
+        rule.onNodeWithText("Open Android VPN settings").assertIsDisplayed()
         rule.onNodeWithTag(DiagnosticsTags.fix("dns")).performClick()
         rule.waitForIdle()
         assertTrue(calls.contains("vpn-settings"))
@@ -177,6 +179,21 @@ class DiagnosticsScreenTest {
         rule.onNodeWithText("Retry").performClick()
         rule.waitForIdle()
         assertTrue(calls.contains("rerun"))
+    }
+
+    @Test
+    fun aFailedLoadKeepsTheRetrySurfaceBesideItsBanner() {
+        show(
+            state = DiagnosticsUiState(
+                loading = false,
+                message = DiagnosticsMessage.LOAD_FAILED,
+                error = "the doctor is unavailable",
+            ),
+        )
+
+        rule.onNodeWithTag(DiagnosticsTags.ERROR).assertIsDisplayed()
+        rule.onNodeWithTag(DiagnosticsTags.MESSAGE_DISMISS).assertIsDisplayed()
+        rule.onNodeWithText("Retry").assertIsDisplayed()
     }
 
     private fun scrollTo(tag: String) {

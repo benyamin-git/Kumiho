@@ -172,6 +172,11 @@ class DiagnosticsReducerTest {
         assertEquals(DiagnosticsMessage.LOAD_FAILED, viewModel.state.value.message)
         assertEquals("the doctor is unavailable", viewModel.state.value.error)
 
+        viewModel.dismissMessage()
+        assertNull(viewModel.state.value.message)
+        assertEquals("the doctor is unavailable", viewModel.state.value.error)
+        assertNull(viewModel.state.value.report)
+
         gateway.doctorError = null
         viewModel.rerun()
         runCurrent()
@@ -179,6 +184,27 @@ class DiagnosticsReducerTest {
         assertTrue(viewModel.state.value.hasReport)
         assertNull(viewModel.state.value.message)
     }
+
+    @Test
+    fun `a rerun clears a stale failure banner over the cached report`() =
+        runTest(mainRule.testDispatcher) {
+            val viewModel = viewModel()
+            runCurrent()
+            gateway.doctorError = IllegalStateException("the doctor is unavailable")
+            viewModel.rerun()
+            runCurrent()
+
+            assertTrue(viewModel.state.value.hasReport)
+            assertEquals(DiagnosticsMessage.LOAD_FAILED, viewModel.state.value.message)
+
+            gateway.doctorError = null
+            viewModel.rerun()
+            runCurrent()
+
+            assertTrue(viewModel.state.value.hasReport)
+            assertNull(viewModel.state.value.message)
+            assertNull(viewModel.state.value.error)
+        }
 
     @Test
     fun `reset asks first then clears local state and reloads`() =
@@ -217,6 +243,11 @@ class DiagnosticsReducerTest {
             assertEquals(DiagnosticsMessage.RESET_FAILED, viewModel.state.value.message)
             assertEquals("the cache is locked", viewModel.state.value.error)
             assertFalse(viewModel.state.value.resetting)
+
+            viewModel.dismissMessage()
+            assertNull(viewModel.state.value.message)
+            assertNull(viewModel.state.value.error)
+            assertTrue(viewModel.state.value.hasReport)
         }
 
     @Test
@@ -226,6 +257,9 @@ class DiagnosticsReducerTest {
 
         viewModel.notifyCopied()
         assertEquals(DiagnosticsMessage.COPIED, viewModel.state.value.message)
+        val generation = viewModel.state.value.messageGeneration
+        viewModel.notifyCopied()
+        assertTrue(viewModel.state.value.messageGeneration > generation)
 
         viewModel.dismissMessage()
         assertNull(viewModel.state.value.message)

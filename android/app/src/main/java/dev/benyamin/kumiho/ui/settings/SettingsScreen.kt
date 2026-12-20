@@ -100,11 +100,7 @@ import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.ServiceState
 import dev.benyamin.kumiho.vpn.SplitMode
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-
-/** How long a failed settings-page launch message stays before dismissing itself. */
-private const val MESSAGE_TIMEOUT_MS = 4_000L
 
 /**
  * The Settings entry point. It waits for the app-scoped coordinator to start
@@ -377,12 +373,6 @@ fun SettingsScreen(
         appState.launchError != null ||
         state.showLoading ||
         state.showError
-    LaunchedEffect(appState.launchError) {
-        if (appState.launchError != null) {
-            delay(MESSAGE_TIMEOUT_MS)
-            actions.onDismissLaunchError()
-        }
-    }
 
     Column(
         modifier = modifier

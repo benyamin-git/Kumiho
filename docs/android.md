@@ -793,9 +793,12 @@ URI. Nothing is uploaded: the file leaves the phone only through the app you
 pick. Clear empties the engine's ring; the console also hides the lines that
 were present at the moment you cleared, so it does not repaint them from its
 own mirror. The health line describes what remains, not the suppressed lines.
-Copy and clear feedback use the dense glass-menu toast material and dismiss
-themselves after four seconds; the same pattern applies to Diagnostics and
-failed settings-page launches.
+Copy, clear and reset success feedback uses the dense glass-menu toast
+material shared with Diagnostics and Settings and dismisses itself after four
+seconds. Failure banners (failed load, clear, share/export, reset or a failed
+settings launch) stay until dismissed or retried; in Logs and Diagnostics,
+dismissing a failed-load banner leaves the error and its **Retry** surface in
+place.
 
 ## Diagnostics
 
@@ -806,18 +809,20 @@ once per visit (no polling), caching the result until you press **Run again**:
   the passed/attention support line, the short release version with localized
   timestamp (`Today, HH:mm · vX.Y.Z`), a Copy details action and **Run again**;
 - attention cards for Fail, Warn and Unknown checks with status, detail,
-  remediation and a simple text **Fix** action that opens the matching system
-  settings where applicable;
+  remediation and a plain text action that opens the matching system settings
+  (**Open Android VPN settings**, **Open notification settings** or **Open
+  battery settings**) where applicable;
 - passed and skipped checks in compact expandable two-column grouped panels;
 - **Reset local state…** as its own action row, which clears the cached server
   list, the log ring and the failure counters. It **never** signs you out and
   never touches your Firefox Account tokens.
 
-Device, service, notification, battery and DNS facts live on Home, Settings and
-More, so Diagnostics keeps only the report and its fixes. Desktop-only checks
-are filtered out. Diagnostics does not change Private DNS, the VPN flags or any
-system setting; the Fix actions are the only writes, and they open the system
-page for you.
+Connection facts such as exit IP, DNS and IPv6 stay on Home, and notification
+and battery state lives in Settings; the phone Diagnostics screen keeps only
+the report and its actions (Android TV keeps its Android facts card).
+Desktop-only checks are filtered out. Diagnostics does not change Private DNS,
+the VPN flags or any system setting; its settings actions are the only writes,
+and they open the system page for you.
 
 ## Privacy and security
 
@@ -856,9 +861,11 @@ page for you.
   split-tunnel picker, including packages with no intent filters. It is
   acceptable for this sideload-only app; it is not a Play/F-Droid build. The
   package list stays on the device.
-- **Android Private DNS** is diagnosed, not changed. Diagnostics reports the
-  mode and the VPN link's DNS; Kumiho does not silently switch resolvers or
-  fall back to plaintext DNS. See the troubleshooting section.
+- **Android Private DNS** is diagnosed, not changed. The doctor's **DNS
+  servers** check warns when Private DNS is set to a hostname and fails when
+  the VPN link lacks `10.8.0.1`; Copy details also includes the mode and the
+  link's DNS servers. Kumiho does not silently switch resolvers or fall back
+  to plaintext DNS. See the troubleshooting section.
 - **Browser sign-in is available** for interactive TOTP and unblock pages.
   The native password flow shows Mozilla's image captcha inline and submits
   the answer; an unreadable image can switch to the browser flow.
@@ -871,9 +878,9 @@ The tunnel advertises `10.8.0.1` as its DNS server and the engine answers it
 inside the tunnel's userspace stack with strict DoH. If lookups fail while the
 tunnel is up:
 
-1. Open **More → Diagnostics** and check the VPN service card: the network's
-   DNS should include the VPN link's `10.8.0.1`, and Private DNS should be
-   reported honestly.
+1. Open **More → Diagnostics** and check **DNS servers**: it fails when the
+   VPN link is missing `10.8.0.1` and warns when Private DNS is set to a
+   hostname. Copy details includes the collected DNS facts.
 2. Check the split selection and `exclude_cidrs`. The app protects
    `10.8.0.1/32` from `allow_lan` and user exclusions, so a correctly built
    interface should still reach the resolver; a failure here is exactly the
@@ -888,13 +895,14 @@ a connected session.
 
 ### Private DNS
 
-Android's Private DNS can be Off, Opportunistic or a hostname. Kumiho reports
-which in Diagnostics and does not change it. With a hostname configured, the
-system may prefer that encrypted resolver for some lookups, which can make a
-DNS problem look like a tunnel problem. Compare the diagnostic's Private DNS
-row with the VPN link's DNS, then test with Private DNS set to Automatic if you
-are diagnosing a failure — and put it back afterwards. Do not treat a Private
-DNS change as a fix for the tunnel DNS path.
+Android's Private DNS can be Off, Opportunistic or a hostname. Kumiho does not
+change it; the doctor's **DNS servers** check warns when Private DNS is set to
+a hostname, and Copy details includes the collected mode. With a hostname
+configured, the system may prefer that encrypted resolver for some lookups,
+which can make a DNS problem look like a tunnel problem. Test with Private DNS
+set to Automatic or Off while connected if you are diagnosing a failure — and
+put it back afterwards. Do not treat a Private DNS change as a fix for the
+tunnel DNS path.
 
 ### Battery optimization and OEMs
 
@@ -1047,7 +1055,7 @@ sign-off has happened.
 | Theme/accent/update check | App settings, a launch/manual GitHub check and a consented in-app update when an APK asset exists |
 | Account sign-in and sign-out | Settings → Account group (phone and TV) |
 | Logs: 2000 lines, filter/follow/search/clear/export | Page-scrolling Logs, compact toolbar, share sheet and a log file |
-| Diagnostics: doctor, copy, cleanup | Diagnostics with verdict hero, attention cards/Fix, grouped checks, service facts, Copy details and Reset local state |
+| Diagnostics: doctor, copy, cleanup | Diagnostics with verdict hero, attention cards and settings actions, grouped checks, Copy details and Reset local state (TV also shows the Android facts card) |
 | Tray/lifecycle/window | Foreground service, notification, Quick Settings tile, Always-on |
 | Kill switch/autoconnect | Read-only Always-on/lockdown rows and Android VPN settings |
 | Split tunneling | Off / Exclude / Include with a per-app picker |

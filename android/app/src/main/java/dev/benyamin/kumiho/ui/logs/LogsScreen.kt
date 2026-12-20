@@ -106,7 +106,7 @@ import dev.benyamin.kumiho.ui.theme.PillShape
 import java.time.Instant
 import kotlinx.coroutines.delay
 
-/** How long the copied/cleared toast stays before dismissing itself. */
+/** How long transient copy/clear confirmation stays before dismissing itself. */
 private const val MESSAGE_TIMEOUT_MS = 4_000L
 
 /** Test tags for the logs console. */
@@ -253,6 +253,8 @@ fun LogsScreen(
     val latestActions = rememberUpdatedState(actions)
     val showSearch = searchOpen
     val message = logsMessageText(state.message)
+    val transientFeedback = state.message == LogsMessage.CLEARED ||
+        state.message == LogsMessage.COPIED
     val messageIsWarning = state.message == LogsMessage.CLEAR_FAILED ||
         state.message == LogsMessage.LOAD_FAILED ||
         state.message == LogsMessage.EXPORT_FAILED
@@ -260,8 +262,8 @@ fun LogsScreen(
     LaunchedEffect(state.search) {
         if (state.search.isNotEmpty()) searchOpen = true
     }
-    LaunchedEffect(message, launchError, state.error) {
-        if (message != null || launchError != null) {
+    LaunchedEffect(state.message, state.messageGeneration) {
+        if (transientFeedback) {
             delay(MESSAGE_TIMEOUT_MS)
             actions.onDismissMessage()
         }
@@ -466,65 +468,72 @@ private fun LogsToolbar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        Box {
-            LevelTrigger(
-                label = stringResource(filterLabel(state.level)),
-                expanded = levelMenuOpen,
-                onClick = { onLevelMenuOpen(true) },
-            )
-            KumihoDropdownMenu(
-                expanded = levelMenuOpen,
-                onDismissRequest = { onLevelMenuOpen(false) },
-                modifier = Modifier.width(200.dp),
-            ) {
-                LogFilterLevel.entries.forEach { level ->
-                    val selected = level == state.level
-                    Surface(
-                        onClick = {
-                            onLevelMenuOpen(false)
-                            actions.onLevelSelected(level)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = Dimens.TouchTarget)
-                            .testTag(LogsTags.levelOption(level)),
-                        shape = MaterialTheme.shapes.small,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            Color.Transparent
-                        },
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = Dimens.Space3),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        // The left group flexes as one unit, so a long localized level label
+        // ellipsizes instead of pushing the Follow pill or icon buttons out.
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+        ) {
+            Box(modifier = Modifier.weight(1f, fill = false)) {
+                LevelTrigger(
+                    label = stringResource(filterLabel(state.level)),
+                    expanded = levelMenuOpen,
+                    onClick = { onLevelMenuOpen(true) },
+                )
+                KumihoDropdownMenu(
+                    expanded = levelMenuOpen,
+                    onDismissRequest = { onLevelMenuOpen(false) },
+                    modifier = Modifier.width(200.dp),
+                ) {
+                    LogFilterLevel.entries.forEach { level ->
+                        val selected = level == state.level
+                        Surface(
+                            onClick = {
+                                onLevelMenuOpen(false)
+                                actions.onLevelSelected(level)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = Dimens.TouchTarget)
+                                .testTag(LogsTags.levelOption(level)),
+                            shape = MaterialTheme.shapes.small,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                Color.Transparent
+                            },
                         ) {
-                            Text(
-                                text = stringResource(filterLabel(level)),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (selected) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(18.dp),
+                            Row(
+                                modifier = Modifier.padding(horizontal = Dimens.Space3),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+                            ) {
+                                Text(
+                                    text = stringResource(filterLabel(level)),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier.weight(1f),
                                 )
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
+            FollowButton(state = state, actions = actions)
         }
-        FollowButton(state = state, actions = actions)
-        Spacer(modifier = Modifier.weight(1f))
         LogIconButton(
             imageVector = Icons.Filled.Search,
             contentDescription = stringResource(R.string.logs_search_label),
