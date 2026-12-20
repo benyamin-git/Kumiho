@@ -523,6 +523,8 @@ private fun LogsToolbar(
                 }
             }
         }
+        FollowButton(state = state, actions = actions)
+        Spacer(modifier = Modifier.weight(1f))
         LogIconButton(
             imageVector = Icons.Filled.Search,
             contentDescription = stringResource(R.string.logs_search_label),
@@ -530,8 +532,6 @@ private fun LogsToolbar(
             tag = LogsTags.SEARCH_TOGGLE,
             active = searchOpen,
         )
-        Spacer(modifier = Modifier.weight(1f))
-        FollowButton(state = state, actions = actions)
         Box {
             LogIconButton(
                 imageVector = Icons.Filled.MoreVert,

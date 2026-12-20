@@ -776,7 +776,7 @@ the others signed in.
 live lines while it is visible, capped at the newest **2000 entries**. The
 page is one vertically scrolling list; the compact toolbar groups the level
 dropdown (**All**, Debug, Info, **Warn** (warnings and errors), Error) and the
-Search toggle on the left, then the **Following**/**Paused** pill and the
+**Following**/**Paused** pill on the left, then the Search toggle and the
 overflow menu with **Share log file** and **Clear log** on the right. Search
 expands and focuses the field. A compact
 health line shows the retained-buffer errors, warnings, entries and latest
