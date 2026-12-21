@@ -181,7 +181,8 @@ them locally for any change under `android/`, `mobile/` or
   the `v1.7.0` ClyTrade phone glass release on 2026-12-19, the `v1.7.1`
   accent-following glass pool release on 2026-12-19, the `v1.7.2` Android
   Fastest-card cleanup release on 2026-12-19, the `v1.8.0` Android phone
-  redesign release on 2026-12-20, and the `v1.8.1` phone polish release on
+  redesign release on 2026-12-20, the `v1.8.1` phone polish release on
+  2026-12-21, and the `v1.8.2` phone menu and Home polish release on
   2026-12-21; each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
@@ -532,12 +533,13 @@ them locally for any change under `android/`, `mobile/` or
   diagnostics service/split, setup permission/always-on, browser waiting
   card), glass sheets (`GlassSheetBody`, 16 dp top radius), glass dialogs
   (`KumihoAlertDialog` rebuilt on `BasicAlertDialog` with the same layout),
-  glass menus (`KumihoDropdownMenu`), sub panels (grouped settings,
-  locations server/fastest rows, guide cards, diagnostics checks, split
-  mode cards and notice banners), control tint (chips, status chips,
-  tonal buttons, account method badges, icon fallback tiles), glass fields
-  on every input and glass-track segmented controls (solid primary active
-  option with check). Control borders use `control-outline`
+  glass menus (`KumihoDropdownMenu`, a house `Popup` with an 8 dp anchor gap
+  and no inner vertical inset so selected rows reach the menu edge), sub
+  panels (grouped settings, locations server/fastest rows, guide cards,
+  diagnostics checks, split mode cards and notice banners), control tint
+  (chips, status chips, tonal buttons, account method badges, icon fallback
+  tiles), glass fields on every input and glass-track segmented controls
+  (solid primary active option with check). Control borders use `control-outline`
   (`outline-variant` glass-on, theme `outline` glass-off). Solid exceptions:
   switches, theme preview/selection cards, accent feature panels, the
   opaque rung-1 logs console and the WebView. The Settings **Appearance**
