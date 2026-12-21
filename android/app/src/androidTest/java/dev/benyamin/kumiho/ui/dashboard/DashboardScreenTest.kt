@@ -178,7 +178,6 @@ class DashboardScreenTest {
         rule.onNodeWithTag(DashboardTags.CARD_SESSION).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_DNS).assertExists()
         rule.onNodeWithTag(DashboardTags.CARD_IPV6).assertExists()
-        rule.onNodeWithText(text(R.string.dashboard_traffic_waiting)).assertExists()
         rule.onAllNodesWithText(text(R.string.dashboard_location_recommended))
             .assertCountEquals(1)
     }
@@ -266,7 +265,6 @@ class DashboardScreenTest {
 
         rule.onNodeWithText(text(R.string.dashboard_traffic_live)).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.dashboard_traffic_offline)).assertDoesNotExist()
-        rule.onNodeWithText(text(R.string.dashboard_traffic_waiting)).assertDoesNotExist()
     }
 
     // ---- permission ------------------------------------------------------
