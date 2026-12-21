@@ -8,6 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-21
+
+A phone polish release on top of v1.8.1. Android TV, the Windows GUI, the
+Linux TUI, the engine and protocol v1 are unchanged.
+
+### Fixed
+
+- **Android phone dropdown menus float clear of their trigger and their rows
+  fill the menu.** The shared glass menu now opens one 8dp anchor gap below
+  the trigger instead of touching the toolbar, Logs overflow actions center
+  their labels in their 48dp rows, and the selected level filter highlight
+  reaches the dropdown's top and bottom edges.
+- **Android phone Home fits the screen again.** Tightened vertical page, card,
+  connection-panel and fact-tile spacing recovers 64dp so the stacked Exit IP,
+  DNS and IPv6 cards clear the pinned Connect/Disconnect button.
+
 ## [1.8.1] - 2026-12-20
 
 A phone polish release on top of v1.8.0. Android TV, the Windows GUI, the
@@ -1540,7 +1556,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.2
 [1.8.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.1
 [1.8.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.0
 [1.7.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.7.2
