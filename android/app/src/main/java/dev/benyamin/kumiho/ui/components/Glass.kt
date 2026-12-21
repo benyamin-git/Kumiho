@@ -18,15 +18,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -77,10 +80,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.GlassBlurRadius
@@ -1294,9 +1303,15 @@ private fun LayoutDirection.flip(): LayoutDirection = when (this) {
     LayoutDirection.Rtl -> LayoutDirection.Ltr
 }
 
+private val MenuAnchorGap = 8.dp
+private val MenuWindowMargin = 8.dp
+
 /**
  * A menu popover: the panel blur with the denser glass-menu fill. The popup
  * window re-provides the caller's locale and layout direction for its labels.
+ * It uses its own popup instead of Material's DropdownMenu so the surface has
+ * no vertical inset (selected rows reach the top and bottom edges) and floats
+ * one anchor gap below the trigger instead of touching the toolbar.
  */
 @Composable
 fun KumihoDropdownMenu(
@@ -1306,29 +1321,109 @@ fun KumihoDropdownMenu(
     offset: DpOffset = DpOffset(0.dp, 0.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!expanded) return
     val shape = MaterialTheme.shapes.medium
     val overlayLocals = rememberOverlayLocals()
-    DropdownMenu(
-        expanded = expanded,
+    val density = LocalDensity.current
+    val positionProvider = remember(offset, density) {
+        KumihoMenuPositionProvider(offset, density)
+    }
+    Popup(
+        popupPositionProvider = positionProvider,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.glassTier(
-            tier = GlassTier.Menu,
-            shape = shape,
-            fallback = MaterialTheme.colorScheme.surfaceContainer,
-            source = GlassSource.Screen,
-        ),
-        offset = offset,
-        shape = shape,
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = null,
+        properties = PopupProperties(focusable = true),
     ) {
-        val scope = this
         ProvideOverlayLocals(overlayLocals) {
-            scope.content()
+            Surface(
+                modifier = modifier.glassTier(
+                    tier = GlassTier.Menu,
+                    shape = shape,
+                    fallback = MaterialTheme.colorScheme.surfaceContainer,
+                    source = GlassSource.Screen,
+                ),
+                shape = shape,
+                color = Color.Transparent,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .width(IntrinsicSize.Max)
+                        .verticalScroll(rememberScrollState()),
+                    content = content,
+                )
+            }
         }
     }
+}
+
+private class KumihoMenuPositionProvider(
+    private val offset: DpOffset,
+    private val density: Density,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = with(density) {
+        menuPopupPosition(
+            anchor = anchorBounds,
+            window = windowSize,
+            content = popupContentSize,
+            layoutDirection = layoutDirection,
+            xOffset = offset.x.roundToPx(),
+            yOffset = offset.y.roundToPx(),
+            gap = MenuAnchorGap.roundToPx(),
+            margin = MenuWindowMargin.roundToPx(),
+        )
+    }
+}
+
+/**
+ * Places a popover under its anchor, start-aligned and mirrored for RTL; falls
+ * back to end-alignment near a screen edge, then to opening above and window
+ * clamping when the menu cannot fit below.
+ */
+internal fun menuPopupPosition(
+    anchor: IntRect,
+    window: IntSize,
+    content: IntSize,
+    layoutDirection: LayoutDirection,
+    xOffset: Int = 0,
+    yOffset: Int = 0,
+    gap: Int = 0,
+    margin: Int = 0,
+): IntOffset {
+    val maxX = (window.width - content.width - margin).coerceAtLeast(0)
+    val startX = if (layoutDirection == LayoutDirection.Ltr) {
+        anchor.left + xOffset
+    } else {
+        anchor.right - content.width - xOffset
+    }
+    val endX = if (layoutDirection == LayoutDirection.Ltr) {
+        anchor.right - content.width + xOffset
+    } else {
+        anchor.left + xOffset
+    }
+    val x = when {
+        startX in 0..maxX -> startX
+        endX in 0..maxX -> endX
+        layoutDirection == LayoutDirection.Ltr ->
+            if (anchor.center.x < window.width / 2) 0 else maxX
+        else ->
+            if (anchor.center.x >= window.width / 2) maxX else 0
+    }
+    val maxY = (window.height - content.height).coerceAtLeast(0)
+    val minY = margin.coerceAtMost(maxY)
+    val below = anchor.bottom + gap + yOffset
+    val above = anchor.top - gap - content.height - yOffset
+    val y = when {
+        below + content.height <= window.height - margin -> below
+        above >= margin -> above
+        else -> below.coerceIn(minY, maxY)
+    }
+    return IntOffset(x, y)
 }
 
 /**
