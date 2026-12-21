@@ -183,7 +183,8 @@ them locally for any change under `android/`, `mobile/` or
   Fastest-card cleanup release on 2026-12-19, the `v1.8.0` Android phone
   redesign release on 2026-12-20, the `v1.8.1` phone polish release on
   2026-12-21, the `v1.8.2` phone menu and Home polish release on
-  2026-12-21, and the `v1.8.3` phone Home layout release on 2026-12-21;
+  2026-12-21, the `v1.8.3` phone Home layout release on 2026-12-21, and the
+  `v1.8.4` phone Settings card and button release on 2026-12-21;
   each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 

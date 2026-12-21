@@ -25,12 +25,12 @@ the nearest server, and keeps the tunnel alive with an optional kill switch.
 
 | Platform | Download |
 | --- | --- |
-| Windows 11 (64-bit) | [![Windows x64 ZIP](https://img.shields.io/badge/ZIP-x64-0550ae?logo=windows&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Windows-amd64.zip) |
-| Linux (64-bit / ARM64) | [![Linux x64 ZIP](https://img.shields.io/badge/ZIP-x64-e36209?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Linux-amd64.zip) [![Linux ARM64 ZIP](https://img.shields.io/badge/ZIP-ARM64-f0883e?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Linux-arm64.zip) |
-| Android phone and TV | [![Android ARMv8 APK](https://img.shields.io/badge/APK-ARMv8-2da44e?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Android-arm64-v8a.apk) [![Android ARMv7 APK](https://img.shields.io/badge/APK-ARMv7-4ac26b?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Android-armeabi-v7a.apk) [![Android universal APK](https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/Kumiho-v1.8.3-Android-universal.apk) |
+| Windows 11 (64-bit) | [![Windows x64 ZIP](https://img.shields.io/badge/ZIP-x64-0550ae?logo=windows&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Windows-amd64.zip) |
+| Linux (64-bit / ARM64) | [![Linux x64 ZIP](https://img.shields.io/badge/ZIP-x64-e36209?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Linux-amd64.zip) [![Linux ARM64 ZIP](https://img.shields.io/badge/ZIP-ARM64-f0883e?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Linux-arm64.zip) |
+| Android phone and TV | [![Android ARMv8 APK](https://img.shields.io/badge/APK-ARMv8-2da44e?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Android-arm64-v8a.apk) [![Android ARMv7 APK](https://img.shields.io/badge/APK-ARMv7-4ac26b?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Android-armeabi-v7a.apk) [![Android universal APK](https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/Kumiho-v1.8.4-Android-universal.apk) |
 
 Every file is listed in
-[SHA256SUMS-v1.8.3](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.3/SHA256SUMS-v1.8.3).
+[SHA256SUMS-v1.8.4](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.4/SHA256SUMS-v1.8.4).
 Android is sideload-only: there is no Play Store or F-Droid build. v0.7.2 and
 earlier prereleases remain on the
 [releases page](https://github.com/benyamin-git/Kumiho/releases).
@@ -62,14 +62,14 @@ Dark, and OLED themes; the Linux TUI has no theme setting.
 | --- | --- | --- |
 | <img src="screenshots/android-tv/home-light.png" width="280" alt="Android TV home in the Light theme: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/home-dark.png" width="280" alt="Android TV home in the Dark theme: ten-foot dashboard with remote focus"> | <img src="screenshots/android-tv/home-oled.png" width="280" alt="Android TV home in the OLED theme: ten-foot dashboard with remote focus"> |
 
-## What's new in v1.8.3
+## What's new in v1.8.4
 
-- **Home uses its full height** — spare space is spread evenly around and
-  between the hero, traffic and connection panels, keeping at least 12dp
-  between them and scrolling normally on shorter screens.
-- **Traffic panel keeps its height** — the “Live traffic appears once
-  connected.” hint is gone; offline rates and the session total stay em-dash
-  placeholders.
+- **Settings starts with every section collapsed** — Account, Appearance,
+  Kumiho app, Connection, Region, Android VPN and Advanced share the same
+  collapsible header, and the theme controls collapse with Appearance.
+- **Settings uses separate cards and Material buttons** — each expanded
+  setting is its own glass-sub card like the theme cards, and actions use
+  filled, tonal or danger Material buttons, including a solid Sign out button.
 
 See the [changelog](CHANGELOG.md) for details.
 
@@ -78,10 +78,10 @@ See the [changelog](CHANGELOG.md) for details.
 ### Linux
 
 One command on Ubuntu 24.04 amd64 or arm64. The installer script URL is pinned
-to release `v1.8.3` and HTTPS-only; it downloads the newest published release,
+to release `v1.8.4` and HTTPS-only; it downloads the newest published release,
 verifies the release `SHA256SUMS`, and runs the bundled installer:
 
-    curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/benyamin-git/Kumiho/v1.8.3/scripts/install-release.sh | sudo bash
+    curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/benyamin-git/Kumiho/v1.8.4/scripts/install-release.sh | sudo bash
 
 Then sign in and start the TUI:
 
@@ -99,7 +99,7 @@ uninstall.
 
 ### Windows 11
 
-1. Download `Kumiho-v1.8.3-Windows-amd64.zip` and extract it.
+1. Download `Kumiho-v1.8.4-Windows-amd64.zip` and extract it.
 2. In **Administrator PowerShell**, run `.\install.ps1` (or double-click
    `install.cmd`).
 3. Start **Kumiho** from the Start Menu.
@@ -116,9 +116,9 @@ See the [Windows install guide](docs/install.md#windows-11) and the
 Download the APK for your device and open it. Allow installation from your
 file manager or browser when Android asks; Kumiho is sideload-only.
 
-- **Most phones and Android TV:** `Kumiho-v1.8.3-Android-arm64-v8a.apk`
-- **Older 32-bit phones:** `Kumiho-v1.8.3-Android-armeabi-v7a.apk`
-- **Not sure:** `Kumiho-v1.8.3-Android-universal.apk`
+- **Most phones and Android TV:** `Kumiho-v1.8.4-Android-arm64-v8a.apk`
+- **Older 32-bit phones:** `Kumiho-v1.8.4-Android-armeabi-v7a.apk`
+- **Not sure:** `Kumiho-v1.8.4-Android-universal.apk`
 
 The first launch walks through Firefox Accounts sign-in, VPN permission and
 battery/Always-on guidance. On Android TV the same APK opens the TV shell. See
