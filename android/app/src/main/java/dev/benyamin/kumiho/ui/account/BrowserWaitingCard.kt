@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
@@ -152,7 +152,7 @@ fun BrowserWaitingCard(
             Text(stringResource(R.string.browser_waiting_open))
         }
 
-        TextButton(
+        KumihoTonalButton(
             onClick = onTogglePaste,
             enabled = !submitting,
             modifier = Modifier
@@ -229,7 +229,7 @@ fun BrowserWaitingCard(
             ) {
                 Text(stringResource(R.string.browser_waiting_use_password))
             }
-            TextButton(
+            KumihoTonalButton(
                 onClick = onCancel,
                 enabled = !submitting,
                 modifier = Modifier

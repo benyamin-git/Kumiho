@@ -368,8 +368,9 @@ them locally for any change under `android/`, `mobile/` or
   rows, 21 writes plus the Test relay
   action, and 2 Android-owned read-only rows); the Region group owns
   `allow_locked`, `relay_url`, the write-only `relay_token` and `relay_test`,
-  and a **Blocked region** guide action outside the catalog. Below the account
-  card and above the setting groups, the standalone appearance block
+  and a **Blocked region** guide action outside the catalog. Every phone
+  Settings section starts collapsed and expanded rows are separate glass-sub
+  cards; the collapsible Appearance section
   (`ui/settings/AppearanceSettings.kt`) owns
   theme, accent, font and the **Glass effects** switch; `data/GlassRepository`
   resolves that switch before the shell paints, and `ui/components/Glass.kt`
@@ -392,7 +393,8 @@ them locally for any change under `android/`, `mobile/` or
   LedgerHome.kt`, `DashboardScreen.kt`, `locations/`, `logs/`,
   `diagnostics/`, `settings/`, `setup/`, `guide/BlockedRegionGuide.kt`,
   `update/UpdatePrompt.kt`) keeps the 64dp glass top bar, 80dp
-  Home/Locations/More bottom bar, More sheet, type scale and inline Appearance.
+  Home/Locations/More bottom bar, More sheet, type scale and collapsible
+  Appearance.
   Phone Home has the Ledger hero, one pinned power action and vertically
   stacked connection facts; its scroll column fills the viewport, spreading
   spare height evenly around the panels with a 12dp minimum gap, and the

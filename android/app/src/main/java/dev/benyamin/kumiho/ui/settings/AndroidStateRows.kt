@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.theme.Dimens
 
@@ -93,7 +93,7 @@ fun AndroidStateRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Dimens.Space1),
             )
-            TextButton(
+            KumihoTonalButton(
                 onClick = onAction,
                 modifier = Modifier
                     .align(Alignment.End)

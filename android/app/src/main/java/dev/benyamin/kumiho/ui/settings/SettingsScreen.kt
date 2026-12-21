@@ -28,14 +28,13 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -82,6 +81,7 @@ import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
 import dev.benyamin.kumiho.ui.components.KumihoSwitch
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.components.glassNotice
@@ -464,11 +464,40 @@ private fun SettingsList(
             .testTag(SettingsTags.LIST),
         contentPadding = contentPadding,
     ) {
-        item(key = "account_card") {
-            AccountCard(account = account)
+        item(key = "account_section") {
+            val expanded = state.isGroupExpanded(SettingsGroup.ACCOUNT)
+            SettingsSection(
+                tag = SettingsTags.GROUP_ACCOUNT,
+                titleRes = R.string.settings_group_account,
+                expanded = expanded,
+                toggleTag = SettingsTags.groupToggle(SettingsGroup.ACCOUNT),
+                onToggle = { actions.onToggleGroup(SettingsGroup.ACCOUNT) },
+            ) {
+                SettingsCard {
+                    AccountSection(
+                        state = account.state,
+                        actions = account.actions,
+                        modifier = Modifier.padding(
+                            start = Dimens.Space4,
+                            end = Dimens.Space4,
+                            top = Dimens.Space3,
+                            bottom = Dimens.Space4,
+                        ),
+                    )
+                }
+            }
         }
-        item(key = "appearance") {
-            AppearanceSettings(state = appState, actions = actions)
+        item(key = "appearance_section") {
+            val expanded = state.isGroupExpanded(SettingsGroup.APPEARANCE)
+            SettingsSection(
+                tag = SettingsTags.GROUP_APPEARANCE,
+                titleRes = R.string.settings_appearance_title,
+                expanded = expanded,
+                toggleTag = SettingsTags.groupToggle(SettingsGroup.APPEARANCE),
+                onToggle = { actions.onToggleGroup(SettingsGroup.APPEARANCE) },
+            ) {
+                AppearanceSettings(state = appState, actions = actions)
+            }
         }
         item(key = "app_section") {
             val expanded = state.isGroupExpanded(SettingsGroup.APP)
@@ -481,46 +510,51 @@ private fun SettingsList(
                 summaryTag = SettingsTags.groupSummary(SettingsGroup.APP),
                 onToggle = { actions.onToggleGroup(SettingsGroup.APP) },
             ) {
-                LanguageSetting(
-                    preference = appState.languagePreference,
-                    effective = appState.effectiveLanguage,
-                    applying = state.applyingKey == "language",
-                    rawError = state.errorFor("language")?.text,
-                    onSelected = actions.onLanguageSelected,
-                    onRetry = actions.onRetryLanguage,
-                )
-                PanelDivider()
-                VersionBlock(state)
-                PanelDivider()
-                UpdateBlock(state, actions)
-                PanelDivider()
-                NotificationStateRow(
-                    allowed = appState.notificationsAllowed,
-                    onOpenSettings = actions.onOpenNotificationSettings,
-                )
-                PanelDivider()
-                BatteryStateRow(
-                    state = appState.battery,
-                    onOpenSettings = actions.onOpenBatterySettings,
-                )
-                PanelDivider()
-                AlwaysOnStateRow(
-                    alwaysOn = appState.alwaysOn,
-                    onOpenSettings = actions.onOpenVpnSettings,
-                )
-                PanelDivider()
+                SettingsCard {
+                    LanguageSetting(
+                        preference = appState.languagePreference,
+                        effective = appState.effectiveLanguage,
+                        applying = state.applyingKey == "language",
+                        rawError = state.errorFor("language")?.text,
+                        onSelected = actions.onLanguageSelected,
+                        onRetry = actions.onRetryLanguage,
+                    )
+                }
+                SettingsCard { VersionBlock(state) }
+                SettingsCard { UpdateBlock(state, actions) }
+                SettingsCard {
+                    NotificationStateRow(
+                        allowed = appState.notificationsAllowed,
+                        onOpenSettings = actions.onOpenNotificationSettings,
+                    )
+                }
+                SettingsCard {
+                    BatteryStateRow(
+                        state = appState.battery,
+                        onOpenSettings = actions.onOpenBatterySettings,
+                    )
+                }
+                SettingsCard {
+                    AlwaysOnStateRow(
+                        alwaysOn = appState.alwaysOn,
+                        onOpenSettings = actions.onOpenVpnSettings,
+                    )
+                }
                 // App-level and deliberately outside the engine snapshot: the split
                 // selection and the allow-bypass choice live in DataStore and stay
                 // reachable while engine settings load or fail.
-                SplitTunnelRow(
-                    appState = appState,
-                    onClick = actions.onOpenSplitTunneling,
-                )
-                PanelDivider()
-                BypassSettingRow(
-                    appState = appState,
-                    onToggle = actions.onToggleBypass,
-                )
+                SettingsCard {
+                    SplitTunnelRow(
+                        appState = appState,
+                        onClick = actions.onOpenSplitTunneling,
+                    )
+                }
+                SettingsCard {
+                    BypassSettingRow(
+                        appState = appState,
+                        onToggle = actions.onToggleBypass,
+                    )
+                }
             }
         }
 
@@ -537,15 +571,15 @@ private fun SettingsList(
                     onToggle = { actions.onToggleGroup(SettingsGroup.CONNECTION) },
                 ) {
                     if (expanded) {
-                        val specs = SettingsCatalog.specsIn(SettingsGroup.CONNECTION)
-                        specs.forEachIndexed { index, spec ->
-                            if (index > 0) PanelDivider()
-                            EngineRow(
-                                spec = spec,
-                                state = state,
-                                actions = actions,
-                                onEdit = onEdit,
-                            )
+                        SettingsCatalog.specsIn(SettingsGroup.CONNECTION).forEach { spec ->
+                            SettingsCard {
+                                EngineRow(
+                                    spec = spec,
+                                    state = state,
+                                    actions = actions,
+                                    onEdit = onEdit,
+                                )
+                            }
                         }
                     }
                 }
@@ -563,21 +597,21 @@ private fun SettingsList(
                     onToggle = { actions.onToggleGroup(SettingsGroup.REGION) },
                 ) {
                     if (expanded) {
-                        GuideActionRow(onOpen = actions.onOpenGuide)
-                        val specs = SettingsCatalog.specsIn(SettingsGroup.REGION)
-                        specs.forEach { spec ->
-                            PanelDivider()
-                            RegionRow(
-                                spec = spec,
-                                state = state,
-                                actions = actions,
-                                onEdit = onEdit,
-                                onReset = {
-                                    actions.onClearError(spec.key)
-                                    actions.onReset(spec.key)
-                                },
-                                onTestRelay = actions.onTestRelay,
-                            )
+                        SettingsCard { GuideActionRow(onOpen = actions.onOpenGuide) }
+                        SettingsCatalog.specsIn(SettingsGroup.REGION).forEach { spec ->
+                            SettingsCard {
+                                RegionRow(
+                                    spec = spec,
+                                    state = state,
+                                    actions = actions,
+                                    onEdit = onEdit,
+                                    onReset = {
+                                        actions.onClearError(spec.key)
+                                        actions.onReset(spec.key)
+                                    },
+                                    onTestRelay = actions.onTestRelay,
+                                )
+                            }
                         }
                     }
                 }
@@ -602,12 +636,13 @@ private fun SettingsList(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space2)
+                            .padding(horizontal = Dimens.ScreenPadding)
                             .testTag(SettingsTags.VPN_EXPLANATION),
                     )
                     SettingsCatalog.specsIn(SettingsGroup.ANDROID_VPN).forEach { spec ->
-                        PanelDivider()
-                        AndroidVpnRow(spec = spec, appState = appState, actions = actions)
+                        SettingsCard {
+                            AndroidVpnRow(spec = spec, appState = appState, actions = actions)
+                        }
                     }
                 }
             }
@@ -626,15 +661,15 @@ private fun SettingsList(
                     onToggle = { actions.onToggleAdvanced() },
                 ) {
                     if (expanded) {
-                        val specs = SettingsCatalog.specsIn(SettingsGroup.ADVANCED)
-                        specs.forEachIndexed { index, spec ->
-                            if (index > 0) PanelDivider()
-                            EngineRow(
-                                spec = spec,
-                                state = state,
-                                actions = actions,
-                                onEdit = onEdit,
-                            )
+                        SettingsCatalog.specsIn(SettingsGroup.ADVANCED).forEach { spec ->
+                            SettingsCard {
+                                EngineRow(
+                                    spec = spec,
+                                    state = state,
+                                    actions = actions,
+                                    onEdit = onEdit,
+                                )
+                            }
                         }
                     }
                 }
@@ -643,65 +678,20 @@ private fun SettingsList(
     }
 }
 
-@Composable
-private fun AccountCard(account: AccountSectionUi) {
-    val shape = MaterialTheme.shapes.medium
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding)
-            .glassTier(GlassTier.Sub, shape),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .padding(horizontal = Dimens.ScreenPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                painter = settingsGroupIcon(SettingsTags.GROUP_ACCOUNT),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = stringResource(R.string.settings_group_account),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .semantics { heading() }
-                    .testTag(SettingsTags.GROUP_ACCOUNT),
-            )
-        }
-        HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
-        AccountSection(
-            state = account.state,
-            actions = account.actions,
-            modifier = Modifier.padding(
-                start = Dimens.Space4,
-                end = Dimens.Space4,
-                top = Dimens.Space3,
-                bottom = Dimens.Space4,
-            ),
-        )
-    }
-}
-
 /**
- * One non-Account Settings section: the section header sits directly on the
- * quiet field (56dp tap row, icon, title, summary and chevron), and when
- * expanded its rows live in a separate grouped glass-sub panel below it.
+ * One collapsible Settings section: the header sits directly on the quiet
+ * field (56dp tap row, icon, title, summary and chevron), and when expanded
+ * its rows become separate glass-sub cards below it with the theme cards'
+ * spacing. The header is the collapse toggle.
  */
 @Composable
 private fun SettingsSection(
     tag: String,
     titleRes: Int,
     expanded: Boolean,
-    summary: String?,
+    summary: String? = null,
     toggleTag: String,
-    summaryTag: String,
+    summaryTag: String? = null,
     onToggle: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -743,7 +733,11 @@ private fun SettingsSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag(summaryTag),
+                        modifier = if (summaryTag != null) {
+                            Modifier.testTag(summaryTag)
+                        } else {
+                            Modifier
+                        },
                     )
                 }
             }
@@ -764,17 +758,30 @@ private fun SettingsSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        start = Dimens.ScreenPadding,
-                        end = Dimens.ScreenPadding,
-                        top = Dimens.Space2,
-                        bottom = Dimens.Space1,
-                    )
-                    .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium),
+                    .padding(top = Dimens.Space2, bottom = Dimens.Space1),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
                 content = content,
             )
         }
     }
+}
+
+/**
+ * One setting's separated card inside an expanded section: the same
+ * glass-sub surface, 12dp radius and outline as the theme cards, inset by the
+ * screen gutter. Rows keep their own inner padding.
+ */
+@Composable
+private fun SettingsCard(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ScreenPadding)
+            .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium),
+        content = content,
+    )
 }
 
 @Composable
@@ -782,11 +789,6 @@ private fun sectionIcon(tag: String) = if (tag == SettingsTags.GROUP_APP) {
     painterResource(R.drawable.ic_sliders)
 } else {
     settingsGroupIcon(tag)
-}
-
-@Composable
-private fun PanelDivider() {
-    HorizontalDivider(color = LocalKumihoColors.current.outlineSoft)
 }
 
 /**
@@ -1055,6 +1057,8 @@ private fun groupSummary(
             else -> null
         }
     }
+    SettingsGroup.ACCOUNT -> null
+    SettingsGroup.APPEARANCE -> null
     SettingsGroup.CONNECTION -> state.snapshot?.let {
         stringResource(
             R.string.settings_group_summary_connection,
@@ -1140,7 +1144,7 @@ private fun GuideActionRow(onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(
+        KumihoTonalButton(
             onClick = onOpen,
             modifier = Modifier.heightIn(min = Dimens.TouchTarget),
         ) {
@@ -1224,9 +1228,20 @@ private fun SecretRelayRow(
                             .testTag(SettingsTags.value(spec.key)),
                         strokeWidth = 2.dp,
                     )
-                } else {
+                }
+            }
+            if (!applying) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.Space2),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        Dimens.Space2,
+                        Alignment.End,
+                    ),
+                ) {
                     if (set) {
-                        TextButton(
+                        KumihoTonalButton(
                             onClick = onReset,
                             enabled = !state.applying,
                             modifier = Modifier
@@ -1236,7 +1251,7 @@ private fun SecretRelayRow(
                             Text(stringResource(R.string.settings_clear))
                         }
                     }
-                    TextButton(
+                    KumihoTonalButton(
                         onClick = onEdit,
                         enabled = !state.applying,
                         modifier = Modifier
@@ -1309,7 +1324,7 @@ private fun RelayTestRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(
+                KumihoTonalButton(
                     onClick = onTest,
                     enabled = !running,
                     modifier = Modifier
@@ -1453,7 +1468,7 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
+            KumihoTonalButton(
                 onClick = actions.onCheckForUpdates,
                 enabled = state.update !is UpdateState.Checking,
                 modifier = Modifier
@@ -1515,8 +1530,9 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
                     )
                 }
                 if (update.installable) {
-                    TextButton(
+                    Button(
                         onClick = actions.onInstallUpdate,
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier
                             .heightIn(min = Dimens.TouchTarget)
                             .testTag(SettingsTags.UPDATE_INSTALL),
@@ -1524,7 +1540,7 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
                         Text(stringResource(R.string.settings_update_install))
                     }
                 }
-                TextButton(
+                KumihoTonalButton(
                     onClick = { actions.onOpenRelease(update.url) },
                     modifier = Modifier
                         .heightIn(min = Dimens.TouchTarget)
@@ -1556,8 +1572,9 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag(SettingsTags.UPDATE_STATUS),
                 )
-                TextButton(
+                Button(
                     onClick = actions.onInstallUpdate,
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier
                         .heightIn(min = Dimens.TouchTarget)
                         .testTag(SettingsTags.UPDATE_INSTALL),
@@ -1591,7 +1608,7 @@ private fun UpdateBlock(state: SettingsState, actions: SettingsActions) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(
+                KumihoTonalButton(
                     onClick = actions.onCheckForUpdates,
                     modifier = Modifier
                         .heightIn(min = Dimens.TouchTarget)
@@ -1656,10 +1673,10 @@ private fun NoticeBanner(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2, Alignment.End),
             ) {
                 if (notice.retry) {
-                    TextButton(
+                    KumihoTonalButton(
                         onClick = onRetry,
                         modifier = Modifier
                             .heightIn(min = Dimens.TouchTarget)
@@ -1668,7 +1685,7 @@ private fun NoticeBanner(
                         Text(stringResource(R.string.settings_retry))
                     }
                 }
-                TextButton(
+                KumihoTonalButton(
                     onClick = onDismiss,
                     modifier = Modifier
                         .heightIn(min = Dimens.TouchTarget)
@@ -1723,7 +1740,7 @@ private fun LaunchErrorBanner(
                     )
                 }
             }
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .align(Alignment.End)

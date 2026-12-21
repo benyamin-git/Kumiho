@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -28,7 +26,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +46,10 @@ import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.AccountSummary
 import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.KumihoDangerButton
 import dev.benyamin.kumiho.ui.components.KumihoDropdownMenu
 import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassTint
 import dev.benyamin.kumiho.ui.setup.SignInPane
@@ -258,9 +257,11 @@ fun AccountSection(
                 onBrowser = null,
                 onResendCode = actions.onResendCode,
             )
-            TextButton(
+            KumihoTonalButton(
                 onClick = actions.onCancelAdd,
-                modifier = Modifier.testTag(AccountTags.ADD_PASSWORD_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.ADD_PASSWORD_CANCEL),
             ) {
                 Text(stringResource(R.string.account_add_cancel))
             }
@@ -300,14 +301,9 @@ fun AccountSection(
 
         if (state.signedIn || state.hasAccounts) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space1)) {
-                OutlinedButton(
-                    shape = MaterialTheme.shapes.small,
+                KumihoDangerButton(
                     onClick = actions.onSignOut,
                     enabled = !state.signingOut,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = LocalKumihoColors.current.loss,
-                    ),
-                    border = BorderStroke(1.dp, LocalKumihoColors.current.loss.copy(alpha = 0.5f)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = Dimens.ControlHeight)
@@ -393,9 +389,11 @@ private fun AccountsSection(state: AccountUiState, actions: AccountActions) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(
+            KumihoTonalButton(
                 onClick = actions.onAddAccount,
-                modifier = Modifier.testTag(AccountTags.ADD_ACCOUNT),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.ADD_ACCOUNT),
             ) {
                 Text(stringResource(R.string.account_add))
             }
@@ -482,10 +480,11 @@ private fun AccountListRow(
                 }
             }
             if (account.reauthRequired) {
-                TextButton(
+                KumihoTonalButton(
                     onClick = { actions.onReauth(account) },
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.testTag(AccountTags.reauth(account.id)),
+                    modifier = Modifier
+                        .heightIn(min = Dimens.TouchTarget)
+                        .testTag(AccountTags.reauth(account.id)),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Warning,
@@ -496,6 +495,7 @@ private fun AccountListRow(
                     Text(
                         text = stringResource(R.string.account_reauth_required),
                         style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(start = Dimens.Space2),
                     )
                 }
             }
@@ -638,9 +638,11 @@ private fun AddAccountDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(AccountTags.ADD_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.ADD_CANCEL),
             ) {
                 Text(stringResource(R.string.account_add_dismiss))
             }
@@ -671,17 +673,22 @@ private fun RenameAccountDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = { onConfirm(label) },
-                modifier = Modifier.testTag(AccountTags.RENAME_CONFIRM),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.RENAME_CONFIRM),
             ) {
                 Text(stringResource(R.string.account_rename_confirm))
             }
         },
         dismissButton = {
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(AccountTags.RENAME_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.RENAME_CANCEL),
             ) {
                 Text(stringResource(R.string.account_rename_cancel))
             }
@@ -696,7 +703,6 @@ private fun RemoveAccountDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val loss = LocalKumihoColors.current.loss
     KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.REMOVE_DIALOG),
@@ -718,18 +724,21 @@ private fun RemoveAccountDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            KumihoDangerButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = loss),
-                modifier = Modifier.testTag(AccountTags.REMOVE_CONFIRM),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.REMOVE_CONFIRM),
             ) {
                 Text(stringResource(R.string.account_remove_confirm))
             }
         },
         dismissButton = {
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(AccountTags.REMOVE_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.REMOVE_CANCEL),
             ) {
                 Text(stringResource(R.string.account_remove_cancel))
             }
@@ -743,7 +752,6 @@ private fun SignOutDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val loss = LocalKumihoColors.current.loss
     KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(AccountTags.DIALOG),
@@ -758,18 +766,21 @@ private fun SignOutDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            KumihoDangerButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = loss),
-                modifier = Modifier.testTag(AccountTags.DIALOG_CONFIRM),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.DIALOG_CONFIRM),
             ) {
                 Text(stringResource(R.string.account_sign_out_confirm))
             }
         },
         dismissButton = {
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(AccountTags.DIALOG_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(AccountTags.DIALOG_CANCEL),
             ) {
                 Text(stringResource(R.string.account_sign_out_cancel))
             }
@@ -795,44 +806,59 @@ private fun AccountBanner(
         shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(Dimens.Space3),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
-            Icon(
-                imageVector = if (informational) Icons.Filled.Info else Icons.Filled.Warning,
-                contentDescription = if (informational) {
-                    stringResource(R.string.account_notice_information)
-                } else {
-                    null
-                },
-                tint = accent,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                if (title.isNotBlank()) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = accent,
-                    )
-                }
-                if (!detail.isNullOrBlank()) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
+            ) {
+                Icon(
+                    imageVector = if (informational) Icons.Filled.Info else Icons.Filled.Warning,
+                    contentDescription = if (informational) {
+                        stringResource(R.string.account_notice_information)
+                    } else {
+                        null
+                    },
+                    tint = accent,
+                    modifier = Modifier.size(20.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    if (title.isNotBlank()) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = accent,
+                        )
+                    }
+                    if (!detail.isNullOrBlank()) {
+                        Text(
+                            text = detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
-            if (onRetry != null) {
-                TextButton(onClick = onRetry) {
-                    Text(stringResource(R.string.account_retry))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2, Alignment.End),
+            ) {
+                if (onRetry != null) {
+                    KumihoTonalButton(
+                        onClick = onRetry,
+                        modifier = Modifier.heightIn(min = Dimens.TouchTarget),
+                    ) {
+                        Text(stringResource(R.string.account_retry))
+                    }
                 }
-            }
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.account_dismiss))
+                KumihoTonalButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.heightIn(min = Dimens.TouchTarget),
+                ) {
+                    Text(stringResource(R.string.account_dismiss))
+                }
             }
         }
     }

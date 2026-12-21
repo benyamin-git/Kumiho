@@ -6,6 +6,8 @@ import dev.benyamin.kumiho.engine.Settings
 
 /** The settings sections in display order. */
 enum class SettingsGroup(@StringRes val titleRes: Int) {
+    ACCOUNT(R.string.settings_group_account),
+    APPEARANCE(R.string.settings_appearance_title),
     APP(R.string.settings_group_app),
     CONNECTION(R.string.settings_group_connection),
     REGION(R.string.settings_group_region),

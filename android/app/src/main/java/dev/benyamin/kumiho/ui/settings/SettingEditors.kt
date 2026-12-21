@@ -14,13 +14,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +42,7 @@ import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.components.KumihoTextField
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
@@ -236,7 +237,7 @@ private fun OverrideMark(
             label = stringResource(R.string.settings_overridden),
             modifier = Modifier.testTag(SettingsTags.override(key)),
         )
-        TextButton(
+        KumihoTonalButton(
             onClick = onReset,
             enabled = enabled,
             modifier = Modifier
@@ -415,9 +416,10 @@ fun SettingEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = apply,
                 enabled = !locked,
+                shape = MaterialTheme.shapes.small,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
                     .testTag(SettingsTags.DIALOG_APPLY),
@@ -426,7 +428,7 @@ fun SettingEditorDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            KumihoTonalButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)

@@ -108,11 +108,8 @@ data class SettingsState(
     val snapshot: Settings? = null,
     /** The first load failed and there is no snapshot to show. */
     val loadError: String? = null,
-    /** The open accordion groups; app and Android VPN open, the rest closed. */
-    val expandedGroups: Set<SettingsGroup> = setOf(
-        SettingsGroup.APP,
-        SettingsGroup.ANDROID_VPN,
-    ),
+    /** The open accordion groups; every section starts collapsed. */
+    val expandedGroups: Set<SettingsGroup> = emptySet(),
     /** The key whose change (set or reset) is in flight; all engine rows are locked. */
     val applyingKey: String? = null,
     /** The last inline row error; a new edit or reopen clears it. */
@@ -248,6 +245,7 @@ object SettingsTags {
     const val LAUNCH_ERROR_DISMISS = "settings_launch_error_dismiss"
 
     const val GROUP_APP = "settings_group_app"
+    const val GROUP_APPEARANCE = "settings_group_appearance"
     const val GROUP_ACCOUNT = "settings_group_account"
     const val GROUP_CONNECTION = "settings_group_connection"
     const val GROUP_REGION = "settings_group_region"

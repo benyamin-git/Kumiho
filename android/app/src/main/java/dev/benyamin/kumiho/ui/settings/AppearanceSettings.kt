@@ -75,16 +75,6 @@ fun AppearanceSettings(
             .fillMaxWidth()
             .testTag(SettingsTags.APPEARANCE),
     ) {
-        Text(
-            text = stringResource(R.string.settings_appearance_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(
-                start = Dimens.ScreenPadding,
-                end = Dimens.ScreenPadding,
-                top = Dimens.Space5,
-            ),
-        )
         Row(
             modifier = Modifier.padding(
                 horizontal = Dimens.ScreenPadding,

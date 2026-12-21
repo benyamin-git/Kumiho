@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +75,35 @@ fun KumihoTonalButton(
         ),
         elevation = null,
         border = BorderStroke(1.dp, scheme.outlineVariant),
+        content = content,
+    )
+}
+
+/**
+ * ClyTrade's danger button: the solid loss fill with on-error content, for
+ * destructive actions only. Stays opaque in glass mode and lists.
+ */
+@Composable
+fun KumihoDangerButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val loss = scheme.error
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = loss,
+            contentColor = scheme.onError,
+            disabledContainerColor = loss.copy(alpha = 0.38f),
+            disabledContentColor = scheme.onError.copy(alpha = 0.38f),
+        ),
+        elevation = null,
         content = content,
     )
 }

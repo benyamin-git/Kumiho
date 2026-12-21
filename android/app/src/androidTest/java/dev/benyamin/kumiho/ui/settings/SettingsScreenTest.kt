@@ -85,7 +85,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theDefaultGroupsOpenOnlyAppAndAndroidVpn() {
+    fun everyGroupStartsCollapsed() {
         show(
             SettingsState(
                 loading = false,
@@ -101,30 +101,39 @@ class SettingsScreenTest {
         // list only composes the visible cards, so bring each header into
         // view before reading its tags.
         rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(AccountTags.SECTION).assertDoesNotExist()
+
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.APPEARANCE))
+        rule.onNodeWithTag(SettingsTags.GROUP_APPEARANCE, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.APPEARANCE).assertDoesNotExist()
+        rule.onNodeWithTag(SettingsTags.groupToggle(SettingsGroup.APPEARANCE)).performClick()
+        assertTrue(calls.contains("toggle-group-APPEARANCE"))
 
         scrollTo(SettingsTags.groupToggle(SettingsGroup.APP))
         rule.onNodeWithTag(SettingsTags.GROUP_APP, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APP), useUnmergedTree = true).assertExists()
-
-        scrollTo(SettingsTags.groupToggle(SettingsGroup.ANDROID_VPN))
-        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN, useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.LANGUAGE_CONTROL).assertDoesNotExist()
 
         scrollTo(SettingsTags.groupToggle(SettingsGroup.CONNECTION))
         rule.onNodeWithTag(SettingsTags.GROUP_CONNECTION, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.CONNECTION), useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.row("mtu")).assertDoesNotExist()
-        rule.onNodeWithTag(SettingsTags.groupToggle(SettingsGroup.CONNECTION)).performClick()
-        assertTrue(calls.contains("toggle-group-CONNECTION"))
 
         scrollTo(SettingsTags.groupToggle(SettingsGroup.REGION))
         rule.onNodeWithTag(SettingsTags.GROUP_REGION, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.REGION), useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.row("relay_url")).assertDoesNotExist()
 
+        scrollTo(SettingsTags.groupToggle(SettingsGroup.ANDROID_VPN))
+        rule.onNodeWithTag(SettingsTags.GROUP_ANDROID_VPN, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ANDROID_VPN), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.row("kill_switch")).assertDoesNotExist()
+        rule.onNodeWithTag(SettingsTags.VPN_EXPLANATION).assertDoesNotExist()
+
         scrollTo(SettingsTags.ADVANCED_TOGGLE)
         rule.onNodeWithTag(SettingsTags.GROUP_ADVANCED, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ADVANCED), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.row("edge_address")).assertDoesNotExist()
     }
 
     @Test
@@ -606,7 +615,7 @@ class SettingsScreenTest {
     fun theAccountSectionLeadsSettingsAndIsNotAJourneyOfItsOwn() {
         show()
 
-        rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT).assertExists()
+        rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(AccountTags.SECTION).assertExists()
         rule.onNodeWithTag(AccountTags.LOADING).assertExists()
         assertTrue(
@@ -698,7 +707,9 @@ class SettingsScreenTest {
         snapshot = snapshot,
         loadError = loadError,
         expandedGroups = setOf(
+            SettingsGroup.ACCOUNT,
             SettingsGroup.APP,
+            SettingsGroup.APPEARANCE,
             SettingsGroup.CONNECTION,
             SettingsGroup.REGION,
             SettingsGroup.ANDROID_VPN,

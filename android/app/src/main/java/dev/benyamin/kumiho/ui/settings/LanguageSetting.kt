@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.components.KumihoSegmentedControl
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.theme.Dimens
 
 /** The three engine language values, in the order the control shows them. */
@@ -110,10 +111,12 @@ fun LanguageSetting(
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(
+                    KumihoTonalButton(
                         onClick = onRetry,
                         enabled = !applying,
-                        modifier = Modifier.testTag(SettingsTags.LANGUAGE_RETRY),
+                        modifier = Modifier
+                            .heightIn(min = Dimens.TouchTarget)
+                            .testTag(SettingsTags.LANGUAGE_RETRY),
                     ) {
                         Text(stringResource(R.string.settings_retry))
                     }

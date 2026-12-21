@@ -167,7 +167,9 @@ class SettingsScreenshotsTest {
 
     private fun sceneState(
         expandedGroups: Set<SettingsGroup> = setOf(
+            SettingsGroup.ACCOUNT,
             SettingsGroup.APP,
+            SettingsGroup.APPEARANCE,
             SettingsGroup.ANDROID_VPN,
         ),
     ) = SettingsState(

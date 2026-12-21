@@ -57,6 +57,7 @@ class SettingsViewModelTest {
             assertEquals("0.5.0-debug", state.appVersion)
             assertEquals("0.5.0", state.engineVersion)
             assertEquals("lightsail", state.snapshot?.edgeAddress)
+            assertTrue("every group starts collapsed", state.expandedGroups.isEmpty())
             assertFalse("Advanced starts collapsed", state.isGroupExpanded(SettingsGroup.ADVANCED))
             assertNull(state.applyingKey)
         }

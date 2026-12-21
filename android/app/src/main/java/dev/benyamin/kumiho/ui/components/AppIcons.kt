@@ -40,6 +40,7 @@ fun moreRouteIcon(route: MoreRoute): Painter = when (route) {
 @Composable
 fun settingsGroupIcon(tag: String): Painter = when (tag) {
     SettingsTags.GROUP_ACCOUNT -> rememberVectorPainter(Icons.Outlined.Person)
+    SettingsTags.GROUP_APPEARANCE -> painterResource(R.drawable.ic_palette)
     SettingsTags.GROUP_CONNECTION -> painterResource(R.drawable.ic_power)
     SettingsTags.GROUP_REGION -> painterResource(R.drawable.ic_globe)
     SettingsTags.GROUP_ANDROID_VPN -> painterResource(R.drawable.ic_shield)

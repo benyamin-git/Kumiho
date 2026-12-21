@@ -201,6 +201,7 @@ class SplitTunnelScreenshotsTest {
         snapshot = SETTINGS,
         appVersion = "0.5.0-debug",
         engineVersion = "0.5.0",
+        expandedGroups = setOf(SettingsGroup.APP),
     )
 
     private fun appState(

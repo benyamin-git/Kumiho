@@ -404,23 +404,28 @@ exactly.
 
 ## Settings
 
-Settings has six groups: **Account**, **Kumiho app**, **Connection**,
-**Region**, **Android VPN** and **Advanced**. On arrival **Account** is
-directly visible, **Kumiho app** and **Android VPN** are open, and
-**Connection**, **Region** and **Advanced** are closed. Each header is a 48 dp
-hit target with a primary-tinted icon — person, settings, power, globe, shield
-and build — the title, a one-line live summary and a mirrored chevron. The
-catalog is the desktop engine's settings, one row per key, plus two
-Android-owned read-only rows and the Region **Test relay** action; there are
-**24 catalog rows** (22 engine rows, of which 21 write a setting, and the 2
-Android-owned Always-on/lockdown rows). A closed group keeps its rows out of
-the composition; opening it restores every row exactly once. The summaries
-read the current snapshot: Connection shows kill switch/autoconnect, Region
-shows relay configured/not and locked on/off, Android VPN shows Always-on and
-lockdown, and Advanced keeps the overrides hint. The Region group also links
-to the **Blocked region** guide; that link is a screen action, not a catalog
-row. The Kumiho app group also has the Split tunneling shortcut and the
-app-owned Keep connections outside the tunnel setting.
+Settings has seven sections: **Account**, **Appearance**, **Kumiho app**,
+**Connection**, **Region**, **Android VPN** and **Advanced**. Every section
+starts collapsed, with Account first; tapping a header expands or collapses
+it. Each header is a 48 dp hit target with a primary-tinted icon — person,
+palette, sliders, power, globe, shield and build — the title, a one-line live
+summary where the section has one, and a mirrored chevron. When expanded,
+every setting row is its own glass-sub card with the theme cards' 12 dp radius
+and spacing instead of one grouped panel with dividers. The catalog is the
+desktop engine's settings, one row per key, plus two Android-owned read-only
+rows and the Region **Test relay** action; there are **24 catalog rows** (22
+engine rows, of which 21 write a setting, and the 2 Android-owned
+Always-on/lockdown rows). A closed group keeps its rows out of the composition;
+opening it restores every row exactly once. The summaries read the current
+snapshot: Connection shows kill switch/autoconnect, Region shows relay
+configured/not and locked on/off, Android VPN shows Always-on and lockdown, and
+Advanced keeps the overrides hint. The Region group also links to the
+**Blocked region** guide; that link is a screen action, not a catalog row. The
+Kumiho app group also has the Split tunneling shortcut and the app-owned Keep
+connections outside the tunnel setting. Action buttons across the page
+(Open guide, token Set/Clear, Test relay, update actions, state-page links,
+dialog confirm/cancel and Account actions) use Material filled, tonal or
+danger buttons; Sign out is a solid danger button, not a transparent outline.
 
 ### Account
 
@@ -432,9 +437,8 @@ confirmation. It shows no entitlement, quota or token facts. See
 
 ### Appearance
 
-The standalone block below the account card and above the setting groups,
-always expanded, with no save step. Each choice persists and repaints the app
-immediately.
+The collapsible section below Account, closed by default, with no save step.
+Each choice persists and repaints the app immediately.
 
 - **Themes** — one live card per Light, Dark and OLED theme. The miniature is
   drawn with that theme's real tokens and the active accent and stays solid;
