@@ -33,3 +33,14 @@
 **Shots:** docs/mockups/phone-redesign/shots/ (35 PNGs, 411×891 @2x); source `mockups.html`, `parts/`, `base.css`, `DIRECTION.md`, `shot.mjs`, `qa.mjs`, `assemble.mjs`.
 **Key changes in this pass:** removed Home Change-location/options sheet and pinned the single Connect/Disconnect button above the bottom bar; flag shown with location; Locations search removed and Refresh + Ping all matched; Recommended card no longer repeats `Recommended · Recomended City`; Settings Account card kept on top and Appearance kept inline (matches `/design`), while other collapsible groups use field-level headers + separate grouped panels instead of one enclosing card; Logs becomes whole-page scrolling with dropdown/overflow controls and a single-line health summary; Diagnostics keeps the verdict-first layout; field pool/vignette geometry matched to the 891px phone frame so the quiet backdrop is visible.
 **Departures:** No new glass or palette exceptions. Deliberate project deviations from the current app: no Change-location action/sheet on Home; no Locations search; appearance stays inline on Settings with non-card section headers; Logs toolbar uses dropdown/overflow controls; demo-only counts/states (5 countries · 6 servers, prepared-pass guide, update v1.8.0, demo apps). Implementation/planning on hold by user choice.
+
+## 2026-12-21 — Settings button style study
+
+**Approved:** 2026-12-21 — Candidate A (Frosted)
+**Style direction:** Full — Light / Dark / OLED, default blue accent
+**Coverage:** Android phone 411×891; glass on; Light, Dark and OLED
+**Visual direction:** One specimen sheet comparing three Settings button candidates on the quiet field; approved A — 8px borderless glass-tint tonal buttons, solid primary, quiet on-surface text, and a soft loss-tint wash for danger.
+**Screens:**
+- Button specimen sheet: Settings actions (Install update, Open guide, Dismiss, Sign out) plus pressed and disabled states, in three candidate cards.
+**Shots:** docs/mockups/button-styles/shots/01-buttons-light.png, 02-buttons-dark.png, 03-buttons-oled.png
+**Departures:** Candidate A keeps the 8px radius and uses existing glass/palette tokens with no new colors; B (capsule) and C (opaque rung fills) were rejected explorations and are not adopted.

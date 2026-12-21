@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumiho phone settings — button style study</title>
+<link rel="stylesheet" href="../phone-redesign/base.css">
+<style>
+  /* ============================================================
+     Button specimen sheet — reuses the approved Full-theme tokens,
+     fonts and glass materials from ../phone-redesign/base.css.
+     No production code or tokens are changed here.
+     ============================================================ */
+
+  .study-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .study-si { width: 16px; height: 12px; display: block; flex: 0 0 16px; }
+  .study-si-batt { width: 18px; flex-basis: 18px; }
+
+  .study-page { gap: 10px; }
+  .study-intro { margin: 0 2px; color: var(--text-2); }
+  .study-card {
+    padding: 13px 14px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+    flex: 0 0 auto;
+  }
+  .study-head { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .study-letter {
+    width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center;
+    border-radius: 7px; border: 1px solid var(--outline-variant);
+    background: var(--glass-tile); color: var(--on-surface);
+    font-family: var(--latin); font-size: 12px; line-height: 16px; font-weight: 600;
+  }
+  .study-title-wrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .study-name { margin: 0; color: var(--on-surface); }
+  .study-note { display: block; }
+
+  .study-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .st-btn {
+    width: 100%; height: 48px; padding: 0 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--on-surface);
+    font-family: var(--latin); font-size: 14px; line-height: 20px; font-weight: 600;
+    letter-spacing: 0; white-space: nowrap; text-align: center;
+  }
+
+  .study-states {
+    display: flex; align-items: center; gap: 7px; min-height: 28px;
+  }
+  .study-states-label { margin-inline-end: 1px; }
+  .state-sample {
+    height: 28px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 8px;
+    font-family: var(--latin); font-size: 12px; line-height: 16px; font-weight: 500;
+    white-space: nowrap; color: var(--on-surface);
+  }
+  .state-sample.sw-disabled { opacity: .38; }
+
+  /* ---------- Candidate A — Frosted: borderless glass tint, 8px ---------- */
+  .cand-a .c-primary {
+    background: var(--primary); color: var(--on-primary); border-color: transparent;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-control-edge) 55%, transparent);
+  }
+  .cand-a .c-tonal, .cand-a .sw-pressed {
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, transparent 72%);
+    color: var(--on-surface);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 -1px 0 var(--glass-control-shade);
+  }
+  .cand-a .c-quiet { background: transparent; color: var(--on-surface); }
+  .cand-a .c-danger {
+    background-color: color-mix(in srgb, var(--loss) 14%, transparent);
+    background-image: linear-gradient(160deg, color-mix(in srgb, var(--loss) 8%, transparent), transparent 65%);
+    color: var(--loss);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--loss) 28%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--loss) 18%, transparent);
+  }
+  .cand-a .sw-pressed {
+    background-image: none;
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 2px 4px var(--glass-control-shade);
+  }
+  .cand-a .sw-disabled { background-color: var(--glass-tint); color: var(--on-surface); }
+
+  /* ---------- Candidate B — Capsule: full-radius pills, 48dp ---------- */
+  .cand-b .st-btn, .cand-b .state-sample { border-radius: 999px; }
+  .cand-b .st-btn { padding: 0 20px; }
+  .cand-b .c-primary { background: var(--primary); color: var(--on-primary); }
+  .cand-b .c-tonal, .cand-b .sw-pressed {
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, transparent 72%);
+    border-color: var(--control-outline); color: var(--on-surface);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge);
+  }
+  .cand-b .c-quiet { background: var(--glass-tile); color: var(--on-surface); }
+  .cand-b .c-danger { background: var(--loss); color: var(--bg); }
+  .cand-b .sw-pressed {
+    background-image: none;
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 2px 5px var(--glass-control-shade);
+  }
+  .cand-b .sw-disabled {
+    background-color: var(--glass-tint); border-color: var(--control-outline);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge);
+  }
+
+  /* ---------- Candidate C — Solid rung: opaque fills, 8px ---------- */
+  .cand-c .c-primary { background: var(--primary); color: var(--on-primary); }
+  .cand-c .c-tonal, .cand-c .sw-pressed {
+    background: var(--surface-3); border-color: var(--outline-variant); color: var(--on-surface);
+  }
+  .cand-c .c-quiet {
+    background: var(--surface-2); border-color: transparent; color: var(--on-surface);
+  }
+  .cand-c .c-danger {
+    background-color: color-mix(in srgb, var(--loss) 14%, transparent);
+    border-color: color-mix(in srgb, var(--loss) 38%, transparent);
+    color: var(--loss);
+  }
+  .cand-c .sw-pressed {
+    background: var(--surface-2); border-color: var(--outline-variant);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .16);
+  }
+  .cand-c .sw-disabled {
+    background: var(--surface-3); border-color: var(--outline-variant);
+  }
+</style>
+</head>
+<body>
+
+<span class="sr-only fa" lang="fa" aria-hidden="true">تنظیمات</span>
+
+<svg class="study-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="study-si-signal" viewBox="0 0 16 12">
+      <path fill="currentColor" d="M1 11h2V8H1zm3.6 0h2V6h-2zm3.6 0h2V3.5h-2zm3.6 0h2V1h-2z"/>
+    </symbol>
+    <symbol id="study-si-wifi" viewBox="0 0 16 12">
+      <path fill="currentColor" d="M8 10.8 6.1 8.7a2.8 2.8 0 0 1 3.8 0z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M3.6 6.2a6.3 6.3 0 0 1 8.8 0"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M1.3 3.6a9.7 9.7 0 0 1 13.4 0"/>
+    </symbol>
+    <symbol id="study-si-battery" viewBox="0 0 18 12">
+      <rect x="1" y="2" width="13" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="3" y="4" width="8" height="4" rx=".6" fill="currentColor"/>
+      <path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M15.5 4.5v3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<section class="screen frame-android theme-light accent-blue" data-screen="01-buttons-light" aria-label="Button style study, Light theme">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-signal"></use></svg>
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-wifi"></use></svg>
+          <svg class="study-si study-si-batt" viewBox="0 0 18 12"><use href="#study-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Button study</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page study-page">
+    <p class="ty-body-sm study-intro">Settings actions · 3 candidates · default blue accent</p>
+
+    <section class="glass-sub study-card cand-a" aria-label="Candidate A, Frosted">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">A</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Frosted</h2>
+          <span class="ty-body-sm muted study-note">8px · borderless tint · soft loss wash</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-b" aria-label="Candidate B, Capsule">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">B</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Capsule</h2>
+          <span class="ty-body-sm muted study-note">pill · tinted hairline · solid loss</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-c" aria-label="Candidate C, Solid rung">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">C</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Solid rung</h2>
+          <span class="ty-body-sm muted study-note">8px · opaque rung fills · loss hairline</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="screen frame-android theme-dark accent-blue" data-screen="02-buttons-dark" aria-label="Button style study, Dark theme">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-signal"></use></svg>
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-wifi"></use></svg>
+          <svg class="study-si study-si-batt" viewBox="0 0 18 12"><use href="#study-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Button study</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page study-page">
+    <p class="ty-body-sm study-intro">Settings actions · 3 candidates · default blue accent</p>
+
+    <section class="glass-sub study-card cand-a" aria-label="Candidate A, Frosted">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">A</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Frosted</h2>
+          <span class="ty-body-sm muted study-note">8px · borderless tint · soft loss wash</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-b" aria-label="Candidate B, Capsule">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">B</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Capsule</h2>
+          <span class="ty-body-sm muted study-note">pill · tinted hairline · solid loss</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-c" aria-label="Candidate C, Solid rung">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">C</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Solid rung</h2>
+          <span class="ty-body-sm muted study-note">8px · opaque rung fills · loss hairline</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="screen frame-android theme-oled accent-blue" data-screen="03-buttons-oled" aria-label="Button style study, OLED theme">
+  <div class="field" aria-hidden="true">
+    <div class="field-pool"></div><div class="field-vignette"></div><div class="field-noise"></div>
+  </div>
+  <header class="chrome-stack">
+    <div class="glass-chrome">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-signal"></use></svg>
+          <svg class="study-si" viewBox="0 0 16 12"><use href="#study-si-wifi"></use></svg>
+          <svg class="study-si study-si-batt" viewBox="0 0 18 12"><use href="#study-si-battery"></use></svg>
+        </span>
+      </div>
+      <div class="topbar">
+        <h1 class="topbar-title">Button study</h1>
+      </div>
+    </div>
+  </header>
+  <div class="app page study-page">
+    <p class="ty-body-sm study-intro">Settings actions · 3 candidates · default blue accent</p>
+
+    <section class="glass-sub study-card cand-a" aria-label="Candidate A, Frosted">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">A</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Frosted</h2>
+          <span class="ty-body-sm muted study-note">8px · borderless tint · soft loss wash</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-b" aria-label="Candidate B, Capsule">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">B</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Capsule</h2>
+          <span class="ty-body-sm muted study-note">pill · tinted hairline · solid loss</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+
+    <section class="glass-sub study-card cand-c" aria-label="Candidate C, Solid rung">
+      <div class="study-head">
+        <span class="study-letter" aria-hidden="true">C</span>
+        <div class="study-title-wrap">
+          <h2 class="ty-title-sm study-name">Solid rung</h2>
+          <span class="ty-body-sm muted study-note">8px · opaque rung fills · loss hairline</span>
+        </div>
+      </div>
+      <div class="study-grid">
+        <button class="st-btn c-primary" type="button">Install update</button>
+        <button class="st-btn c-tonal" type="button">Open guide</button>
+        <button class="st-btn c-quiet" type="button">Dismiss</button>
+        <button class="st-btn c-danger" type="button">Sign out</button>
+      </div>
+      <div class="study-states">
+        <span class="ty-body-sm muted study-states-label">States</span>
+        <span class="state-sample sw-pressed">Pressed</span>
+        <span class="state-sample sw-disabled">Disabled</span>
+      </div>
+    </section>
+  </div>
+</section>
+
+</body>
+</html>
