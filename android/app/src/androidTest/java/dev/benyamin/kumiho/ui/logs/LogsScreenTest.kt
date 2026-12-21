@@ -139,6 +139,23 @@ class LogsScreenTest {
     }
 
     @Test
+    fun theOverflowMenuRowsCenterTheirLabels() {
+        show(LogsUiState(loading = false, entries = ENTRIES))
+
+        rule.onNodeWithTag(LogsTags.OVERFLOW).performClick()
+        rule.waitForIdle()
+        val row = rule.onNodeWithTag(LogsTags.SHARE, useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val label = rule.onNodeWithText("Share log file", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+
+        assertTrue(
+            "the overflow label must center vertically in its 48dp row",
+            kotlin.math.abs(label.center.y - row.center.y) < 2f,
+        )
+    }
+
+    @Test
     fun theLevelMenuUsesTheShortLabels() {
         show(LogsUiState(loading = false, entries = ENTRIES))
 

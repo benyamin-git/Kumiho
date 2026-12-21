@@ -497,7 +497,7 @@ private fun LogsToolbar(
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = Dimens.TouchTarget)
                                 .testTag(LogsTags.levelOption(level)),
-                            shape = MaterialTheme.shapes.small,
+                            shape = RectangleShape,
                             color = if (selected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -721,19 +721,25 @@ private fun MenuAction(
             .fillMaxWidth()
             .defaultMinSize(minHeight = Dimens.TouchTarget)
             .testTag(tag),
-        shape = MaterialTheme.shapes.small,
+        shape = RectangleShape,
         color = Color.Transparent,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-            },
-            modifier = Modifier.padding(horizontal = Dimens.Space3),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.Space3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                },
+            )
+        }
     }
 }
 

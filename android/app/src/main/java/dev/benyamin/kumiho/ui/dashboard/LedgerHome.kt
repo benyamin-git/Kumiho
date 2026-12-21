@@ -73,7 +73,10 @@ internal fun LedgerHeader(
         modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.CARD_LOCATION),
-        contentPadding = PaddingValues(Dimens.Space4),
+        contentPadding = PaddingValues(
+            horizontal = Dimens.Space4,
+            vertical = Dimens.Space3,
+        ),
         level = CardLevel.Accent,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
@@ -225,7 +228,10 @@ internal fun LedgerRates(
         modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.GLASS_RATES),
-        contentPadding = PaddingValues(Dimens.Space4),
+        contentPadding = PaddingValues(
+            horizontal = Dimens.Space4,
+            vertical = Dimens.Space3,
+        ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space3)) {
             Row(
@@ -474,7 +480,7 @@ internal fun LedgerFacts(
             .fillMaxWidth()
             .testTag(DashboardTags.LEDGER)
             .glassTier(GlassTier.Sub, MaterialTheme.shapes.medium)
-            .padding(Dimens.Space3),
+            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
         verticalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
         KumihoEyebrow(stringResource(R.string.dashboard_connection_title))
@@ -546,7 +552,7 @@ private fun FactTile(
             .testTag(tag)
             .glassTier(GlassTier.Tile, shape)
             .border(1.dp, controlOutlineColor(), shape)
-            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space2),
+            .padding(horizontal = Dimens.Space3, vertical = Dimens.Space1),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(

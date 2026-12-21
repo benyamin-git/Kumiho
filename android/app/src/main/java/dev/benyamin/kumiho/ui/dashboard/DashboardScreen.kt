@@ -218,8 +218,8 @@ fun DashboardScreen(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(top = insets.top + Dimens.Space4, bottom = Dimens.Space4),
-                verticalArrangement = Arrangement.spacedBy(Dimens.Space4),
+                    .padding(top = insets.top + Dimens.Space3, bottom = Dimens.Space3),
+                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
             ) {
                 LedgerHeader(state = state)
                 state.notice?.let { notice ->
