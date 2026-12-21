@@ -860,7 +860,6 @@
     <string name="dashboard_traffic_title">ترافیک</string>
     <string name="dashboard_traffic_live">زنده</string>
     <string name="dashboard_traffic_offline">آفلاین</string>
-    <string name="dashboard_traffic_waiting">ترافیک زنده پس از اتصال نمایش داده می‌شود.</string>
     <string name="dashboard_connection_title">اتصال</string>
     <string name="locations_pinging_progress">در حال آزمایش %1$d از %2$d…</string>
     <string name="logs_level_label">سطح گزارش</string>

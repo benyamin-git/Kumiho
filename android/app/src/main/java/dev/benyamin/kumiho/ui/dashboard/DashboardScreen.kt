@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -213,24 +214,46 @@ fun DashboardScreen(
                 .padding(horizontal = Dimens.ScreenPadding)
                 .padding(bottom = insets.bottom),
         ) {
-            Column(
+            // Half the 12dp section gap on each side: SpaceEvenly keeps at
+            // least 12dp between panels and spreads any spare height evenly
+            // above, between and below them instead of leaving it above the
+            // pinned power action.
+            val gapHalf = Dimens.Space3 / 2
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = insets.top + Dimens.Space3, bottom = Dimens.Space3),
-                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
+                    .weight(1f),
             ) {
-                LedgerHeader(state = state)
-                state.notice?.let { notice ->
-                    NoticeRow(
-                        notice = notice,
-                        onAction = actions.onRetryNotice,
-                        onDismiss = actions.onDismissNotice,
+                val viewportHeight = maxHeight
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight)
+                        .padding(top = insets.top + gapHalf, bottom = gapHalf),
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    LedgerHeader(
+                        state = state,
+                        modifier = Modifier.padding(vertical = gapHalf),
+                    )
+                    state.notice?.let { notice ->
+                        NoticeRow(
+                            notice = notice,
+                            onAction = actions.onRetryNotice,
+                            onDismiss = actions.onDismissNotice,
+                            modifier = Modifier.padding(vertical = gapHalf),
+                        )
+                    }
+                    LedgerRates(
+                        state = state,
+                        modifier = Modifier.padding(vertical = gapHalf),
+                    )
+                    LedgerFacts(
+                        state = state,
+                        modifier = Modifier.padding(vertical = gapHalf),
                     )
                 }
-                LedgerRates(state = state)
-                LedgerFacts(state = state)
             }
             Button(
                 onClick = actions.onPower,
@@ -286,6 +309,7 @@ private fun NoticeRow(
     notice: DashboardNotice,
     onAction: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = LocalKumihoColors.current
     val accent = when (notice.tone) {
@@ -300,7 +324,7 @@ private fun NoticeRow(
     }
     val detail = (notice.text as? NoticeText.Local)?.detail
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag(DashboardTags.NOTICE)
             .glassNotice(accent),

@@ -935,7 +935,6 @@
     <string name="dashboard_traffic_title">Traffic</string>
     <string name="dashboard_traffic_live">Live</string>
     <string name="dashboard_traffic_offline">Offline</string>
-    <string name="dashboard_traffic_waiting">Live traffic appears once connected.</string>
     <string name="dashboard_connection_title">Connection</string>
     <string name="locations_pinging_progress">Pinging %1$d of %2$d…</string>
     <string name="logs_level_label">Log level</string>
