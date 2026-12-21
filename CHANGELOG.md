@@ -8,6 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.5] - 2026-12-21
+
+A phone Settings button polish release on top of v1.8.4. Android TV, the
+Windows GUI, the Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **Android phone Settings uses the approved Frosted button style.** Tonal
+  actions are borderless glass-tint buttons, dismiss and cancel actions are
+  quiet on-surface buttons, and destructive actions use a soft loss-tint wash
+  with loss text instead of a solid fill. The style applies to Settings and
+  Account actions and dialogs.
+- **Account and Appearance headers show live one-line summaries.** Account
+  shows the active email (or Loading / Signed in / Not signed in), and
+  Appearance shows theme · accent · Glass on/off; both are localized.
+
 ## [1.8.4] - 2026-12-21
 
 A phone Settings polish release on top of v1.8.3. Android TV, the Windows GUI,
@@ -1589,7 +1605,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.4...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.5...HEAD
+[1.8.5]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.5
 [1.8.4]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.4
 [1.8.3]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.3
 [1.8.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.2
