@@ -180,9 +180,9 @@ them locally for any change under `android/`, `mobile/` or
   release on 2026-12-13, the `v1.6.1` glass chrome release on 2026-12-14, and
   the `v1.7.0` ClyTrade phone glass release on 2026-12-19, the `v1.7.1`
   accent-following glass pool release on 2026-12-19, the `v1.7.2` Android
-  Fastest-card cleanup release on 2026-12-19, and the `v1.8.0` Android phone
-  redesign release on 2026-12-20; each release workflow uploaded the desktop
-  and Android assets.
+  Fastest-card cleanup release on 2026-12-19, the `v1.8.0` Android phone
+  redesign release on 2026-12-20, and the `v1.8.1` phone polish release on
+  2026-12-21; each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
 ## Architecture map
