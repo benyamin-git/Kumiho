@@ -8,6 +8,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-21
+
+A phone Settings polish release on top of v1.8.3. Android TV, the Windows GUI,
+the Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **Android phone Settings starts with every section collapsed.** Account,
+  Appearance, Kumiho app, Connection, Region, Android VPN and Advanced now
+  share the same collapsible header, including the theme settings.
+- **Phone Settings rows are separate cards and actions are Material buttons.**
+  Expanding a section shows each setting in its own glass-sub card like the
+  theme cards; action buttons use filled, tonal or danger Material styling
+  instead of blue text links, and Sign out is a solid danger button.
+
 ## [1.8.3] - 2026-12-21
 
 A phone Home layout release on top of v1.8.2. Android TV, the Windows GUI,
@@ -1574,7 +1589,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.3...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.4...HEAD
+[1.8.4]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.4
 [1.8.3]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.3
 [1.8.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.2
 [1.8.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.1
