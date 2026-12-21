@@ -75,11 +75,13 @@ import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.account.AccountSection
 import dev.benyamin.kumiho.ui.account.AccountSectionDialogs
 import dev.benyamin.kumiho.ui.account.AccountSectionUi
+import dev.benyamin.kumiho.ui.account.AccountUiState
 import dev.benyamin.kumiho.ui.account.rememberAccountSection
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.KumihoQuietButton
 import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
@@ -470,7 +472,9 @@ private fun SettingsList(
                 tag = SettingsTags.GROUP_ACCOUNT,
                 titleRes = R.string.settings_group_account,
                 expanded = expanded,
+                summary = accountSummary(account.state),
                 toggleTag = SettingsTags.groupToggle(SettingsGroup.ACCOUNT),
+                summaryTag = SettingsTags.groupSummary(SettingsGroup.ACCOUNT),
                 onToggle = { actions.onToggleGroup(SettingsGroup.ACCOUNT) },
             ) {
                 SettingsCard {
@@ -493,7 +497,9 @@ private fun SettingsList(
                 tag = SettingsTags.GROUP_APPEARANCE,
                 titleRes = R.string.settings_appearance_title,
                 expanded = expanded,
+                summary = groupSummary(SettingsGroup.APPEARANCE, state, appState),
                 toggleTag = SettingsTags.groupToggle(SettingsGroup.APPEARANCE),
+                summaryTag = SettingsTags.groupSummary(SettingsGroup.APPEARANCE),
                 onToggle = { actions.onToggleGroup(SettingsGroup.APPEARANCE) },
             ) {
                 AppearanceSettings(state = appState, actions = actions)
@@ -1040,6 +1046,21 @@ private fun GroupHeader(
     }
 }
 
+@Composable
+private fun accountSummary(state: AccountUiState): String {
+    val active = state.activeAccount ?: state.accounts?.accounts?.firstOrNull()
+    val email = active?.email?.takeIf { it.isNotBlank() }
+        ?: active?.label?.takeIf { it.isNotBlank() }
+        ?: state.account?.email?.takeIf { it.isNotBlank() }
+    return email ?: when {
+        state.loading && state.account == null && state.accounts == null ->
+            stringResource(R.string.account_loading)
+        state.signedIn || state.hasAccounts ->
+            stringResource(R.string.settings_group_summary_account_signed_in)
+        else -> stringResource(R.string.account_signed_out_title)
+    }
+}
+
 /** One group's one-line live summary; null hides the line. */
 @Composable
 private fun groupSummary(
@@ -1058,7 +1079,12 @@ private fun groupSummary(
         }
     }
     SettingsGroup.ACCOUNT -> null
-    SettingsGroup.APPEARANCE -> null
+    SettingsGroup.APPEARANCE -> stringResource(
+        R.string.settings_group_summary_appearance,
+        themeLabel(appState.theme),
+        accentLabel(appState.accent),
+        onOffWord(appState.glassEnabled),
+    )
     SettingsGroup.CONNECTION -> state.snapshot?.let {
         stringResource(
             R.string.settings_group_summary_connection,
@@ -1685,7 +1711,7 @@ private fun NoticeBanner(
                         Text(stringResource(R.string.settings_retry))
                     }
                 }
-                KumihoTonalButton(
+                KumihoQuietButton(
                     onClick = onDismiss,
                     modifier = Modifier
                         .heightIn(min = Dimens.TouchTarget)
@@ -1740,7 +1766,7 @@ private fun LaunchErrorBanner(
                     )
                 }
             }
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .align(Alignment.End)

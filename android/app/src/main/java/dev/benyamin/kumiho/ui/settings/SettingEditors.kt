@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.KumihoQuietButton
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
 import dev.benyamin.kumiho.ui.components.KumihoSwitch
 import dev.benyamin.kumiho.ui.components.KumihoTextField
@@ -428,7 +429,7 @@ fun SettingEditorDialog(
             }
         },
         dismissButton = {
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)

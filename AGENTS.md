@@ -453,6 +453,10 @@ them locally for any change under `android/`, `mobile/` or
   for the primary object (dashboard connection deck, selected-location
   summary, guide hero, diagnostics summary, account strip); actions inside it
   stay tonal/text, never a filled primary button.
+- Buttons (approved 2026-12-21, Settings Frosted study): filled primary,
+  borderless glass-tint tonal, quiet on-surface text for dismiss/cancel, and
+  a 14% loss-tint danger wash with loss text (no outline). Shared
+  `KumihoTonalButton`/`KumihoDangerButton` and `KumihoQuietButton` carry it.
 - Surface rungs: inputs rung 1, cards rung 2, menus rung 3, dialogs rung 4;
   bordered layers use `outline-variant`, grouped-row dividers use
   `outline-soft`.

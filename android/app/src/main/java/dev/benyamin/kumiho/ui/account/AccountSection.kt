@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +47,7 @@ import dev.benyamin.kumiho.engine.AccountSummary
 import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
 import dev.benyamin.kumiho.ui.components.KumihoDangerButton
 import dev.benyamin.kumiho.ui.components.KumihoDropdownMenu
+import dev.benyamin.kumiho.ui.components.KumihoQuietButton
 import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.glassNotice
@@ -257,7 +257,7 @@ fun AccountSection(
                 onBrowser = null,
                 onResendCode = actions.onResendCode,
             )
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = actions.onCancelAdd,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
@@ -625,8 +625,7 @@ private fun AddAccountDialog(
                 ) {
                     Text(stringResource(R.string.account_add_browser))
                 }
-                OutlinedButton(
-                    shape = MaterialTheme.shapes.small,
+                KumihoTonalButton(
                     onClick = onPassword,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -638,7 +637,7 @@ private fun AddAccountDialog(
             }
         },
         confirmButton = {
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
@@ -684,7 +683,7 @@ private fun RenameAccountDialog(
             }
         },
         dismissButton = {
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
@@ -734,7 +733,7 @@ private fun RemoveAccountDialog(
             }
         },
         dismissButton = {
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
@@ -776,7 +775,7 @@ private fun SignOutDialog(
             }
         },
         dismissButton = {
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
@@ -853,7 +852,7 @@ private fun AccountBanner(
                         Text(stringResource(R.string.account_retry))
                     }
                 }
-                KumihoTonalButton(
+                KumihoQuietButton(
                     onClick = onDismiss,
                     modifier = Modifier.heightIn(min = Dimens.TouchTarget),
                 ) {

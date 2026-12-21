@@ -598,7 +598,7 @@ private fun GlassRow(
 }
 
 @Composable
-private fun themeLabel(theme: ThemeId): String {
+internal fun themeLabel(theme: ThemeId): String {
     val res = SettingsCatalog.themeLabelRes(theme.id)
     return if (res != null) stringResource(res) else theme.label
 }
@@ -613,7 +613,7 @@ private fun themeDescription(theme: ThemeId): String = stringResource(
 )
 
 @Composable
-private fun accentLabel(accent: KumihoAccent): String {
+internal fun accentLabel(accent: KumihoAccent): String {
     val res = SettingsCatalog.accentLabelRes(accent.id)
     return if (res != null) stringResource(res) else accent.label
 }

@@ -301,6 +301,8 @@
     <string name="settings_group_summary_connection">قفل اجباری %1$s · اتصال خودکار %2$s</string>
     <string name="settings_group_summary_region">رله %1$s · قفل‌شده %2$s</string>
     <string name="settings_group_summary_android">همیشه‌فعال %1$s · قفل اجباری %2$s</string>
+    <string name="settings_group_summary_account_signed_in">وارد شده</string>
+    <string name="settings_group_summary_appearance">%1$s · %2$s · شیشه %3$s</string>
     <string name="settings_summary_configured">پیکربندی‌شده</string>
     <string name="settings_summary_not_configured">پیکربندی‌نشده</string>
     <string name="settings_label_allow_locked">اجازه به موقعیت‌های قفل‌شده</string>

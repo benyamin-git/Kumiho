@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoQuietButton
 import dev.benyamin.kumiho.ui.components.KumihoTextField
 import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
@@ -218,8 +218,7 @@ fun BrowserWaitingCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
         ) {
-            OutlinedButton(
-                shape = MaterialTheme.shapes.small,
+            KumihoTonalButton(
                 onClick = onUsePassword,
                 enabled = !submitting,
                 modifier = Modifier
@@ -229,7 +228,7 @@ fun BrowserWaitingCard(
             ) {
                 Text(stringResource(R.string.browser_waiting_use_password))
             }
-            KumihoTonalButton(
+            KumihoQuietButton(
                 onClick = onCancel,
                 enabled = !submitting,
                 modifier = Modifier

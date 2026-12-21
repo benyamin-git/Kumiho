@@ -101,10 +101,12 @@ class SettingsScreenTest {
         // list only composes the visible cards, so bring each header into
         // view before reading its tags.
         rule.onNodeWithTag(SettingsTags.GROUP_ACCOUNT, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.ACCOUNT), useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(AccountTags.SECTION).assertDoesNotExist()
 
         scrollTo(SettingsTags.groupToggle(SettingsGroup.APPEARANCE))
         rule.onNodeWithTag(SettingsTags.GROUP_APPEARANCE, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(SettingsTags.groupSummary(SettingsGroup.APPEARANCE), useUnmergedTree = true).assertExists()
         rule.onNodeWithTag(SettingsTags.APPEARANCE).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.groupToggle(SettingsGroup.APPEARANCE)).performClick()
         assertTrue(calls.contains("toggle-group-APPEARANCE"))

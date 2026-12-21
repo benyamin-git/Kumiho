@@ -338,6 +338,8 @@
     <string name="settings_group_summary_connection">Kill switch %1$s · Autoconnect %2$s</string>
     <string name="settings_group_summary_region">Relay %1$s · Locked %2$s</string>
     <string name="settings_group_summary_android">Always-on %1$s · Lockdown %2$s</string>
+    <string name="settings_group_summary_account_signed_in">Signed in</string>
+    <string name="settings_group_summary_appearance">%1$s · %2$s · Glass %3$s</string>
     <string name="settings_summary_configured">configured</string>
     <string name="settings_summary_not_configured">not configured</string>
     <string name="settings_label_allow_locked">Allow locked locations</string>
