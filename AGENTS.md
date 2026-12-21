@@ -182,8 +182,9 @@ them locally for any change under `android/`, `mobile/` or
   accent-following glass pool release on 2026-12-19, the `v1.7.2` Android
   Fastest-card cleanup release on 2026-12-19, the `v1.8.0` Android phone
   redesign release on 2026-12-20, the `v1.8.1` phone polish release on
-  2026-12-21, and the `v1.8.2` phone menu and Home polish release on
-  2026-12-21; each release workflow uploaded the desktop and Android assets.
+  2026-12-21, the `v1.8.2` phone menu and Home polish release on
+  2026-12-21, and the `v1.8.3` phone Home layout release on 2026-12-21;
+  each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
 ## Architecture map
@@ -393,7 +394,10 @@ them locally for any change under `android/`, `mobile/` or
   `update/UpdatePrompt.kt`) keeps the 64dp glass top bar, 80dp
   Home/Locations/More bottom bar, More sheet, type scale and inline Appearance.
   Phone Home has the Ledger hero, one pinned power action and vertically
-  stacked connection facts; phone Locations removes search and pairs Refresh
+  stacked connection facts; its scroll column fills the viewport, spreading
+  spare height evenly around the panels with a 12dp minimum gap, and the
+  traffic panel carries no offline waiting hint; phone Locations removes
+  search and pairs Refresh
   with Ping all, with auto-sized one-line server hosts; phone Logs is one
   page-scrolling `LazyColumn` with compact level/Follow on the left and
   search/overflow controls on the right (level labels All/Debug/Info/Warn/

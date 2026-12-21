@@ -6,8 +6,8 @@ process through a gomobile library; there is no daemon, no IPC socket and no
 separate service to install. A `VpnService` owns the tunnel and its
 foreground notification, and the UI is Jetpack Compose over that service.
 
-This guide describes the app as implemented for **v1.8.2**
-(`versionCode` 10802); the README carries the latest published release and
+This guide describes the app as implemented for **v1.8.3**
+(`versionCode` 10803); the README carries the latest published release and
 download links. Read the honesty note below before relying on it.
 
 > **Status.** The app and its unit/instrumented test suites are implemented and
@@ -65,16 +65,16 @@ three APKs and `SHA256SUMS`:
 
 | Asset | ABI | Use |
 |---|---|---|
-| `Kumiho-v1.8.2-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
-| `Kumiho-v1.8.2-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
-| `Kumiho-v1.8.2-Android-universal.apk` | both | One file if unsure |
+| `Kumiho-v1.8.3-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
+| `Kumiho-v1.8.3-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
+| `Kumiho-v1.8.3-Android-universal.apk` | both | One file if unsure |
 
-The versioned names are the primary v1.8.2 assets. The release also keeps the
+The versioned names are the primary v1.8.3 assets. The release also keeps the
 stable aliases `Kumiho-Android-arm64-v8a.apk`,
 `Kumiho-Android-armeabi-v7a.apk` and `Kumiho-Android-universal.apk` for
 `/releases/latest` compatibility. Both sets are produced by
 `.github/workflows/release.yml` from the per-version builds made by
-`scripts/android-release.sh`, and `SHA256SUMS-v1.8.2` (identical to
+`scripts/android-release.sh`, and `SHA256SUMS-v1.8.3` (identical to
 `SHA256SUMS`) lists both. Download from the project's GitHub Releases and
 check the APK against the checksum file published with it. Never install an
 APK from an untrusted mirror.
@@ -312,12 +312,15 @@ field behind chrome; and the Persian screenshot matrix now runs inside
 `GlassRoot` with glass-on dialog and More-sheet captures alongside the
 glass-off overlay captures.
 The phone Home screen is one scrolling column above a single pinned action.
-Its accent hero shows the connection phase, live uptime while connected, and
-the selected server's flag, city and country (Recommended is the fallback).
-The traffic panel shows the live down/up rates and session total while
-connected, and em-dash placeholders while disconnected or before the first
-rate sample. The connection-facts panel lists server, exit IP with country,
-DNS, IPv6 and quota when live; unreported values use the em dash.
+The column fills the viewport and spreads spare height evenly around and
+between the panels, keeping at least 12dp between them; it scrolls normally
+when the content is taller. Its accent hero shows the connection phase, live
+uptime while connected, and the selected server's flag, city and country
+(Recommended is the fallback). The traffic panel shows the live down/up rates
+and session total while connected, and em-dash placeholders while disconnected
+or before the first rate sample; it keeps the same height in both states with
+no offline hint line. The connection-facts panel lists server, exit IP with
+country, DNS, IPv6 and quota when live; unreported values use the em dash.
 **Blackholed** marks the IPv6 family when it is blocked. A single full-width
 **Connect**/**Disconnect** action stays pinned above the bottom navigation;
 while connecting it reads **Cancel** with a cancel glyph. There is no
@@ -1010,7 +1013,7 @@ daemon or your Firefox Account.
   without waiting for a timeout. There is no IPv6 leak, but there is also no
   IPv6 connectivity.
 - **English and Persian UI only.** The TUI, CLI and English docs stay in
-  English; no other language ships in v1.8.2.
+  English; no other language ships in v1.8.3.
 - **No launcher long-press shortcuts**; the home-screen widgets and Quick
   Settings tile are the fast paths.
 - **No silent or store-delivered updates.** Kumiho checks GitHub at launch and
