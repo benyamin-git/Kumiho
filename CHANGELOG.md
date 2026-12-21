@@ -8,6 +8,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-21
+
+A phone Home layout release on top of v1.8.2. Android TV, the Windows GUI,
+the Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **Android phone Home spreads its spare height around and between the
+  hero, traffic and connection panels.** The scroll content fills the viewport
+  and distributes any extra space evenly, keeping at least the 12dp section gap
+  and scrolling normally on shorter screens.
+
+### Removed
+
+- **Android phone Home no longer shows “Live traffic appears once connected.”**
+  The traffic panel keeps the same height whether connected or not, and the
+  rates and session total stay em-dash placeholders while offline.
+
 ## [1.8.2] - 2026-12-21
 
 A phone polish release on top of v1.8.1. Android TV, the Windows GUI, the
@@ -1556,7 +1574,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.3...HEAD
+[1.8.3]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.3
 [1.8.2]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.2
 [1.8.1]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.1
 [1.8.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.0
