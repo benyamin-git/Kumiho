@@ -3,6 +3,7 @@ package dev.benyamin.kumiho.ui.logs
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -17,14 +18,14 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
@@ -53,13 +54,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -97,7 +97,6 @@ import dev.benyamin.kumiho.ui.components.controlOutlineColor
 import dev.benyamin.kumiho.ui.components.glassField
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassToast
-import dev.benyamin.kumiho.ui.components.insetBorderPath
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
@@ -250,7 +249,6 @@ fun LogsScreen(
     var overflowOpen by remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(state.search.isNotEmpty()) }
     val searchFocus = remember { FocusRequester() }
-    val latestActions = rememberUpdatedState(actions)
     val showSearch = searchOpen
     val message = logsMessageText(state.message)
     val transientFeedback = state.message == LogsMessage.CLEARED ||
@@ -274,7 +272,6 @@ fun LogsScreen(
         }
     }
 
-    val headerItems = 2 + if (showSearch) 1 else 0
     LaunchedEffect(state.follow, state.entries.size) {
         if (!state.follow || state.entries.isEmpty() || showSearch || state.search.isNotEmpty()) {
             return@LaunchedEffect
@@ -282,155 +279,84 @@ fun LogsScreen(
         val layout = listState.layoutInfo
         val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@LaunchedEffect
         if (lastVisible < layout.totalItemsCount - 2) return@LaunchedEffect
-        listState.animateScrollToItem(headerItems + state.entries.lastIndex)
+        listState.animateScrollToItem(state.entries.lastIndex)
     }
 
     val insets = LocalShellInsets.current
-    val entryCount = state.entries.size
     Box(
         modifier = modifier
             .fillMaxSize()
             .testTag(LogsTags.SCREEN),
     ) {
-        LazyColumn(
-            state = listState,
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures { _, _ ->
-                        latestActions.value.onFollowChange(false)
-                    }
-                }
-                .testTag(LogsTags.LIST),
-            contentPadding = PaddingValues(
-                start = Dimens.ScreenPadding,
-                end = Dimens.ScreenPadding,
-                top = insets.top + Dimens.Space4,
-                bottom = insets.bottom + Dimens.Space4,
-            ),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
+                .padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = insets.top + Dimens.Space4,
+                    bottom = insets.bottom + Dimens.Space4,
+                )
+                .imePadding(),
         ) {
-            item(key = "toolbar") {
-                LogsToolbar(
-                    state = state,
-                    actions = actions,
-                    levelMenuOpen = levelMenuOpen,
-                    onLevelMenuOpen = { levelMenuOpen = it },
-                    overflowOpen = overflowOpen,
-                    onOverflowOpen = { overflowOpen = it },
-                    searchOpen = showSearch,
-                    onSearchToggle = {
-                        if (showSearch) {
-                            searchOpen = false
-                            if (state.search.isNotEmpty()) actions.onClearSearch()
-                        } else {
-                            searchOpen = true
+            LogsToolbar(
+                state = state,
+                actions = actions,
+                levelMenuOpen = levelMenuOpen,
+                onLevelMenuOpen = { levelMenuOpen = it },
+                overflowOpen = overflowOpen,
+                onOverflowOpen = { overflowOpen = it },
+                searchOpen = showSearch,
+                onSearchToggle = {
+                    if (showSearch) {
+                        searchOpen = false
+                        if (state.search.isNotEmpty()) actions.onClearSearch()
+                    } else {
+                        searchOpen = true
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = Dimens.Space2),
+            )
+            if (showSearch) {
+                KumihoTextField(
+                    value = state.search,
+                    onValueChange = actions.onSearchChange,
+                    label = stringResource(R.string.logs_search_label),
+                    singleLine = true,
+                    trailingIcon = {
+                        if (state.search.isNotEmpty()) {
+                            TextButton(
+                                onClick = actions.onClearSearch,
+                                modifier = Modifier.testTag(LogsTags.SEARCH_CLEAR),
+                            ) {
+                                Text(stringResource(R.string.logs_search_clear))
+                            }
                         }
                     },
-                    modifier = Modifier.padding(bottom = Dimens.Space2),
-                )
-            }
-            if (showSearch) {
-                item(key = "search") {
-                    KumihoTextField(
-                        value = state.search,
-                        onValueChange = actions.onSearchChange,
-                        label = stringResource(R.string.logs_search_label),
-                        singleLine = true,
-                        trailingIcon = {
-                            if (state.search.isNotEmpty()) {
-                                TextButton(
-                                    onClick = actions.onClearSearch,
-                                    modifier = Modifier.testTag(LogsTags.SEARCH_CLEAR),
-                                ) {
-                                    Text(stringResource(R.string.logs_search_clear))
-                                }
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(searchFocus)
-                            .testTag(LogsTags.SEARCH)
-                            .padding(bottom = Dimens.Space2),
-                    )
-                }
-            }
-            item(key = "health") {
-                HealthLine(
-                    state = state,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(LogsTags.HEALTH)
+                        .focusRequester(searchFocus)
+                        .testTag(LogsTags.SEARCH)
                         .padding(bottom = Dimens.Space2),
                 )
             }
-            when {
-                state.loading && state.entries.isEmpty() -> item(key = "loading") {
-                    KumihoLoadingState(
-                        label = stringResource(R.string.logs_loading),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(LogsTags.LOADING),
-                    )
-                }
-                state.error != null && state.entries.isEmpty() -> item(key = "error") {
-                    KumihoErrorState(
-                        message = state.error,
-                        title = stringResource(R.string.logs_load_failed_title),
-                        onRetry = actions.onRetry,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(LogsTags.ERROR),
-                    )
-                }
-                state.isEmpty -> item(key = "empty") {
-                    KumihoEmptyState(
-                        title = stringResource(R.string.logs_empty_title),
-                        message = if (state.search.isNotBlank()) {
-                            stringResource(R.string.logs_no_match, state.search)
-                        } else {
-                            stringResource(R.string.logs_empty_message)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(LogsTags.EMPTY),
-                    )
-                }
-                else -> {
-                    itemsIndexed(
-                        items = state.entries,
-                        key = { index, entry -> "$index-${entry.time}-${entry.tag}" },
-                    ) { index, entry ->
-                        val first = index == 0
-                        val last = index == entryCount - 1
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            LogRow(
-                                entry = entry,
-                                index = index,
-                                onCopy = actions.onCopyLine,
-                                modifier = Modifier.logConsoleRow(
-                                    isFirst = first,
-                                    isLast = last,
-                                    drawDivider = !last,
-                                ),
-                            )
-                        }
-                    }
-                    if (entryCount >= LogFilter.MAX_ENTRIES) {
-                        item(key = "cap") {
-                            Text(
-                                text = stringResource(R.string.logs_cap, LogFilter.MAX_ENTRIES),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(Dimens.Space3),
-                            )
-                        }
-                    }
-                }
-            }
+            HealthLine(
+                state = state,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(LogsTags.HEALTH)
+                    .padding(bottom = Dimens.Space2),
+            )
+            LogConsole(
+                state = state,
+                actions = actions,
+                listState = listState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
         }
 
         if (message != null || launchError != null) {
@@ -447,6 +373,114 @@ fun LogsScreen(
                         bottom = insets.bottom + Dimens.Space3,
                     ),
             )
+        }
+    }
+}
+
+/**
+ * The fixed-height rung-1 console: the page owns the toolbar and health line,
+ * the log lines scroll inside this card.
+ */
+@Composable
+private fun LogConsole(
+    state: LogsUiState,
+    actions: LogsActions,
+    listState: LazyListState,
+    modifier: Modifier = Modifier,
+) {
+    val latestActions = rememberUpdatedState(actions)
+    val shape = MaterialTheme.shapes.medium
+    val entryCount = state.entries.size
+    LazyColumn(
+        state = listState,
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { _, _ ->
+                    latestActions.value.onFollowChange(false)
+                }
+            }
+            .testTag(LogsTags.LIST),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
+    ) {
+        when {
+            state.loading && state.entries.isEmpty() -> item(key = "loading") {
+                Box(
+                    modifier = Modifier.fillParentMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KumihoLoadingState(
+                        label = stringResource(R.string.logs_loading),
+                        modifier = Modifier.testTag(LogsTags.LOADING),
+                    )
+                }
+            }
+            state.error != null && state.entries.isEmpty() -> item(key = "error") {
+                Box(
+                    modifier = Modifier
+                        .fillParentMaxSize()
+                        .padding(Dimens.Space4),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KumihoErrorState(
+                        message = state.error,
+                        title = stringResource(R.string.logs_load_failed_title),
+                        onRetry = actions.onRetry,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(LogsTags.ERROR),
+                    )
+                }
+            }
+            state.isEmpty -> item(key = "empty") {
+                Box(
+                    modifier = Modifier.fillParentMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    KumihoEmptyState(
+                        title = stringResource(R.string.logs_empty_title),
+                        message = if (state.search.isNotBlank()) {
+                            stringResource(R.string.logs_no_match, state.search)
+                        } else {
+                            stringResource(R.string.logs_empty_message)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(LogsTags.EMPTY),
+                    )
+                }
+            }
+            else -> {
+                itemsIndexed(
+                    items = state.entries,
+                    key = { index, entry -> "$index-${entry.time}-${entry.tag}" },
+                ) { index, entry ->
+                    val last = index == entryCount - 1
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        LogRow(
+                            entry = entry,
+                            index = index,
+                            onCopy = actions.onCopyLine,
+                            modifier = Modifier.logConsoleRow(drawDivider = !last),
+                        )
+                    }
+                }
+                if (entryCount >= LogFilter.MAX_ENTRIES) {
+                    item(key = "cap") {
+                        Text(
+                            text = stringResource(R.string.logs_cap, LogFilter.MAX_ENTRIES),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Dimens.Space3),
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -904,64 +938,23 @@ private fun LogRow(
 }
 
 /**
- * One lazy row of the solid rung-1 console: the first and last rows carry the
- * rounded outline while the middle rows keep side hairlines and soft dividers,
- * so the whole page can scroll as one list without a nested scroller.
+ * One row of the solid rung-1 console: the card draws the rounded outline, the
+ * rows draw soft dividers between entries.
  */
 @Composable
-private fun Modifier.logConsoleRow(
-    isFirst: Boolean,
-    isLast: Boolean,
-    drawDivider: Boolean,
-): Modifier {
-    val shape = when {
-        isFirst && isLast -> MaterialTheme.shapes.medium
-        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-        else -> RectangleShape
-    }
-    val fill = MaterialTheme.colorScheme.surfaceContainerLowest
-    val border = MaterialTheme.colorScheme.outlineVariant
+private fun Modifier.logConsoleRow(drawDivider: Boolean): Modifier {
     val divider = LocalKumihoColors.current.outlineSoft
     return this
         .fillMaxWidth()
-        .clip(shape)
-        .background(fill)
-        .drawWithCache {
-            val stroke = 1.dp.toPx()
-            val outlinePath = if (isFirst || isLast) {
-                shape.insetBorderPath(
-                    size = size,
-                    layoutDirection = layoutDirection,
-                    density = this,
-                    inset = stroke / 2f,
-                    includeTop = isFirst,
-                    includeBottom = isLast,
+        .drawBehind {
+            if (drawDivider) {
+                val stroke = 1.dp.toPx()
+                drawLine(
+                    divider,
+                    Offset(0f, size.height - stroke / 2f),
+                    Offset(size.width, size.height - stroke / 2f),
+                    stroke,
                 )
-            } else {
-                null
-            }
-            onDrawWithContent {
-                drawContent()
-                if (outlinePath != null) {
-                    drawPath(outlinePath, border, style = Stroke(width = stroke))
-                } else {
-                    drawLine(border, Offset(stroke / 2f, 0f), Offset(stroke / 2f, size.height), stroke)
-                    drawLine(
-                        border,
-                        Offset(size.width - stroke / 2f, 0f),
-                        Offset(size.width - stroke / 2f, size.height),
-                        stroke,
-                    )
-                }
-                if (drawDivider) {
-                    drawLine(
-                        divider,
-                        Offset(0f, size.height - stroke / 2f),
-                        Offset(size.width, size.height - stroke / 2f),
-                        stroke,
-                    )
-                }
             }
         }
 }
