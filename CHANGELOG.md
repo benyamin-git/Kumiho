@@ -8,6 +8,27 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.6] - 2026-12-22
+
+A phone polish release on top of v1.8.5. Android TV, the Windows GUI, the
+Linux TUI, the engine and protocol v1 are unchanged.
+
+### Changed
+
+- **Android phone Diagnostics uses the Settings button style.** Run again and
+  fix actions are tonal glass-tint buttons, Dismiss and Cancel are quiet
+  on-surface buttons, and Reset and its confirmation use the soft loss-tint
+  danger button instead of plain blue or red text links.
+- **Android phone Logs keeps its controls fixed and scrolls inside the log
+  card.** The rung-1 console fills the remaining screen height and clips its
+  own scrolling list, so the page itself no longer scrolls.
+
+### Fixed
+
+- **Android phone Settings keeps the account email on one line.** The account
+  row label auto-sizes between 14sp and 10sp with an ellipsis fallback instead
+  of wrapping the domain onto a second line.
+
 ## [1.8.5] - 2026-12-21
 
 A phone Settings button polish release on top of v1.8.4. Android TV, the
@@ -1605,7 +1626,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.5...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.6...HEAD
+[1.8.6]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.6
 [1.8.5]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.5
 [1.8.4]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.4
 [1.8.3]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.3
