@@ -26,12 +26,12 @@ HTTP/2 CONNECT عبور می‌دهد. Android همان موتور Go را در 
 
 | پلتفرم | دانلود |
 | --- | --- |
-| Windows 11 (64-bit) | [![Windows x64 ZIP](https://img.shields.io/badge/ZIP-x64-0550ae?logo=windows&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Windows-amd64.zip) |
-| Linux (64-bit / ARM64) | [![Linux x64 ZIP](https://img.shields.io/badge/ZIP-x64-e36209?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Linux-amd64.zip) [![Linux ARM64 ZIP](https://img.shields.io/badge/ZIP-ARM64-f0883e?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Linux-arm64.zip) |
-| گوشی Android و Android TV | [![Android ARMv8 APK](https://img.shields.io/badge/APK-ARMv8-2da44e?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Android-arm64-v8a.apk) [![Android ARMv7 APK](https://img.shields.io/badge/APK-ARMv7-4ac26b?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Android-armeabi-v7a.apk) [![Android universal APK](https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/Kumiho-v1.8.5-Android-universal.apk) |
+| Windows 11 (64-bit) | [![Windows x64 ZIP](https://img.shields.io/badge/ZIP-x64-0550ae?logo=windows&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Windows-amd64.zip) |
+| Linux (64-bit / ARM64) | [![Linux x64 ZIP](https://img.shields.io/badge/ZIP-x64-e36209?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Linux-amd64.zip) [![Linux ARM64 ZIP](https://img.shields.io/badge/ZIP-ARM64-f0883e?logo=linux&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Linux-arm64.zip) |
+| گوشی Android و Android TV | [![Android ARMv8 APK](https://img.shields.io/badge/APK-ARMv8-2da44e?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Android-arm64-v8a.apk) [![Android ARMv7 APK](https://img.shields.io/badge/APK-ARMv7-4ac26b?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Android-armeabi-v7a.apk) [![Android universal APK](https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white)](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/Kumiho-v1.8.6-Android-universal.apk) |
 
 همهٔ فایل‌ها در
-[SHA256SUMS-v1.8.5](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.5/SHA256SUMS-v1.8.5)
+[SHA256SUMS-v1.8.6](https://github.com/benyamin-git/Kumiho/releases/download/v1.8.6/SHA256SUMS-v1.8.6)
 فهرست شده‌اند. Android فقط به‌صورت نصب دستی (sideload) عرضه می‌شود؛ نسخه‌ای در
 Play Store یا F-Droid وجود ندارد. نسخه‌های پیش‌انتشار v0.7.2 و پیش‌تر در
 [صفحهٔ انتشارها](https://github.com/benyamin-git/Kumiho/releases) باقی می‌مانند.
@@ -70,15 +70,13 @@ Android در تم روشن. تصاویر فارسی رابط، نسخهٔ راس
 | --- |
 | <img src="screenshots/fa/android-tv/home.png" width="420" alt="خانهٔ فارسی Android TV: داشبورد ده‌فوتی با فوکوس کنترل"> |
 
-## تازه‌های نسخهٔ 1.8.5
+## تازه‌های نسخهٔ 1.8.6
 
-- **تنظیمات از سبک دکمهٔ تأییدشدهٔ Frosted استفاده می‌کند** — دکمه‌های تونال
-  بدون حاشیه با ته‌رنگ شیشه‌ای‌اند، دکمه‌های بستن و لغو متن آرام روی سطح دارند
-  و کنش‌های مخرب ته‌رنگ ملایم خطا با متن خطا دارند؛ این سبک در تنظیمات و حساب
-  اعمال می‌شود.
-- **سربرگ‌های حساب و ظاهر خلاصهٔ زندهٔ یک‌خطی دارند** — حساب ایمیل فعال (یا
-  در حال بارگذاری / وارد شده / وارد نشده) را نشان می‌دهد و ظاهر تم · رنگ اصلی
-  · وضعیت شیشه را؛ هر دو بومی‌سازی شده‌اند.
+- **عیب‌یابی و گزارش‌ها در گوشی بهبود یافتند** — صفحهٔ عیب‌یابی از سبک دکمهٔ
+  Frosted تنظیمات استفاده می‌کند و کارت گزارش‌ها بقیهٔ ارتفاع صفحه را پر می‌کند
+  و فهرست را درون خودش می‌لغزاند تا نوار ابزار ثابت بماند.
+- **ردیف حساب ایمیل را در یک خط نگه می‌دارد** — برچسب به‌طور خودکار کوچک
+  می‌شود تا در ستونش جا شود و دامنه به خط دوم نمی‌شکند.
 
 تغییرات کامل در [تاریخچهٔ تغییرات](CHANGELOG.md) آمده است.
 
@@ -89,7 +87,7 @@ Android در تم روشن. تصاویر فارسی رابط، نسخهٔ راس
 یک فرمان روی Ubuntu 24.04 amd64 یا arm64. آخرین انتشار منتشرشده را دانلود
 می‌کند، `SHA256SUMS` را بررسی می‌کند و نصب‌کنندهٔ همراه را اجرا می‌کند:
 
-    curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/benyamin-git/Kumiho/v1.8.5/scripts/install-release.sh | sudo bash
+    curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/benyamin-git/Kumiho/v1.8.6/scripts/install-release.sh | sudo bash
 
 سپس وارد شوید و TUI را شروع کنید:
 
@@ -106,7 +104,7 @@ Android در تم روشن. تصاویر فارسی رابط، نسخهٔ راس
 
 ### Windows 11
 
-1. فایل `Kumiho-v1.8.5-Windows-amd64.zip` را دانلود و استخراج کنید.
+1. فایل `Kumiho-v1.8.6-Windows-amd64.zip` را دانلود و استخراج کنید.
 2. در **PowerShell با دسترسی Administrator**، `.\install.ps1` را اجرا کنید (یا
    روی `install.cmd` دوبار کلیک کنید).
 3. **Kumiho** را از منوی Start اجرا کنید.
@@ -123,9 +121,9 @@ Android در تم روشن. تصاویر فارسی رابط، نسخهٔ راس
 APK مناسب دستگاه خود را دانلود و باز کنید. وقتی Android پرسید، نصب از
 فایل‌منیجر یا مرورگر را مجاز کنید؛ Kumiho فقط به‌صورت sideload عرضه می‌شود.
 
-- **بیشتر گوشی‌ها و Android TV:** `Kumiho-v1.8.5-Android-arm64-v8a.apk`
-- **گوشی‌های ۳۲بیتی قدیمی‌تر:** `Kumiho-v1.8.5-Android-armeabi-v7a.apk`
-- **اگر مطمئن نیستید:** `Kumiho-v1.8.5-Android-universal.apk`
+- **بیشتر گوشی‌ها و Android TV:** `Kumiho-v1.8.6-Android-arm64-v8a.apk`
+- **گوشی‌های ۳۲بیتی قدیمی‌تر:** `Kumiho-v1.8.6-Android-armeabi-v7a.apk`
+- **اگر مطمئن نیستید:** `Kumiho-v1.8.6-Android-universal.apk`
 
 اجرای نخست، ورود به حساب Firefox، مجوز VPN و راهنمای باتری/Always-on را طی
 می‌کند. روی Android TV همان APK پوستهٔ TV را باز می‌کند. [راهنمای Android](docs/android.md)
