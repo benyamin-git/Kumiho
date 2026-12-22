@@ -23,13 +23,11 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,8 +54,10 @@ import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.ui.components.CardLevel
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoCard
+import dev.benyamin.kumiho.ui.components.KumihoDangerButton
 import dev.benyamin.kumiho.ui.components.KumihoEyebrow
 import dev.benyamin.kumiho.ui.components.KumihoStatusChip
+import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.components.glassTier
 import dev.benyamin.kumiho.ui.i18n.PersianFormat
@@ -206,13 +206,12 @@ internal fun ReportSummary(
                     .weight(1f)
                     .testTag(DiagnosticsTags.REPORT_META),
             )
-            TextButton(
+            KumihoTonalButton(
                 onClick = actions.onRerun,
                 enabled = !state.loading,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
                     .testTag(DiagnosticsTags.RERUN),
-                contentPadding = PaddingValues(horizontal = Dimens.Space2),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
@@ -402,10 +401,9 @@ private fun FixButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TextButton(
+    KumihoTonalButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = Dimens.TouchTarget),
-        contentPadding = PaddingValues(horizontal = 0.dp),
     ) {
         Text(
             text = label,
@@ -553,16 +551,14 @@ internal fun ResetAction(
     actions: DiagnosticsActions,
     modifier: Modifier = Modifier,
 ) {
-    val loss = LocalKumihoColors.current.loss
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space4),
     ) {
-        TextButton(
+        KumihoDangerButton(
             onClick = actions.onRequestReset,
             enabled = !state.resetting,
-            colors = ButtonDefaults.textButtonColors(contentColor = loss),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = Dimens.ControlHeight)

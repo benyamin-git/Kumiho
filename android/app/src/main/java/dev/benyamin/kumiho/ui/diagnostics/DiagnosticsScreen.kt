@@ -8,17 +8,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,8 +43,10 @@ import dev.benyamin.kumiho.engine.DoctorReport
 import dev.benyamin.kumiho.engine.DoctorStatus
 import dev.benyamin.kumiho.permissions.PermissionController
 import dev.benyamin.kumiho.ui.components.KumihoAlertDialog
+import dev.benyamin.kumiho.ui.components.KumihoDangerButton
 import dev.benyamin.kumiho.ui.components.KumihoErrorState
 import dev.benyamin.kumiho.ui.components.KumihoLoadingState
+import dev.benyamin.kumiho.ui.components.KumihoQuietButton
 import dev.benyamin.kumiho.ui.components.LocalShellInsets
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassToast
@@ -299,25 +300,27 @@ private fun DiagnosticsList(
 
 @Composable
 private fun ResetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val loss = LocalKumihoColors.current.loss
     KumihoAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(DiagnosticsTags.RESET_DIALOG),
         title = { Text(stringResource(R.string.diagnostics_reset_title)) },
         text = { Text(stringResource(R.string.diagnostics_reset_text)) },
         confirmButton = {
-            TextButton(
+            KumihoDangerButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = loss),
-                modifier = Modifier.testTag(DiagnosticsTags.RESET_CONFIRM),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(DiagnosticsTags.RESET_CONFIRM),
             ) {
                 Text(stringResource(R.string.diagnostics_reset_confirm))
             }
         },
         dismissButton = {
-            TextButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(DiagnosticsTags.RESET_CANCEL),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(DiagnosticsTags.RESET_CANCEL),
             ) {
                 Text(stringResource(R.string.diagnostics_reset_cancel))
             }
@@ -367,9 +370,11 @@ private fun DiagnosticsBanner(
                     )
                 }
             }
-            TextButton(
+            KumihoQuietButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag(DiagnosticsTags.MESSAGE_DISMISS),
+                modifier = Modifier
+                    .heightIn(min = Dimens.TouchTarget)
+                    .testTag(DiagnosticsTags.MESSAGE_DISMISS),
             ) {
                 Text(stringResource(R.string.diagnostics_dismiss))
             }
