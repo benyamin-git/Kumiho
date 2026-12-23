@@ -93,9 +93,10 @@ class TvLocationsScreenTest : TvTestBase() {
         rule.onNodeWithTag(LocationsTags.LIST).performScrollToNode(hasTestTag(tag))
         rule.onNodeWithTag(tag).assertIsSelected()
         rule.onNodeWithTag(LocationsTags.SUMMARY).assertIsDisplayed()
+        rule.onNodeWithText("United\u00A0States\u00A0·\u00A0New\u00A0York").assertExists()
         rule
             .onNodeWithText(
-                "United States\u00A0· New York\u00A0· ${BidiText.isolateLtr(EDGE_ADDRESS)}\u00A0· " +
+                "${BidiText.isolateLtr(EDGE_ADDRESS)} · " +
                     BidiText.isolateLtr("connect, quic"),
             )
             .assertExists()
