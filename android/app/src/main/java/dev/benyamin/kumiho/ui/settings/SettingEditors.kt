@@ -83,10 +83,9 @@ fun EngineSettingRow(
     // settings write never drops the remote focus back to the shell rail.
     val keepFocus = tv && applying
     val rowEnabled = interactive || keepFocus
-    val open = if (boolean) null else onEdit
-    val rowModifier = if (open != null) {
-        Modifier.clickable(role = Role.Button, enabled = rowEnabled) {
-            if (interactive) open()
+    val rowModifier = if (!boolean && rowEnabled) {
+        Modifier.clickable(role = Role.Button) {
+            if (interactive) onEdit()
         }
     } else {
         Modifier
