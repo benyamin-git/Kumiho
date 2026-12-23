@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import dev.benyamin.kumiho.engine.LogEntry
 import dev.benyamin.kumiho.engine.LogLevel
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
@@ -311,7 +313,121 @@ class LogsScreenTest {
         assertTrue(state.search.isEmpty())
     }
 
+    @Test
+    fun resumingFollowScrollsAPausedConsoleToTheNewestEntry() {
+        val fullEntries = consoleEntries(40)
+        var state by mutableStateOf(
+            LogsUiState(
+                loading = false,
+                entries = fullEntries,
+                follow = false,
+                health = LogsHealth(
+                    errors = 0,
+                    warnings = 0,
+                    entries = fullEntries.size,
+                    latest = fullEntries.last().time,
+                ),
+            ),
+        )
+        rule.setContent {
+            KumihoTheme(
+                colors = PaletteMapping.fromJson(
+                    dev.benyamin.kumiho.go.mobile.Mobile.palette(
+                        ThemeId.LIGHT.id,
+                        KumihoAccent.BLUE.id,
+                    ),
+                    ThemeId.LIGHT,
+                    KumihoAccent.BLUE,
+                ),
+            ) {
+                LogsScreen(
+                    state = state,
+                    actions = LogsActions(
+                        onLevelSelected = {},
+                        onSearchChange = {},
+                        onClearSearch = {},
+                        onFollowChange = { state = state.copy(follow = it) },
+                        onClear = {},
+                        onCopyLine = {},
+                        onShare = {},
+                        onDismissMessage = {},
+                        onRetry = {},
+                    ),
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("connected 40").assertDoesNotExist()
+        rule.onNodeWithTag(LogsTags.FOLLOW).performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(LogsTags.FOLLOW_STATE, useUnmergedTree = true)
+            .assertTextEquals("Following")
+        rule.onNodeWithText("connected 40").assertIsDisplayed()
+    }
+
+    @Test
+    fun draggingTheConsolePausesFollow() {
+        val fullEntries = consoleEntries(40)
+        var state by mutableStateOf(
+            LogsUiState(
+                loading = false,
+                entries = fullEntries,
+                health = LogsHealth(
+                    errors = 0,
+                    warnings = 0,
+                    entries = fullEntries.size,
+                    latest = fullEntries.last().time,
+                ),
+            ),
+        )
+        rule.setContent {
+            KumihoTheme(
+                colors = PaletteMapping.fromJson(
+                    dev.benyamin.kumiho.go.mobile.Mobile.palette(
+                        ThemeId.LIGHT.id,
+                        KumihoAccent.BLUE.id,
+                    ),
+                    ThemeId.LIGHT,
+                    KumihoAccent.BLUE,
+                ),
+            ) {
+                LogsScreen(
+                    state = state,
+                    actions = LogsActions(
+                        onLevelSelected = {},
+                        onSearchChange = {},
+                        onClearSearch = {},
+                        onFollowChange = { state = state.copy(follow = it) },
+                        onClear = {},
+                        onCopyLine = {},
+                        onShare = {},
+                        onDismissMessage = {},
+                        onRetry = {},
+                    ),
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(LogsTags.LIST).performTouchInput { swipeDown() }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(LogsTags.FOLLOW_STATE, useUnmergedTree = true)
+            .assertTextEquals("Paused")
+    }
+
     private companion object {
+        fun consoleEntries(count: Int): List<LogEntry> = (1..count).map { index ->
+            LogEntry(
+                time = Instant.parse("2026-10-22T12:00:00Z").plusSeconds(index.toLong()),
+                level = LogLevel.INFO,
+                tag = "net",
+                message = "connected $index",
+            )
+        }
+
         val ENTRIES = listOf(
             LogEntry(
                 time = Instant.parse("2026-10-22T12:00:01Z"),

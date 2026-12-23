@@ -5,7 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +61,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -249,6 +248,7 @@ fun LogsScreen(
     var overflowOpen by remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(state.search.isNotEmpty()) }
     val searchFocus = remember { FocusRequester() }
+    val latestActions = rememberUpdatedState(actions)
     val showSearch = searchOpen
     val message = logsMessageText(state.message)
     val transientFeedback = state.message == LogsMessage.CLEARED ||
@@ -272,13 +272,17 @@ fun LogsScreen(
         }
     }
 
-    LaunchedEffect(state.follow, state.entries.size) {
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { interaction ->
+            if (interaction is DragInteraction.Start) {
+                latestActions.value.onFollowChange(false)
+            }
+        }
+    }
+    LaunchedEffect(state.follow, state.entries.size, showSearch) {
         if (!state.follow || state.entries.isEmpty() || showSearch || state.search.isNotEmpty()) {
             return@LaunchedEffect
         }
-        val layout = listState.layoutInfo
-        val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@LaunchedEffect
-        if (lastVisible < layout.totalItemsCount - 2) return@LaunchedEffect
         listState.animateScrollToItem(state.entries.lastIndex)
     }
 
@@ -388,7 +392,6 @@ private fun LogConsole(
     listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
-    val latestActions = rememberUpdatedState(actions)
     val shape = MaterialTheme.shapes.medium
     val entryCount = state.entries.size
     LazyColumn(
@@ -397,11 +400,6 @@ private fun LogConsole(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .pointerInput(Unit) {
-                detectVerticalDragGestures { _, _ ->
-                    latestActions.value.onFollowChange(false)
-                }
-            }
             .testTag(LogsTags.LIST),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
