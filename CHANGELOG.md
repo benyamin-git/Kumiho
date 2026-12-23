@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.8.7] - 2026-12-23
+
+A phone log-follow bug-fix release on top of v1.8.6. Android TV, the Windows
+GUI, the Linux TUI, the engine and protocol v1 are unchanged.
+
+### Fixed
+
+- **Android phone Logs Follow actually follows and pauses.** Dragging the
+  console pauses Follow from the list's drag interaction source, and tapping
+  Follow while paused jumps back to the newest entry instead of only changing
+  the pill label.
+
 ## [1.8.6] - 2026-12-22
 
 A phone polish release on top of v1.8.5. Android TV, the Windows GUI, the
@@ -1626,7 +1638,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.6...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.7...HEAD
+[1.8.7]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.7
 [1.8.6]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.6
 [1.8.5]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.5
 [1.8.4]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.4
