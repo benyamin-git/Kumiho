@@ -23,6 +23,7 @@ import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.components.KumihoSegmentedControl
 import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.theme.Dimens
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /** The three engine language values, in the order the control shows them. */
 internal val LANGUAGE_OPTIONS = listOf("system", "en", "fa")
@@ -66,11 +67,16 @@ fun LanguageSetting(
         // The segmented row caches its directional outline, so remount it
         // when the layout direction changes.
         key(LocalLayoutDirection.current) {
+            val tv = LocalKumihoTvMode.current
             KumihoSegmentedControl(
                 options = LANGUAGE_OPTIONS,
                 selected = preference,
-                onSelect = onSelected,
-                enabled = !applying,
+                onSelect = { option ->
+                    // On TV keep the segment focusable while applying so the
+                    // remote focus does not drop; a second write is ignored.
+                    if (!applying) onSelected(option)
+                },
+                enabled = !applying || tv,
                 label = { option -> languageLabel(option) },
                 optionModifier = { option ->
                     Modifier

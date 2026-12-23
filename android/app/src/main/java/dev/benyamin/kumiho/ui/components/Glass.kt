@@ -38,9 +38,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1157,6 +1159,7 @@ fun KumihoAlertDialog(
     text: (@Composable () -> Unit)? = null,
     shape: Shape = MaterialTheme.shapes.large,
     properties: DialogProperties = DialogProperties(),
+    initialFocus: FocusRequester? = null,
 ) {
     val overlayLocals = rememberOverlayLocals()
     BasicAlertDialog(
@@ -1170,6 +1173,11 @@ fun KumihoAlertDialog(
         properties = properties,
     ) {
         ProvideOverlayLocals(overlayLocals) {
+            if (initialFocus != null) {
+                LaunchedEffect(initialFocus) {
+                    runCatching { initialFocus.requestFocus() }
+                }
+            }
             AlertDialogPlate(
                 confirmButton = confirmButton,
                 dismissButton = dismissButton,

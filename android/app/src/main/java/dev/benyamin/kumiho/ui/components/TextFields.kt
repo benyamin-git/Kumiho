@@ -21,9 +21,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
 /**
@@ -92,6 +100,8 @@ fun KumihoTextField(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val persian = LocalAppLanguage.current == AppLanguage.PERSIAN
+    val tv = LocalKumihoTvMode.current
+    val focusManager = LocalFocusManager.current
     val invalidMessage = stringResource(R.string.field_error_invalid)
     val resolvedTextColor = if (textStyle.color.isSpecified) {
         textStyle.color
@@ -113,7 +123,32 @@ fun KumihoTextField(
                     minWidth = OutlinedTextFieldDefaults.MinWidth,
                     minHeight = OutlinedTextFieldDefaults.MinHeight,
                 )
-                .then(errorSemantics),
+                .then(errorSemantics)
+                .then(
+                    // On TV a focused single-line field owns Left/Right for
+                    // the cursor; Up/Down move focus out to the next control
+                    // (for example from a dialog field to its actions).
+                    if (tv && singleLine) {
+                        Modifier.onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.DirectionDown || event.key == Key.DirectionUp)
+                            ) {
+                                focusManager.moveFocus(
+                                    if (event.key == Key.DirectionDown) {
+                                        FocusDirection.Down
+                                    } else {
+                                        FocusDirection.Up
+                                    },
+                                )
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
             enabled = enabled,
             textStyle = mergedTextStyle,
             singleLine = singleLine,
