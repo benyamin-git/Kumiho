@@ -181,11 +181,12 @@ Then run:
 
 The phone job runs the full connected suite; the TV-only testcases skip by
 assumption on the phone AVD. The suite includes the AAR probe, setup, the
-phone Ledger, the TV dashboard deck and tiles, the Locations sidecar/count/speed paths,
-Settings groups and summaries, split tunneling, account, the Logs health
-strip, Diagnostics grouping, the stateless Blocked region guide, notification
-and tile reducers, and the screenshot capture tests. A connected run
-uninstalls the app and its external files when it finishes.
+Ledger dashboard, the TV shell over the shared phone screens and page frame,
+the Locations sidecar/count/speed paths, Settings groups and summaries, split
+tunneling, account, the Logs health strip, Diagnostics grouping and its TV
+Android facts card, the Blocked region guide, notification and tile reducers,
+and the screenshot capture tests. A connected run uninstalls the app and its
+external files when it finishes.
 
 ### API 26 and API 36 coverage
 

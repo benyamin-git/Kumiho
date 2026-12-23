@@ -16,11 +16,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.benyamin.kumiho.BuildConfig
+import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.data.AppLanguage
 import dev.benyamin.kumiho.engine.Account
 import dev.benyamin.kumiho.engine.AccountSummary
@@ -39,16 +41,21 @@ import dev.benyamin.kumiho.ui.account.AccountSectionUi
 import dev.benyamin.kumiho.ui.account.AccountUiState
 import dev.benyamin.kumiho.ui.dashboard.DashboardActions
 import dev.benyamin.kumiho.ui.dashboard.DashboardPhase
+import dev.benyamin.kumiho.ui.dashboard.DashboardScreen
 import dev.benyamin.kumiho.ui.dashboard.DashboardState
 import dev.benyamin.kumiho.ui.dashboard.LocationLoad
 import dev.benyamin.kumiho.ui.locations.LocationTree
 import dev.benyamin.kumiho.ui.locations.LocationsActions
+import dev.benyamin.kumiho.ui.locations.LocationsScreen
 import dev.benyamin.kumiho.ui.locations.LocationsState
 import dev.benyamin.kumiho.ui.settings.BatteryOptimization
 import dev.benyamin.kumiho.ui.settings.SettingsActions
 import dev.benyamin.kumiho.ui.settings.SettingsAppState
+import dev.benyamin.kumiho.ui.settings.SettingsGroup
+import dev.benyamin.kumiho.ui.settings.SettingsScreen
 import dev.benyamin.kumiho.ui.settings.SettingsState
 import dev.benyamin.kumiho.ui.setup.SetupActions
+import dev.benyamin.kumiho.ui.setup.SetupScreen
 import dev.benyamin.kumiho.ui.setup.SetupState
 import dev.benyamin.kumiho.ui.setup.SetupStep
 import dev.benyamin.kumiho.ui.shell.Destination
@@ -56,10 +63,7 @@ import dev.benyamin.kumiho.ui.shell.ShellNavigation
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.ui.tv.TvAppShell
-import dev.benyamin.kumiho.ui.tv.dashboard.TvDashboardScreen
-import dev.benyamin.kumiho.ui.tv.locations.TvLocationsScreen
-import dev.benyamin.kumiho.ui.tv.settings.TvSettingsScreen
-import dev.benyamin.kumiho.ui.tv.setup.TvSetupScreen
+import dev.benyamin.kumiho.ui.tv.TvScreenFrame
 import dev.benyamin.kumiho.ui.tv.theme.TvKumihoTheme
 import dev.benyamin.kumiho.vpn.SplitMode
 import java.io.File
@@ -114,7 +118,7 @@ class LanguageTvScreenshotsTest : TvTestBase() {
         ) {
             if (scene == Scene.SETUP) {
                 Box(modifier = Modifier.requiredSize(960.dp, 540.dp)) {
-                    TvSetupScreen(
+                    SetupScreen(
                         state = SetupState(
                             step = SetupStep.CONSENT,
                             languagePreference = "system",
@@ -128,24 +132,28 @@ class LanguageTvScreenshotsTest : TvTestBase() {
                     TvAppShell(
                         nav = nav,
                         home = {
-                            TvDashboardScreen(
+                            DashboardScreen(
                                 state = dashboardState(),
                                 actions = dashboardActions(),
                             )
                         },
                         locations = {
-                            TvLocationsScreen(
-                                state = locationsState(),
-                                actions = locationsActions(),
-                            )
+                            TvScreenFrame(title = stringResource(R.string.tv_locations_title)) {
+                                LocationsScreen(
+                                    state = locationsState(),
+                                    actions = locationsActions(),
+                                )
+                            }
                         },
                         settings = {
-                            TvSettingsScreen(
-                                state = settingsState(),
-                                appState = appState(),
-                                actions = settingsActions(),
-                                account = accountSection(),
-                            )
+                            TvScreenFrame(title = stringResource(R.string.tv_settings_title)) {
+                                SettingsScreen(
+                                    state = settingsState(),
+                                    appState = appState(),
+                                    actions = settingsActions(),
+                                    account = accountSection(),
+                                )
+                            }
                         },
                         logs = {},
                         diagnostics = {},
@@ -283,6 +291,7 @@ class LanguageTvScreenshotsTest : TvTestBase() {
         ),
         appVersion = releaseVersion,
         engineVersion = "v$releaseVersion",
+        expandedGroups = setOf(SettingsGroup.ACCOUNT),
     )
 
     private fun appState() = SettingsAppState(

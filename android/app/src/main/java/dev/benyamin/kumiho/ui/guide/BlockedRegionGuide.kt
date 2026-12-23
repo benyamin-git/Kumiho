@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.benyamin.kumiho.AppContainer
@@ -73,7 +71,6 @@ import dev.benyamin.kumiho.ui.components.GlassBackdrop
 import dev.benyamin.kumiho.ui.components.GlassTier
 import dev.benyamin.kumiho.ui.components.KumihoEyebrow
 import dev.benyamin.kumiho.ui.components.KumihoTextField
-import dev.benyamin.kumiho.ui.components.KumihoTonalButton
 import dev.benyamin.kumiho.ui.components.KumihoCard
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.components.glassTier
@@ -288,7 +285,7 @@ fun BlockedRegionGuide(
     )
 }
 
-/** The stateless guide content: phone sheet in the redesign, legacy stack on TV/tests. */
+/** The stateless guide content: the redesigned phone guide on every surface; [phoneSheet] picks the sheet or full-page chrome. */
 @Composable
 fun BlockedRegionGuideContent(
     state: BlockedRegionGuideState,
@@ -296,398 +293,7 @@ fun BlockedRegionGuideContent(
     modifier: Modifier = Modifier,
     phoneSheet: Boolean = false,
 ) {
-    if (phoneSheet) {
-        PhoneBlockedRegionGuide(state = state, actions = actions, modifier = modifier)
-    } else {
-        GuideContentLegacy(state = state, actions = actions, modifier = modifier)
-    }
-}
-
-@Composable
-private fun GuideContentLegacy(
-    state: BlockedRegionGuideState,
-    actions: BlockedRegionGuideActions,
-    modifier: Modifier = Modifier,
-) {
-    val authenticated = state.status?.authenticated == true
-    val check = state.check
-    val passExpires = state.status?.passExpires?.takeIf { it > 0 } ?: 0L
-    val hasPass = state.remainingSeconds > 0
-    val language = LocalAppLanguage.current
-    var optionTwoOpen by rememberSaveable { mutableStateOf(true) }
-    var optionThreeOpen by rememberSaveable { mutableStateOf(false) }
-
-    Surface(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("guide_screen"),
-        // Transparent inside the phone glass root so the quiet field shows
-        // through the guide; the opaque background everywhere else.
-        color = glassPageColor(),
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            GlassBackdrop()
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))
-                    .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Space3),
-                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
-            ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.guide_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(
-                    onClick = actions.onClose,
-                    modifier = Modifier
-                        .heightIn(min = Dimens.TouchTarget)
-                        .testTag("guide_close"),
-                ) {
-                    Text(stringResource(R.string.guide_close))
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .widthIn(max = Dimens.ContentMaxWidth)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
-                ) {
-                    GuideCard(level = CardLevel.Accent, tag = "guide_hero") {
-                        Text(
-                            text = stringResource(R.string.guide_hero_eyebrow),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = when {
-                                !authenticated -> stringResource(R.string.guide_hero_sign_in_title)
-                                hasPass -> stringResource(R.string.guide_hero_ready_title)
-                                passExpires > 0 -> stringResource(R.string.guide_hero_expired_title)
-                                else -> stringResource(R.string.guide_hero_no_pass_title)
-                            },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        if (!authenticated) {
-                            Text(
-                                text = stringResource(R.string.guide_requires_sign_in),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        } else if (hasPass) {
-                            Column(
-                                modifier = Modifier.testTag("guide_pass"),
-                                verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.guide_pass_ready,
-                                        shortClock(state.remainingSeconds, language),
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.testTag("guide_pass_countdown"),
-                                )
-                            }
-                        } else if (passExpires > 0) {
-                            Text(
-                                text = stringResource(R.string.guide_pass_expired),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        } else {
-                            listOf(
-                                R.string.guide_option_one_step1,
-                                R.string.guide_option_one_step2,
-                                R.string.guide_option_one_step3,
-                            ).forEachIndexed { index, res ->
-                                Text(
-                                    text = "${index + 1}. ${stringResource(res)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.guide_option_one_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(Dimens.Space1),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (hasPass) {
-                                    KumihoTonalButton(
-                                        onClick = actions.onConnect,
-                                        enabled = !state.busy,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .heightIn(min = Dimens.ControlHeight)
-                                            .testTag("guide_connect"),
-                                    ) {
-                                        Text(stringResource(R.string.guide_connect))
-                                    }
-                                    OutlinedButton(
-                                        shape = MaterialTheme.shapes.small,
-                                        onClick = actions.onPrepare,
-                                        enabled = !state.busy,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .heightIn(min = Dimens.ControlHeight)
-                                            .testTag("guide_prepare"),
-                                    ) {
-                                        Text(stringResource(R.string.guide_prepare_again))
-                                    }
-                                } else {
-                                    KumihoTonalButton(
-                                        onClick = actions.onPrepare,
-                                        enabled = authenticated && !state.busy,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .heightIn(min = Dimens.ControlHeight)
-                                            .testTag("guide_prepare"),
-                                    ) {
-                                        Text(
-                                            if (state.busy) {
-                                                stringResource(R.string.guide_preparing)
-                                            } else {
-                                                stringResource(R.string.guide_prepare)
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                            // A navigation link, not a third action: on a phone
-                            // a three-button row squeezes Prepare again onto two
-                            // lines, so the link sits on its own quiet line.
-                            TextButton(
-                                onClick = actions.onClose,
-                                modifier = Modifier
-                                    .heightIn(min = Dimens.TouchTarget)
-                                    .testTag("guide_dashboard"),
-                            ) {
-                                Text(stringResource(R.string.guide_dashboard))
-                            }
-                        }
-                    }
-
-                    GuideCard(level = CardLevel.Base, tag = "guide_network") {
-                        Text(
-                            text = stringResource(R.string.guide_network_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        when {
-                            state.checking -> Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.padding(4.dp))
-                                Text(
-                                    text = stringResource(R.string.guide_checking),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            state.checkError != null -> Text(
-                                text = stringResource(R.string.guide_check_error, state.checkError),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            check != null -> {
-                                val blocked = check.blocked.orEmpty()
-                                Text(
-                                    text = if (blocked.isEmpty()) {
-                                        stringResource(R.string.guide_check_clear)
-                                    } else {
-                                        stringResource(R.string.guide_check_blocked, blocked.size)
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                check.hosts.orEmpty().forEach { host ->
-                                    HostRow(host)
-                                }
-                            }
-                        }
-                        Text(
-                            text = stringResource(R.string.guide_browser_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("guide_browser_caveat"),
-                        )
-                        OutlinedButton(
-                            shape = MaterialTheme.shapes.small,
-                            onClick = actions.onRecheck,
-                            enabled = !state.checking,
-                            modifier = Modifier
-                                .heightIn(min = Dimens.TouchTarget)
-                                .testTag("guide_recheck"),
-                        ) {
-                            Text(stringResource(R.string.guide_recheck))
-                        }
-                    }
-
-                    GuideCard(level = CardLevel.Base, tag = "guide_option_two") {
-                        CollapsibleHeader(
-                            title = stringResource(R.string.guide_option_two),
-                            expanded = optionTwoOpen,
-                            onClick = { optionTwoOpen = !optionTwoOpen },
-                            tag = "guide_option_two_toggle",
-                        )
-                        if (optionTwoOpen) {
-                            listOf(
-                                R.string.guide_option_two_step1,
-                                R.string.guide_option_two_step2,
-                                R.string.guide_option_two_step3,
-                                R.string.guide_option_two_step4,
-                                R.string.guide_option_two_step5,
-                            ).forEachIndexed { index, res ->
-                                Text(
-                                    text = "${index + 1}. ${stringResource(res)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.guide_option_two_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    GuideCard(level = CardLevel.Base, tag = "guide_option_three") {
-                        CollapsibleHeader(
-                            title = stringResource(R.string.guide_option_three),
-                            expanded = optionThreeOpen,
-                            onClick = { optionThreeOpen = !optionThreeOpen },
-                            tag = "guide_option_three_toggle",
-                        )
-                        if (optionThreeOpen) {
-                            Text(
-                                text = stringResource(R.string.guide_option_three_intro),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            KumihoTextField(
-                                value = state.relayUrl,
-                                onValueChange = actions.onRelayUrlChange,
-                                label = stringResource(R.string.guide_relay_url),
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedButton(
-                                shape = MaterialTheme.shapes.small,
-                                onClick = actions.onSaveRelayUrl,
-                                enabled = !state.relayBusy,
-                                modifier = Modifier.heightIn(min = Dimens.TouchTarget),
-                            ) {
-                                Text(stringResource(R.string.guide_relay_save_url))
-                            }
-                            KumihoTextField(
-                                value = state.relayToken,
-                                onValueChange = actions.onRelayTokenChange,
-                                label = stringResource(R.string.guide_relay_token),
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge.ltrTechnical(),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedButton(
-                                shape = MaterialTheme.shapes.small,
-                                onClick = actions.onSaveRelayToken,
-                                enabled = !state.relayBusy,
-                                modifier = Modifier.heightIn(min = Dimens.TouchTarget),
-                            ) {
-                                Text(stringResource(R.string.guide_relay_save_token))
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-                            ) {
-                                OutlinedButton(
-                                    shape = MaterialTheme.shapes.small,
-                                    onClick = actions.onTestRelay,
-                                    enabled = !state.relayBusy,
-                                    modifier = Modifier.heightIn(min = Dimens.TouchTarget),
-                                ) {
-                                    Text(stringResource(R.string.guide_relay_test))
-                                }
-                                Text(
-                                    text = relayResultText(state.relayResult, state.relayBusy),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = when {
-                                        state.relayResult?.ok == true -> MaterialTheme.colorScheme.primary
-                                        state.relayResult != null -> MaterialTheme.colorScheme.error
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                            }
-                            if (state.settings?.relayTokenSet == true) {
-                                Text(
-                                    text = stringResource(R.string.settings_relay_token_set),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.guide_relay_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = stringResource(R.string.guide_pass_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("guide_footer"),
-                    )
-                    if (!authenticated) {
-                        Text(
-                            text = stringResource(R.string.guide_close_to_sign_in),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    state.notice?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            }
-        }
-    }
+    PhoneBlockedRegionGuide(state = state, actions = actions, modifier = modifier, phoneSheet = phoneSheet)
 }
 
 @Composable
@@ -695,6 +301,7 @@ private fun PhoneBlockedRegionGuide(
     state: BlockedRegionGuideState,
     actions: BlockedRegionGuideActions,
     modifier: Modifier = Modifier,
+    phoneSheet: Boolean = false,
 ) {
     val authenticated = state.status?.authenticated == true
     val check = state.check
@@ -719,30 +326,44 @@ private fun PhoneBlockedRegionGuide(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             GlassBackdrop()
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = GlassScrimAlpha)),
-            )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.88f)
-                    .glassTier(GlassTier.Sheet, KumihoSheetShape)
-                    .testTag("guide_sheet"),
-            ) {
+            if (phoneSheet) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 22.dp, bottom = 8.dp)
-                        .size(width = 36.dp, height = 4.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant, PillShape),
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = GlassScrimAlpha)),
                 )
+            }
+            Column(
+                modifier = if (phoneSheet) {
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.88f)
+                        .glassTier(GlassTier.Sheet, KumihoSheetShape)
+                        .testTag("guide_sheet")
+                } else {
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))
+                },
+            ) {
+                if (phoneSheet) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 22.dp, bottom = 8.dp)
+                            .size(width = 36.dp, height = 4.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant, PillShape),
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = Dimens.ScreenPadding, end = Dimens.Space2),
+                        .padding(
+                            start = Dimens.ScreenPadding,
+                            end = Dimens.Space2,
+                            top = if (phoneSheet) 0.dp else Dimens.Space2,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -1340,95 +961,6 @@ private fun PhoneRelayPanel(
             text = stringResource(R.string.guide_relay_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun CollapsibleHeader(
-    title: String,
-    expanded: Boolean,
-    onClick: () -> Unit,
-    tag: String,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.TouchTarget)
-            .clickable(role = Role.Button, onClick = onClick)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            imageVector = if (expanded) {
-                Icons.Filled.KeyboardArrowDown
-            } else {
-                Icons.AutoMirrored.Filled.KeyboardArrowRight
-            },
-            contentDescription = stringResource(
-                if (expanded) R.string.settings_collapse else R.string.settings_expand,
-            ),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun GuideCard(
-    level: CardLevel,
-    tag: String,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    KumihoCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(tag),
-        contentPadding = PaddingValues(Dimens.Space4),
-        level = level,
-        tier = GlassTier.Sub,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Space2)) {
-            content()
-        }
-    }
-}
-
-@Composable
-private fun HostRow(host: RegionHost) {
-    val tone = when (host.status) {
-        "blocked" -> MaterialTheme.colorScheme.error
-        "unknown" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("guide_host_${host.host}"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
-    ) {
-        Text(
-            text = host.host,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = when (host.status) {
-                "blocked" -> stringResource(R.string.guide_status_blocked)
-                "unknown" -> stringResource(R.string.guide_status_unknown)
-                else -> stringResource(R.string.guide_status_reachable)
-            },
-            style = MaterialTheme.typography.labelMedium,
-            color = tone,
         )
     }
 }

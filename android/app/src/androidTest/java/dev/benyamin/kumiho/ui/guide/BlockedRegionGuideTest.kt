@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.EngineStatus
 import dev.benyamin.kumiho.engine.RegionCheck
 import dev.benyamin.kumiho.engine.RegionHost
@@ -69,12 +70,13 @@ class BlockedRegionGuideTest {
         rule.onNodeWithTag("guide_pass_countdown").assertIsDisplayed()
         rule.onNodeWithTag("guide_connect").performClick()
         rule.onNodeWithTag("guide_prepare").performClick()
-        rule.onNodeWithTag("guide_dashboard").performClick()
+        rule.onNodeWithTag("guide_close").performClick()
         rule.waitForIdle()
 
         assertTrue(calls.contains("connect"))
         assertTrue(calls.contains("prepare"))
         assertTrue(calls.contains("close"))
+        rule.onNodeWithTag("guide_dashboard").assertDoesNotExist()
     }
 
     @Test
@@ -91,15 +93,26 @@ class BlockedRegionGuideTest {
     }
 
     @Test
-    fun optionTwoStartsOpenAndOptionThreeStartsCollapsed() {
+    fun optionsStartCollapsedAndExpandWithTheDpadFocusedHeader() {
         show(readyState().copy(checking = false))
 
+        rule.onNodeWithText(rule.activity.getString(R.string.guide_option_one))
+            .performScrollTo()
+            .assertIsDisplayed()
+        rule.onNodeWithText("Turn on your other VPN.", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("RELAY URL").assertDoesNotExist()
+
+        rule.onNodeWithText(rule.activity.getString(R.string.guide_option_two))
+            .performScrollTo()
+            .performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Turn on your other VPN.", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
-        rule.onNodeWithText("RELAY URL").assertDoesNotExist()
 
-        rule.onNodeWithTag("guide_option_three_toggle").performScrollTo().performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.guide_option_three))
+            .performScrollTo()
+            .performClick()
         rule.waitForIdle()
 
         rule.onNodeWithText("RELAY URL").performScrollTo().assertIsDisplayed()
@@ -108,6 +121,14 @@ class BlockedRegionGuideTest {
         rule.waitForIdle()
         assertTrue(calls.contains("save-url"))
         assertTrue(calls.contains("test-relay"))
+    }
+
+    @Test
+    fun fullScreenGuideHasNoSheetChrome() {
+        show(readyState(), phoneSheet = false)
+
+        rule.onNodeWithTag("guide_screen").assertIsDisplayed()
+        rule.onNodeWithTag("guide_sheet").assertDoesNotExist()
     }
 
     @Test

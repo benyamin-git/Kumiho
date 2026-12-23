@@ -46,6 +46,7 @@ data class SetupActions(
     val onSubmitCaptcha: (String) -> Unit,
     val onCaptchaBrowser: () -> Unit,
     val onRecheckEmailLink: () -> Unit,
+    val onResendCode: () -> Unit = {},
     val onRequestVpn: () -> Unit,
     val onRequestNotifications: () -> Unit,
     val onOpenNotificationSettings: () -> Unit,
@@ -58,9 +59,7 @@ data class SetupActions(
  * The shared setup host: waits for the started engine, owns the rotation-safe
  * view model, the Android consent/notification launchers, the resume polling
  * and the in-app browser window. Callers only supply the form-factor chrome.
- *
- * The phone `SetupFlow` keeps its own copy of the launchers for now; this host
- * is the seam the TV flow uses, so the phone setup behavior is untouched.
+ * The TV flow renders the same [SetupScreen] as the phone from this seam.
  */
 @Composable
 fun SetupHost(
@@ -179,6 +178,7 @@ fun SetupHost(
         onSubmitCaptcha = setupViewModel::submitCaptcha,
         onCaptchaBrowser = setupViewModel::submitCaptchaBrowser,
         onRecheckEmailLink = setupViewModel::recheckEmailLink,
+        onResendCode = setupViewModel::resendCode,
         onRequestVpn = requestVpn,
         onRequestNotifications = requestNotifications,
         onOpenNotificationSettings = openNotificationSettings,

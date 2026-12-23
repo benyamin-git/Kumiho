@@ -3,13 +3,13 @@ package dev.benyamin.kumiho.tv
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.engine.City
@@ -19,19 +19,19 @@ import dev.benyamin.kumiho.engine.Server
 import dev.benyamin.kumiho.ui.i18n.BidiText
 import dev.benyamin.kumiho.ui.locations.LocationTree
 import dev.benyamin.kumiho.ui.locations.LocationsActions
+import dev.benyamin.kumiho.ui.locations.LocationsScreen
 import dev.benyamin.kumiho.ui.locations.LocationsState
 import dev.benyamin.kumiho.ui.locations.LocationsTags
 import dev.benyamin.kumiho.ui.locations.serverRowTag
 import dev.benyamin.kumiho.ui.theme.ThemeId
-import dev.benyamin.kumiho.ui.tv.locations.TvLocationsScreen
 import dev.benyamin.kumiho.ui.tv.theme.TvKumihoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The TV Locations surface as it is drawn: one focusable list of server
- * cards, real flags, the selection summary and the search/no-match controls.
- * TV only.
+ * The TV Locations surface as it is drawn from the shared phone screen: one
+ * flat list of server cards, real flags, the selection summary, the matched
+ * Refresh/Ping all toolbar and no search. TV only.
  */
 class TvLocationsScreenTest : TvTestBase() {
 
@@ -43,7 +43,7 @@ class TvLocationsScreenTest : TvTestBase() {
     ) {
         rule.setContent {
             TvKumihoTheme(palette(ThemeId.LIGHT)) {
-                TvLocationsScreen(state = state, actions = actions)
+                LocationsScreen(state = state, actions = actions)
             }
         }
         rule.waitForIdle()
@@ -52,31 +52,27 @@ class TvLocationsScreenTest : TvTestBase() {
     private fun text(id: Int): String = rule.activity.getString(id)
 
     @Test
-    fun theFirstRowIsFocusedAndTheListIsOneFlatFocusedSurface() {
+    fun theFlatLedgerShowsServerCardsAndTheSummary() {
         show()
 
         val first = rule.onNodeWithTag(serverRowTag("rec", "rec", AUTO_ADDRESS))
-        first.assertIsFocused()
+        first.assertIsDisplayed()
         first.assertHeightIsAtLeast(48.dp)
         first.assertTextContains(text(R.string.locations_recommended))
-
-        rule.onNodeWithTag(serverRowTag("us", "nyc", EDGE_ADDRESS)).assertExists()
+        rule.onNodeWithTag(LocationsTags.SUMMARY).assertIsDisplayed()
         rule.onNodeWithTag(LocationsTags.LIST).assertIsDisplayed()
-        rule.onNodeWithTag("locations_country_rec").assertDoesNotExist()
-        rule.onNodeWithTag("locations_toggle_all").assertDoesNotExist()
-        rule.onNodeWithTag("locations_connected_hint").assertDoesNotExist()
-        rule.onNodeWithTag("locations_test_speed").assertDoesNotExist()
+        rule.onNodeWithTag(LocationsTags.COUNTS).assertExists()
     }
 
     @Test
     fun aRowHasTheTwoLineTextAndATapSelectsTheExactServer() {
         show()
 
-        val row = rule.onNodeWithTag(serverRowTag("us", "nyc", EDGE_ADDRESS))
-        row.performScrollTo()
+        val tag = serverRowTag("us", "nyc", EDGE_ADDRESS)
+        rule.onNodeWithTag(LocationsTags.LIST).performScrollToNode(hasTestTag(tag))
+        val row = rule.onNodeWithTag(tag)
         row.assertTextContains("United\u00A0States · New\u00A0York")
         row.assertTextContains("edge.example.net:2499 · connect, quic")
-
         row.performClick()
         assertEquals(listOf("select-us-nyc-$EDGE_ADDRESS"), calls)
     }
@@ -93,7 +89,9 @@ class TvLocationsScreenTest : TvTestBase() {
             ),
         )
 
-        rule.onNodeWithTag(serverRowTag("us", "nyc", EDGE_ADDRESS)).assertIsSelected()
+        val tag = serverRowTag("us", "nyc", EDGE_ADDRESS)
+        rule.onNodeWithTag(LocationsTags.LIST).performScrollToNode(hasTestTag(tag))
+        rule.onNodeWithTag(tag).assertIsSelected()
         rule.onNodeWithTag(LocationsTags.SUMMARY).assertIsDisplayed()
         rule
             .onNodeWithText(
@@ -104,44 +102,25 @@ class TvLocationsScreenTest : TvTestBase() {
     }
 
     @Test
-    fun searchFiltersTheFlatRows() {
-        show(state(query = "ber"))
-
-        rule.onNodeWithTag(LocationsTags.SEARCH).assertExists()
-        rule.onNodeWithTag(serverRowTag("de", "ber", BER_ADDRESS)).assertExists()
-        rule.onNodeWithTag(serverRowTag("rec", "rec", AUTO_ADDRESS)).assertDoesNotExist()
-        rule.onNodeWithTag(serverRowTag("us", "nyc", EDGE_ADDRESS)).assertDoesNotExist()
-    }
-
-    @Test
-    fun searchStartsAsAnIconAndExpandsTheField() {
+    fun thereIsNoSearchFieldOrSearchAction() {
         show()
 
         rule.onNodeWithTag(LocationsTags.SEARCH).assertDoesNotExist()
-        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).performClick()
-        rule.onNodeWithTag(LocationsTags.SEARCH).assertExists()
-        rule.onNodeWithText(text(R.string.locations_search_placeholder)).assertExists()
+        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).assertDoesNotExist()
     }
 
     @Test
-    fun noMatchNamesTheScope() {
-        show(state(query = "zzz"))
-
-        rule.onNodeWithTag(LocationsTags.NO_MATCH).assertIsDisplayed()
-        rule
-            .onNodeWithText(text(R.string.locations_no_match_message).format("zzz"))
-            .assertExists()
-    }
-
-    @Test
-    fun refreshPingAllAndSearchAreTheToolbarActions() {
+    fun refreshPingAllAndLockedFooterAreTheActions() {
         show()
 
-        rule.onNodeWithTag(LocationsTags.SEARCH_TOGGLE).assertExists()
+        rule.onNodeWithTag(LocationsTags.REFRESH).assertIsEnabled().performClick()
         rule.onNodeWithTag(LocationsTags.PING_ALL).assertIsEnabled().performClick()
-        assertEquals(listOf("ping-all"), calls)
-        rule.onNodeWithTag("locations_test_speed").assertDoesNotExist()
-        rule.onNodeWithTag("locations_toggle_all").assertDoesNotExist()
+        assertEquals(listOf("refresh", "ping-all"), calls)
+
+        rule.onNodeWithTag(LocationsTags.LIST)
+            .performScrollToNode(hasTestTag(LocationsTags.LOCKED_TOGGLE))
+        rule.onNodeWithTag(LocationsTags.LOCKED_TOGGLE).performClick()
+        assertEquals(listOf("refresh", "ping-all", "toggle-locked"), calls)
     }
 
     private fun actions() = LocationsActions(
@@ -155,6 +134,7 @@ class TvLocationsScreenTest : TvTestBase() {
         onPingAll = { calls += "ping-all" },
         onDismissNotice = { calls += "dismiss" },
         onRetryNotice = { calls += "retry-notice" },
+        onToggleLocked = { calls += "toggle-locked" },
     )
 
     private fun state(

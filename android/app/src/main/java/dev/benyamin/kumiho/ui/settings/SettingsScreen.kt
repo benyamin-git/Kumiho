@@ -97,6 +97,7 @@ import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.vpn.ServiceState
@@ -1079,12 +1080,20 @@ private fun groupSummary(
         }
     }
     SettingsGroup.ACCOUNT -> null
-    SettingsGroup.APPEARANCE -> stringResource(
-        R.string.settings_group_summary_appearance,
-        themeLabel(appState.theme),
-        accentLabel(appState.accent),
-        onOffWord(appState.glassEnabled),
-    )
+    SettingsGroup.APPEARANCE -> if (LocalKumihoTvMode.current) {
+        stringResource(
+            R.string.settings_group_summary_appearance_tv,
+            themeLabel(appState.theme),
+            accentLabel(appState.accent),
+        )
+    } else {
+        stringResource(
+            R.string.settings_group_summary_appearance,
+            themeLabel(appState.theme),
+            accentLabel(appState.accent),
+            onOffWord(appState.glassEnabled),
+        )
+    }
     SettingsGroup.CONNECTION -> state.snapshot?.let {
         stringResource(
             R.string.settings_group_summary_connection,

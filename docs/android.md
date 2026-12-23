@@ -112,10 +112,14 @@ package), and vice versa.
 
 One APK serves phones and televisions. On a TV, Kumiho uses the same engine,
 `VpnService`, accounts, settings and split tunneling with a ten-foot Compose
-for TV shell: a left rail, a large focus ring and remote-only navigation. The
-first run is the same four steps; browser sign-in uses the same in-app WebView
-with the paste and password fallbacks, Settings opens on the same **Account**
-group as the phone, and every Settings row opens a TV-sized dialog.
+for TV shell: a left rail, the TV type scale and Material 3 inset focus rings
+for remote-only navigation. The setup flow, Ledger Home, Locations, Settings
+(including the collapsible Account and Appearance sections), Split tunneling,
+Logs, Diagnostics and the Blocked-region guide render the same phone Compose
+screens inside that shell. The phone glass field and **Glass effects** switch
+are hidden on TV, browser sign-in uses the same in-app WebView with the paste
+and password fallbacks, and Diagnostics also keeps the TV **Android facts**
+card.
 
 The TV launcher shows the Kumiho banner from `android:banner`, and Google TV
 can show a **Kumiho** channel with **Open Kumiho** and **Connect** cards. The
@@ -442,7 +446,8 @@ confirmation. It shows no entitlement, quota or token facts. See
 ### Appearance
 
 The collapsible section below Account, closed by default, with no save step.
-Each choice persists and repaints the app immediately.
+Each choice persists and repaints the app immediately. The TV shares the same
+section and hides only the phone-only **Glass effects** row.
 
 - **Themes** — one live card per Light, Dark and OLED theme. The miniature is
   drawn with that theme's real tokens and the active accent and stays solid;

@@ -58,6 +58,7 @@ import dev.benyamin.kumiho.ui.components.glassTint
 import dev.benyamin.kumiho.ui.setup.SignInPane
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /** Test tags for the Account section inside Settings. */
 object AccountTags {
@@ -451,11 +452,15 @@ private fun AccountListRow(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 10.sp,
-                    maxFontSize = 14.sp,
-                    stepSize = 0.5.sp,
-                ),
+                autoSize = if (LocalKumihoTvMode.current) {
+                    null
+                } else {
+                    TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = 14.sp,
+                        stepSize = 0.5.sp,
+                    )
+                },
             )
             if (label != account.email) {
                 Text(

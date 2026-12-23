@@ -55,6 +55,7 @@ import dev.benyamin.kumiho.ui.theme.KumihoLatinFontFamily
 import dev.benyamin.kumiho.ui.theme.KumihoPersianFontFamily
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 import dev.benyamin.kumiho.ui.theme.ThemeId
 import dev.benyamin.kumiho.ui.theme.kumihoSectionLabelStyle
 
@@ -139,11 +140,13 @@ fun AppearanceSettings(
             }
         }
 
-        AppearancePanel {
-            GlassRow(
-                enabled = state.glassEnabled,
-                onChanged = actions.onGlassChanged,
-            )
+        if (!LocalKumihoTvMode.current) {
+            AppearancePanel {
+                GlassRow(
+                    enabled = state.glassEnabled,
+                    onChanged = actions.onGlassChanged,
+                )
+            }
         }
     }
 }

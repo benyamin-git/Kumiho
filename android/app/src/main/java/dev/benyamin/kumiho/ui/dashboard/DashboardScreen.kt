@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -56,6 +57,7 @@ import dev.benyamin.kumiho.ui.components.glassNotice
 import dev.benyamin.kumiho.ui.components.glassPageColor
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /**
  * The dashboard entry point. It waits for the app-scoped coordinator to bind the
@@ -218,41 +220,84 @@ fun DashboardScreen(
             // least 12dp between panels and spreads any spare height evenly
             // above, between and below them instead of leaving it above the
             // pinned power action.
-            val gapHalf = Dimens.Space3 / 2
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                val viewportHeight = maxHeight
-                Column(
+            if (LocalKumihoTvMode.current) {
+                // The ten-foot Home keeps the phone's Ledger panels but puts
+                // the facts beside the hero and rates so the whole page fits
+                // a TV viewport without needing touch scrolling.
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = viewportHeight)
-                        .padding(top = insets.top + gapHalf, bottom = gapHalf),
-                    verticalArrangement = Arrangement.SpaceEvenly,
+                        .weight(1f)
+                        .padding(top = insets.top + Dimens.Space2, bottom = Dimens.Space2),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Space3),
                 ) {
-                    LedgerHeader(
-                        state = state,
-                        modifier = Modifier.padding(vertical = gapHalf),
-                    )
-                    state.notice?.let { notice ->
-                        NoticeRow(
-                            notice = notice,
-                            onAction = actions.onRetryNotice,
-                            onDismiss = actions.onDismissNotice,
+                    Column(
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.Space3),
+                    ) {
+                        LedgerHeader(state = state)
+                        state.notice?.let { notice ->
+                            NoticeRow(
+                                notice = notice,
+                                onAction = actions.onRetryNotice,
+                                onDismiss = actions.onDismissNotice,
+                            )
+                        }
+                        LedgerRates(state = state)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        LedgerFacts(state = state)
+                    }
+                }
+            } else {
+                // Half the 12dp section gap on each side: SpaceEvenly keeps at
+                // least 12dp between panels and spreads any spare height evenly
+                // above, between and below them instead of leaving it above the
+                // pinned power action.
+                val gapHalf = Dimens.Space3 / 2
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    val viewportHeight = maxHeight
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = viewportHeight)
+                            .padding(top = insets.top + gapHalf, bottom = gapHalf),
+                        verticalArrangement = Arrangement.SpaceEvenly,
+                    ) {
+                        LedgerHeader(
+                            state = state,
+                            modifier = Modifier.padding(vertical = gapHalf),
+                        )
+                        state.notice?.let { notice ->
+                            NoticeRow(
+                                notice = notice,
+                                onAction = actions.onRetryNotice,
+                                onDismiss = actions.onDismissNotice,
+                                modifier = Modifier.padding(vertical = gapHalf),
+                            )
+                        }
+                        LedgerRates(
+                            state = state,
+                            modifier = Modifier.padding(vertical = gapHalf),
+                        )
+                        LedgerFacts(
+                            state = state,
                             modifier = Modifier.padding(vertical = gapHalf),
                         )
                     }
-                    LedgerRates(
-                        state = state,
-                        modifier = Modifier.padding(vertical = gapHalf),
-                    )
-                    LedgerFacts(
-                        state = state,
-                        modifier = Modifier.padding(vertical = gapHalf),
-                    )
                 }
             }
             Button(

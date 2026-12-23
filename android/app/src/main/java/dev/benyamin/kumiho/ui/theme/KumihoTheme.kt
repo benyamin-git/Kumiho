@@ -27,6 +27,13 @@ val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.ENGLISH }
 /** The active App / System font choice, for panes that build their own type. */
 val LocalAppFont = staticCompositionLocalOf { AppFont.APP }
 
+/**
+ * True inside the Android TV presentation. Shared Compose screens read it to
+ * drop phone-only controls (glass effects, the Android facts card) without
+ * forking into a second copy of the screen.
+ */
+val LocalKumihoTvMode = staticCompositionLocalOf { false }
+
 /** The house colours for the current theme, for reads inside components. */
 object KumihoTheme {
     val colors: KumihoColors

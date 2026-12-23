@@ -188,6 +188,7 @@ fun DiagnosticsScreen(
     actions: DiagnosticsActions,
     modifier: Modifier = Modifier,
     launchError: String? = null,
+    factsSlot: (@Composable () -> Unit)? = null,
 ) {
     val report = state.report
     val message = diagnosticsMessageText(state.message)
@@ -243,6 +244,7 @@ fun DiagnosticsScreen(
                 actions = actions,
                 topInset = if (hasBanner) 0.dp else insets.top,
                 bottomInset = insets.bottom,
+                factsSlot = factsSlot,
             )
             else -> KumihoLoadingState(label = stringResource(R.string.diagnostics_loading))
         }
@@ -263,6 +265,7 @@ private fun DiagnosticsList(
     actions: DiagnosticsActions,
     topInset: Dp,
     bottomInset: Dp,
+    factsSlot: (@Composable () -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -283,6 +286,13 @@ private fun DiagnosticsList(
                     state = state,
                     actions = actions,
                 )
+            }
+        }
+        if (factsSlot != null) {
+            item(key = "facts") {
+                Box(modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)) {
+                    factsSlot()
+                }
             }
         }
         item(key = "checks") {
