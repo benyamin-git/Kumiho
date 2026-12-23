@@ -136,6 +136,9 @@ them locally for any change under `android/`, `mobile/` or
     `assembleRelease`, and the verifier over the unsigned release APKs.
   - `android-tv` (ubuntu-24.04): the same JVM/lint/assemble build and the
     API 36 Google TV connected suite (`tv_1080p`, `scripts/android-tv-connected-test.sh`).
+  - `android-debug-apk` (ubuntu-24.04): builds the device debug APK with the
+    real arm/arm64 AAR and uploads it as the `kumiho-debug-apk` artifact for
+    installing on a real TV.
 - `.github/workflows/screenshots.yml` — manual `workflow_dispatch` capture of
   the README's desktop (Windows GUI, Linux TUI) and Android phone and TV
   screenshots; the desktop job runs `scripts/screenshots/capture.sh`, the

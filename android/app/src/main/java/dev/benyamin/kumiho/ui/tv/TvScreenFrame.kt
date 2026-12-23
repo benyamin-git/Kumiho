@@ -25,8 +25,9 @@ fun TvScreenFrame(
         TvPageHeader(
             title = title,
             modifier = Modifier.padding(
-                horizontal = Dimens.ScreenPadding,
+                start = Dimens.ScreenPadding,
                 top = Dimens.Space2,
+                end = Dimens.ScreenPadding,
                 bottom = Dimens.Space1,
             ),
         )

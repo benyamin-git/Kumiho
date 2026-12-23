@@ -76,7 +76,7 @@ private fun FactsCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surface)
-            .border(1.dp, colors.borderVariant, MaterialTheme.shapes.medium)
+            .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.medium)
             .padding(TvDimens.Space2)
             .testTag(DiagnosticsTags.SERVICE_CARD),
         verticalArrangement = Arrangement.spacedBy(2.dp),
