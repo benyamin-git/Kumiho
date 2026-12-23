@@ -58,7 +58,10 @@ fun TvKumihoTheme(
                 LocalRippleConfiguration provides RippleConfiguration(
                     focus = RippleConfiguration.Focus.InsetRing(
                         outerStrokeColor = colors.primary,
-                        innerStrokeColor = Color.Transparent,
+                        // Primary-filled controls hide the outer ring in their
+                        // own fill; the contrasting inner stroke keeps focus
+                        // visible there too.
+                        innerStrokeColor = colors.onPrimary,
                     ),
                 ),
                 LocalKumihoTvMode provides true,
