@@ -6,8 +6,8 @@ process through a gomobile library; there is no daemon, no IPC socket and no
 separate service to install. A `VpnService` owns the tunnel and its
 foreground notification, and the UI is Jetpack Compose over that service.
 
-This guide describes the app as implemented for **v1.8.6**
-(`versionCode` 10806); the README carries the latest published release and
+This guide describes the app as implemented for **v1.8.7**
+(`versionCode` 10807); the README carries the latest published release and
 download links. Read the honesty note below before relying on it.
 
 > **Status.** The app and its unit/instrumented test suites are implemented and
@@ -65,16 +65,16 @@ three APKs and `SHA256SUMS`:
 
 | Asset | ABI | Use |
 |---|---|---|
-| `Kumiho-v1.8.6-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
-| `Kumiho-v1.8.6-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
-| `Kumiho-v1.8.6-Android-universal.apk` | both | One file if unsure |
+| `Kumiho-v1.8.7-Android-arm64-v8a.apk` | arm64-v8a | Most phones |
+| `Kumiho-v1.8.7-Android-armeabi-v7a.apk` | armeabi-v7a | Older 32-bit phones |
+| `Kumiho-v1.8.7-Android-universal.apk` | both | One file if unsure |
 
-The versioned names are the primary v1.8.6 assets. The release also keeps the
+The versioned names are the primary v1.8.7 assets. The release also keeps the
 stable aliases `Kumiho-Android-arm64-v8a.apk`,
 `Kumiho-Android-armeabi-v7a.apk` and `Kumiho-Android-universal.apk` for
 `/releases/latest` compatibility. Both sets are produced by
 `.github/workflows/release.yml` from the per-version builds made by
-`scripts/android-release.sh`, and `SHA256SUMS-v1.8.6` (identical to
+`scripts/android-release.sh`, and `SHA256SUMS-v1.8.7` (identical to
 `SHA256SUMS`) lists both. Download from the project's GitHub Releases and
 check the APK against the checksum file published with it. Never install an
 APK from an untrusted mirror.
@@ -786,17 +786,18 @@ the others signed in.
 
 **More → Logs** shows the engine's log: a snapshot when the screen opens plus
 live lines while it is visible, capped at the newest **2000 entries**. The
-page is one vertically scrolling list; the compact toolbar groups the level
-dropdown (**All**, Debug, Info, **Warn** (warnings and errors), Error) and the
+toolbar and health line stay fixed above a rung-1 console card whose list
+scrolls on its own; the compact toolbar groups the level dropdown (**All**,
+Debug, Info, **Warn** (warnings and errors), Error) and the
 **Following**/**Paused** pill on the left, then the Search toggle and the
 overflow menu with **Share log file** and **Clear log** on the right. Search
 expands and focuses the field. A compact
 health line shows the retained-buffer errors, warnings, entries and latest
-time (counts remain after suppressions and before level/search filters), and
-the page can be dragged up to pause Follow. Follow only scrolls to the tail
-when new lines arrive while already near the bottom and search is closed, so
-opening or editing search keeps the toolbar and field in place. Every line
-wraps its message and can be copied.
+time (counts remain after suppressions and before level/search filters).
+Dragging the list pauses Follow, and tapping Follow while paused jumps back to
+the newest entry and resumes following. Following scrolls to the tail for new
+lines while search is closed, so opening or editing search keeps the toolbar
+and field in place. Every line wraps its message and can be copied.
 
 **Share** writes `kumiho-logs-<timestamp>.log` to the app's
 `cacheDir/exports/` and opens the Android share sheet with a `FileProvider`
@@ -1021,7 +1022,7 @@ daemon or your Firefox Account.
   without waiting for a timeout. There is no IPv6 leak, but there is also no
   IPv6 connectivity.
 - **English and Persian UI only.** The TUI, CLI and English docs stay in
-  English; no other language ships in v1.8.6.
+  English; no other language ships in v1.8.7.
 - **No launcher long-press shortcuts**; the home-screen widgets and Quick
   Settings tile are the fast paths.
 - **No silent or store-delivered updates.** Kumiho checks GitHub at launch and
@@ -1065,7 +1066,7 @@ sign-off has happened.
 | Desktop runtime settings, overrides/reset | Settings groups with 22 engine rows (21 writes and the Test relay action) and the 2 Android-owned rows, override chips and Reset |
 | Theme/accent/update check | App settings, a launch/manual GitHub check and a consented in-app update when an APK asset exists |
 | Account sign-in and sign-out | Settings → Account group (phone and TV) |
-| Logs: 2000 lines, filter/follow/search/clear/export | Page-scrolling Logs, compact toolbar, share sheet and a log file |
+| Logs: 2000 lines, filter/follow/search/clear/export | Fixed-height Logs console, compact toolbar, share sheet and a log file |
 | Diagnostics: doctor, copy, cleanup | Diagnostics with verdict hero, attention cards and settings actions, grouped checks, Copy details and Reset local state (TV also shows the Android facts card) |
 | Tray/lifecycle/window | Foreground service, notification, Quick Settings tile, Always-on |
 | Kill switch/autoconnect | Read-only Always-on/lockdown rows and Android VPN settings |

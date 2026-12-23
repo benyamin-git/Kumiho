@@ -186,8 +186,8 @@ them locally for any change under `android/`, `mobile/` or
   2026-12-21, the `v1.8.3` phone Home layout release on 2026-12-21, the
   `v1.8.4` phone Settings card and button release on 2026-12-21, the `v1.8.5`
   phone Settings Frosted buttons and header summaries release on 2026-12-21,
-  and the `v1.8.6` phone Diagnostics, Logs and account polish release on
-  2026-12-22;
+  the `v1.8.6` phone Diagnostics, Logs and account polish release on
+  2026-12-22, and the `v1.8.7` phone Logs Follow fix release on 2026-12-23;
   each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
@@ -404,11 +404,12 @@ them locally for any change under `android/`, `mobile/` or
   spare height evenly around the panels with a 12dp minimum gap, and the
   traffic panel carries no offline waiting hint; phone Locations removes
   search and pairs Refresh
-  with Ping all, with auto-sized one-line server hosts; phone Logs is one
-  page-scrolling `LazyColumn` with compact level/Follow on the left and
-  search/overflow controls on the right (level labels All/Debug/Info/Warn/
-  Error, auto-dismissing glass-menu toasts) and a follow scroll guard that
-  keeps the controls in place while search is active; Diagnostics leads with
+  with Ping all, with auto-sized one-line server hosts; phone Logs is a
+  fixed-height rung-1 `LazyColumn` console under a compact level/Follow
+  toolbar, search field and health line (level labels All/Debug/Info/Warn/
+  Error, auto-dismissing glass-menu toasts); dragging the list pauses Follow
+  from its interaction source, tapping Follow scrolls to the newest entry,
+  and following waits while search is open; Diagnostics leads with
   a verdict hero (short version and localized metadata), attention cards with
   plain text settings actions and grouped checks; the phone Blocked-region
   guide is a
