@@ -8,6 +8,39 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-24
+
+An Android TV parity release on top of v1.8.7. The TV now renders the shared
+phone Compose screens inside the ten-foot shell and deletes the duplicate TV
+screen tree; the Windows GUI, the Linux TUI, the engine and protocol v1 are
+unchanged.
+
+### Changed
+
+- **Android TV renders the phone Compose screens instead of a parallel TV
+  screen tree.** Setup, Ledger Home, Locations, Settings (including Account,
+  Appearance and the collapsible groups), Split tunneling, Logs, Diagnostics
+  and the Blocked-region guide reuse the shared phone screens inside the TV
+  shell. The shell keeps the rail, page frame and in-app release browser;
+  removed about 7,300 lines of duplicate TV UI.
+- **The TV theme supplies ten-foot typography and Material 3 inset focus
+  rings.** Compose BOM 2026.11.01 provides the 2 dp primary focus ring, with a
+  contrasting inner stroke on primary-filled controls.
+- **TV-only adaptations stay narrow.** The phone-only **Glass effects** switch
+  is hidden on TV, the Appearance summary omits glass, Diagnostics keeps the
+  TV **Android facts** card and the Blocked-region guide opens full-screen in a
+  focus-trapped dialog. The update prompt uses the shared version-chip dialog.
+- **CI adds an `android-debug-apk` job** that uploads the device debug APK for
+  real-TV testing.
+
+### Fixed
+
+- **Remote focus survives settings writes and dialogs.** Toggling a setting,
+  applying a dialog or closing the guide keeps a visible focus target, and
+  D-pad Up/Down leaves single-line TV text fields instead of trapping focus.
+- **Primary-filled TV controls show a visible focus ring** by drawing the
+  inner ring in the control's on-primary colour.
+
 ## [1.8.7] - 2026-12-23
 
 A phone log-follow bug-fix release on top of v1.8.6. Android TV, the Windows
@@ -1638,7 +1671,8 @@ Initial release: a working Linux client (Ubuntu 24.04 amd64/arm64).
 - systemd install (`install.sh`) with a polkit rule, `kumiho` group access
   and autoconnect on boot.
 
-[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.8.7...HEAD
+[Unreleased]: https://github.com/benyamin-git/kumiho/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/benyamin-git/kumiho/releases/tag/v1.9.0
 [1.8.7]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.7
 [1.8.6]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.6
 [1.8.5]: https://github.com/benyamin-git/kumiho/releases/tag/v1.8.5

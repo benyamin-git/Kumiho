@@ -8,9 +8,9 @@ plugins {
 
 // Release scripts pass -PkumihoVersion=<version>; local builds default to the
 // client version. The versionCode mirrors the Go build convention:
-// major*10000 + minor*100 + patch, so v1.8.7 is 10807.
+// major*10000 + minor*100 + patch, so v1.9.0 is 10900.
 val kumihoVersionName: String = providers.gradleProperty("kumihoVersion")
-    .getOrElse("1.8.7")
+    .getOrElse("1.9.0")
     .removePrefix("v")
 val versionMatch = Regex("""^(\d+)\.(\d+)\.(\d+)$""").find(kumihoVersionName)
     ?: throw GradleException("kumihoVersion must be MAJOR.MINOR.PATCH, was '$kumihoVersionName'")
