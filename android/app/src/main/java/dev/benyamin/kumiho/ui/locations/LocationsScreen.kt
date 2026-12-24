@@ -99,6 +99,7 @@ import dev.benyamin.kumiho.ui.i18n.PersianFormat
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /**
  * The Locations entry point. It waits for the app-scoped coordinator to bind
@@ -788,11 +789,15 @@ private fun ServerRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 10.sp,
-                        maxFontSize = 12.sp,
-                        stepSize = 0.5.sp,
-                    ),
+                    autoSize = if (LocalKumihoTvMode.current) {
+                        null
+                    } else {
+                        TextAutoSize.StepBased(
+                            minFontSize = 10.sp,
+                            maxFontSize = 12.sp,
+                            stepSize = 0.5.sp,
+                        )
+                    },
                 )
                 if (row.country.locked) {
                     Row(

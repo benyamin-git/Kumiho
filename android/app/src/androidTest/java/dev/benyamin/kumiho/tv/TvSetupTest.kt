@@ -23,7 +23,7 @@ import dev.benyamin.kumiho.ui.theme.KumihoAccent
 import dev.benyamin.kumiho.ui.theme.KumihoColors
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
-import dev.benyamin.kumiho.ui.tv.setup.TvSetupScreen
+import dev.benyamin.kumiho.ui.setup.SetupScreen
 import dev.benyamin.kumiho.ui.tv.theme.TvKumihoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -82,7 +82,7 @@ class TvSetupTest {
                 onOpenVpnSettings = {},
             )
             TvKumihoTheme(palette()) {
-                TvSetupScreen(state = state, actions = actions)
+                SetupScreen(state = state, actions = actions)
             }
         }
         rule.waitForIdle()
@@ -94,9 +94,9 @@ class TvSetupTest {
         show(SetupState())
         rule.onNodeWithTag(SetupTags.CONSENT_STEP).assertExists()
         rule.onNodeWithTag(SetupTags.CONTINUE).assertIsNotEnabled()
-        rule.onNodeWithTag(SetupTags.CONSENT_ACCEPT).performScrollTo().performClick()
+        rule.onNodeWithTag(SetupTags.CONSENT_ACCEPT).performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag(SetupTags.CONTINUE).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(SetupTags.CONTINUE).assertIsDisplayed()
         rule.onNodeWithTag(SetupTags.CONTINUE).performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(SetupTags.SIGN_IN_STEP).performScrollTo().assertIsDisplayed()
@@ -129,6 +129,7 @@ class TvSetupTest {
         show(SetupState(step = SetupStep.ALWAYS_ON))
         rule.onNodeWithTag(SetupTags.FINISH).assertIsDisplayed()
         rule.onNodeWithTag(SetupTags.CONNECT_NOW).assertDoesNotExist()
+        rule.onNodeWithTag(SetupTags.ALWAYS_ON_STEP).performScrollTo().assertExists()
     }
 
     @Test

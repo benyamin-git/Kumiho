@@ -1,7 +1,10 @@
 package dev.benyamin.kumiho.tv
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.requestFocus
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.benyamin.kumiho.BuildConfig
@@ -39,13 +43,13 @@ import dev.benyamin.kumiho.go.mobile.Mobile
 import dev.benyamin.kumiho.ui.account.AccountActions
 import dev.benyamin.kumiho.ui.account.AccountSectionUi
 import dev.benyamin.kumiho.ui.account.AccountUiState
-import dev.benyamin.kumiho.ui.dashboard.ConnectOptionsState
 import dev.benyamin.kumiho.ui.dashboard.DashboardActions
 import dev.benyamin.kumiho.ui.dashboard.DashboardPhase
+import dev.benyamin.kumiho.ui.dashboard.DashboardScreen
 import dev.benyamin.kumiho.ui.dashboard.DashboardState
-import dev.benyamin.kumiho.ui.dashboard.LocationChoice
 import dev.benyamin.kumiho.ui.dashboard.LocationLoad
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsActions
+import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsScreen
 import dev.benyamin.kumiho.ui.diagnostics.DiagnosticsUiState
 import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideActions
 import dev.benyamin.kumiho.ui.guide.BlockedRegionGuideContent
@@ -54,33 +58,34 @@ import dev.benyamin.kumiho.ui.locations.LatencyState
 import dev.benyamin.kumiho.ui.logs.LogFilterLevel
 import dev.benyamin.kumiho.ui.logs.LogsActions
 import dev.benyamin.kumiho.ui.logs.LogsHealth
+import dev.benyamin.kumiho.ui.logs.LogsScreen
 import dev.benyamin.kumiho.ui.logs.LogsUiState
 import dev.benyamin.kumiho.ui.locations.LocationTree
 import dev.benyamin.kumiho.ui.locations.LocationsActions
+import dev.benyamin.kumiho.ui.locations.LocationsScreen
 import dev.benyamin.kumiho.ui.locations.LocationsState
 import dev.benyamin.kumiho.ui.settings.SettingsActions
 import dev.benyamin.kumiho.ui.settings.SettingsAppState
 import dev.benyamin.kumiho.ui.settings.BatteryOptimization
+import dev.benyamin.kumiho.ui.settings.SettingsGroup
+import dev.benyamin.kumiho.ui.settings.SettingsScreen
 import dev.benyamin.kumiho.ui.settings.SettingsState
 import dev.benyamin.kumiho.ui.shell.Destination
 import dev.benyamin.kumiho.ui.shell.MoreRoute
 import dev.benyamin.kumiho.ui.shell.ShellNavigation
 import dev.benyamin.kumiho.ui.setup.SetupActions
+import dev.benyamin.kumiho.ui.setup.SetupScreen
 import dev.benyamin.kumiho.ui.setup.SetupState
 import dev.benyamin.kumiho.ui.setup.SetupStep
 import dev.benyamin.kumiho.ui.theme.KumihoAccent
-import dev.benyamin.kumiho.ui.theme.KumihoTheme
 import dev.benyamin.kumiho.ui.theme.PaletteMapping
 import dev.benyamin.kumiho.ui.theme.ThemeId
+import dev.benyamin.kumiho.R
 import dev.benyamin.kumiho.ui.tv.TvAppShell
-import dev.benyamin.kumiho.ui.tv.dashboard.TvDashboardScreen
-import dev.benyamin.kumiho.ui.tv.diagnostics.TvDiagnosticsScreen
-import dev.benyamin.kumiho.ui.tv.locations.TvLocationsScreen
-import dev.benyamin.kumiho.ui.tv.logs.TvLogsScreen
-import dev.benyamin.kumiho.ui.tv.settings.TvSettingsScreen
-import dev.benyamin.kumiho.ui.tv.setup.TvSetupScreen
+import dev.benyamin.kumiho.ui.tv.TvScreenFrame
 import dev.benyamin.kumiho.ui.tv.theme.TvKumihoTheme
 import dev.benyamin.kumiho.ui.tv.tvRailTag
+import dev.benyamin.kumiho.ui.tv.theme.TvDimens
 import dev.benyamin.kumiho.vpn.SplitMode
 import java.io.File
 import org.junit.Assert.assertTrue
@@ -105,8 +110,6 @@ class TvScreenshotsTest : TvTestBase() {
         output.mkdirs()
 
         capture(output, "home")
-        show(Screen.Options)
-        capture(output, "options")
         show(Screen.Setup)
         capture(output, "setup")
         show(Screen.Locations)
@@ -142,27 +145,27 @@ class TvScreenshotsTest : TvTestBase() {
 
     @androidx.compose.runtime.Composable
     private fun CaptureFrame() {
-        if (screen == Screen.Guide) {
-            // The guide is phone-styled on every surface; the app wraps it in
-            // the phone theme even over the TV shell.
-            KumihoTheme(
-                colors = PaletteMapping.fromJson(
-                    Mobile.palette(theme.id, KumihoAccent.BLUE.id),
-                    theme,
-                    KumihoAccent.BLUE,
-                ),
-            ) {
-                BlockedRegionGuideContent(state = guideState(), actions = guideActions())
-            }
-            return
-        }
         TvKumihoTheme(palette(theme)) {
+            if (screen == Screen.Guide) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+                        .padding(
+                            horizontal = TvDimens.OverscanHorizontal,
+                            vertical = TvDimens.OverscanVertical,
+                        ),
+                ) {
+                    BlockedRegionGuideContent(state = guideState(), actions = guideActions())
+                }
+                return@TvKumihoTheme
+            }
             if (screen == Screen.Setup) {
                 Surface(
                     color = androidx.tv.material3.MaterialTheme.colorScheme.background,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    TvSetupScreen(state = SetupState(step = SetupStep.CONSENT), actions = setupActions())
+                    SetupScreen(state = SetupState(step = SetupStep.CONSENT), actions = setupActions())
                 }
             } else {
                 // The real shell, so the capture shows the rail and the
@@ -170,32 +173,35 @@ class TvScreenshotsTest : TvTestBase() {
                 TvAppShell(
                     nav = nav,
                     home = {
-                        if (screen == Screen.Options) {
-                            TvDashboardScreen(state = optionsState(), actions = dashboardActions())
-                        } else {
-                            TvDashboardScreen(state = dashboardState(), actions = dashboardActions())
-                        }
+                        DashboardScreen(state = dashboardState(), actions = dashboardActions())
                     },
                     locations = {
-                        TvLocationsScreen(state = locationsState(), actions = locationsActions())
+                        TvScreenFrame(title = stringResource(R.string.tv_locations_title)) {
+                            LocationsScreen(state = locationsState(), actions = locationsActions())
+                        }
                     },
                     settings = {
-                        TvSettingsScreen(
-                            state = settingsState(),
-                            appState = appState(),
-                            actions = settingsActions(),
-                            account = accountSection(),
-                        )
+                        TvScreenFrame(title = stringResource(R.string.tv_settings_title)) {
+                            SettingsScreen(
+                                state = settingsState(),
+                                appState = appState(),
+                                actions = settingsActions(),
+                                account = accountSection(),
+                            )
+                        }
                     },
-                    logs = { TvLogsScreen(state = logsState(), actions = logsActions()) },
+                    logs = {
+                        TvScreenFrame(title = stringResource(R.string.tv_logs_title)) {
+                            LogsScreen(state = logsState(), actions = logsActions())
+                        }
+                    },
                     diagnostics = {
-                        TvDiagnosticsScreen(
-                            state = diagnosticsState(),
-                            serviceBound = true,
-                            splitMode = SplitMode.EXCLUDE,
-                            splitAppCount = 2,
-                            actions = diagnosticsActions(),
-                        )
+                        TvScreenFrame(title = stringResource(R.string.tv_diagnostics_title)) {
+                            DiagnosticsScreen(
+                                state = diagnosticsState(),
+                                actions = diagnosticsActions(),
+                            )
+                        }
                     },
                 )
             }
@@ -339,6 +345,7 @@ class TvScreenshotsTest : TvTestBase() {
         ),
         appVersion = releaseVersion,
         engineVersion = "v$releaseVersion",
+        expandedGroups = setOf(SettingsGroup.ACCOUNT),
     )
 
     private fun appState() = SettingsAppState(
@@ -412,21 +419,12 @@ class TvScreenshotsTest : TvTestBase() {
         onOpenSplitTunneling = {},
     )
 
-    private fun optionsState() = dashboardState().copy(
-        options = ConnectOptionsState(
-            open = true,
-            choice = LocationChoice.Saved,
-            expanded = setOf("gb"),
-        ),
-    )
-
     private enum class Screen(
         val destination: Destination?,
         val railFocus: Boolean = true,
         val moreRoute: MoreRoute? = null,
     ) {
         Home(Destination.Home),
-        Options(Destination.Home, railFocus = false),
         Setup(null, railFocus = false),
         Locations(Destination.Locations, railFocus = false),
         Settings(Destination.Settings),

@@ -1,5 +1,6 @@
 package dev.benyamin.kumiho.ui.tv
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +50,17 @@ fun TvRoot(
     }
     when (setupComplete) {
         null -> TvSetupGateLoading(modifier = modifier)
-        false -> TvSetupRoute(container = container, modifier = modifier)
+        false -> Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(
+                    horizontal = TvDimens.OverscanHorizontal,
+                    vertical = TvDimens.OverscanVertical,
+                ),
+        ) {
+            TvSetupRoute(container = container, modifier = Modifier.fillMaxSize())
+        }
         true -> TvAppShell(
             nav = nav,
             home = {

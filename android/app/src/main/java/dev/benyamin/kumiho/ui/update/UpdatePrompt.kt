@@ -52,9 +52,8 @@ import dev.benyamin.kumiho.update.UpdateInstaller
  * its own update row; this overlay only appears when the app-scoped manager
  * says a newer release was found or the user started an install there.
  *
- * The phone presentation (the approved redesign) is the icon-tile header,
- * version chip and filled primary action inside the same 16dp glass dialog;
- * TV keeps the plain alert layout.
+ * The approved redesign (icon-tile header, version chip and filled primary
+ * action inside the same 16dp glass dialog) is used on phone and TV.
  */
 @Composable
 fun UpdatePromptHost(container: AppContainer, phone: Boolean = true) {

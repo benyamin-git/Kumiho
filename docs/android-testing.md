@@ -181,11 +181,12 @@ Then run:
 
 The phone job runs the full connected suite; the TV-only testcases skip by
 assumption on the phone AVD. The suite includes the AAR probe, setup, the
-phone Ledger, the TV dashboard deck and tiles, the Locations sidecar/count/speed paths,
-Settings groups and summaries, split tunneling, account, the Logs health
-strip, Diagnostics grouping, the stateless Blocked region guide, notification
-and tile reducers, and the screenshot capture tests. A connected run
-uninstalls the app and its external files when it finishes.
+Ledger dashboard, the TV shell over the shared phone screens and page frame,
+the Locations sidecar/count/speed paths, Settings groups and summaries, split
+tunneling, account, the Logs health strip, Diagnostics grouping and its TV
+Android facts card, the Blocked region guide, notification and tile reducers,
+and the screenshot capture tests. A connected run uninstalls the app and its
+external files when it finishes.
 
 ### API 26 and API 36 coverage
 
@@ -552,18 +553,12 @@ remain open.
       `Country · City`, then `hostname:port · protocols`, with latency or a
       selection check trailing. A locked row shows a **Locked** badge, and the
       footer toggles **Show/Hide locked locations**.
-- [ ] Search by country name/code, city name/code, hostname, `host:port` and a
-      protocol name. The field starts hidden; tap the magnifying-glass action
-      to expand it and take focus. A miss shows **No matches** with the search
-      scope; the placeholder reads **Country, city, server, or protocol**. No
-      connected-location hint appears.
 - [ ] Select a row: the check and summary update, and the next connection uses
       it. The current session is unchanged.
-- [ ] Ping all while a search is active. Every visible server is probed even if
-      filtered out; labels stream in without moving rows; the full list
-      switches to speed order only when the engine emits `ping_done`
-      (Recommended first, failures last). Refresh restores country order and
-      reloads fresh cached labels.
+- [ ] Ping all. Labels stream in without moving rows; the full list switches to
+      speed order only when the engine emits `ping_done` (Recommended first,
+      failures last). Refresh restores country order and reloads fresh cached
+      labels.
 - [ ] Confirm a quarantined or targetless server is absent from the list and is
       not pinged; a hidden locked server is absent and is not pinged.
 

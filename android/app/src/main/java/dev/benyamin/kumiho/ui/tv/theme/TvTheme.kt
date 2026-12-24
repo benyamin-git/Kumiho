@@ -1,9 +1,14 @@
 package dev.benyamin.kumiho.ui.tv.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.LocalRippleThemeConfiguration
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.RippleDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ColorScheme
 import androidx.tv.material3.MaterialTheme
@@ -16,6 +21,7 @@ import dev.benyamin.kumiho.ui.theme.KumihoShapes
 import dev.benyamin.kumiho.ui.theme.LocalAppFont
 import dev.benyamin.kumiho.ui.theme.LocalAppLanguage
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /**
  * Applies the house palette to both Material themes. No raw hex lives here:
@@ -44,12 +50,29 @@ fun TvKumihoTheme(
             },
             shapes = KumihoShapes,
         ) {
-            MaterialTheme(
-                colorScheme = colors.toTvColorScheme(),
-                typography = tvTypography(language, font),
-                shapes = TvShapes,
-                content = content,
-            )
+            // Phone screens reused on TV need a visible remote focus ring on
+            // every focused control: Material 3 1.5's inset ring, in the
+            // house primary, on top of the same ripple for raw clickables.
+            CompositionLocalProvider(
+                LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
+                LocalRippleConfiguration provides RippleConfiguration(
+                    focus = RippleConfiguration.Focus.InsetRing(
+                        outerStrokeColor = colors.primary,
+                        // Primary-filled controls hide the outer ring in their
+                        // own fill; the contrasting inner stroke keeps focus
+                        // visible there too.
+                        innerStrokeColor = colors.onPrimary,
+                    ),
+                ),
+                LocalKumihoTvMode provides true,
+            ) {
+                MaterialTheme(
+                    colorScheme = colors.toTvColorScheme(),
+                    typography = tvTypography(language, font),
+                    shapes = TvShapes,
+                    content = content,
+                )
+            }
         }
     }
 }

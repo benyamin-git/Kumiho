@@ -87,7 +87,14 @@ fun TvFocusableSurface(
             )
             .onFocusChanged { focused = it.isFocused }
             .semantics { role = Role.Button }
-            .clickable(enabled = enabled, onClick = onClick)
+            // The shell draws its own focus ring and scale; don't stack the
+            // Material inset ring on top of it.
+            .clickable(
+                interactionSource = null,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            )
             .padding(contentPadding),
         contentAlignment = Alignment.Center,
         content = content,

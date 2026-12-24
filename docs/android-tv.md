@@ -81,12 +81,15 @@ install.
 - **Home / Locations / Settings / More** are the four rail tabs.
   **More** opens Logs and Diagnostics; account management is the first group
   of Settings, not a tab.
-- Text fields (search, settings editors) open the system on-screen keyboard.
-  Enter/Search closes the keyboard; the field keeps its value.
+- Text fields (settings editor fields, the search field inside Logs and Split
+  tunneling) open the system on-screen keyboard. Enter/Search closes the
+  keyboard; the field keeps its value.
 
 Every action on Home, Locations, Settings (including its Account group), split
-tunneling, Logs and Diagnostics is reachable without a pointer. Focus is never drawn only with
-colour: rows scale and gain a border when focused.
+tunneling, Logs and Diagnostics is reachable without a pointer. Focus is
+never drawn only with colour: the TV theme gives every focused phone control
+the 2 dp primary inset ring, and the shell rail controls also scale and gain a
+border when focused.
 
 ## Language and RTL
 
@@ -124,36 +127,46 @@ default `system`) and the same DataStore mirror.
   there is no APK asset, or on a debug build, the Settings check opens the
   release page in an in-app WebView so a TV without a browser still shows the
   release notes and download link.
-- Home keeps its ten-foot raised power deck and low **Download**, **Upload**,
-  **Session** and **Exit IP** tiles; the phone home now uses the separate
-  Ledger layout. A missing live value removes its tile.
-- Logs adds the raised **Live log** strip with follow state, retained-buffer
-  counts, **Problems only** and **Share** above the filters and search. Each
-  line still copies, and Diagnostics keeps its **Re-run** and **Copy details**
-  actions in the raised health strip.
-- The Locations tab has a selection summary above one flat server list.
-  Each server is a rounded house card
-  (surface fill, 1 dp outline, 12 dp radius) with real 48×36 flags, a two-line
-  `Country · City` / `host:port · protocols` body, a magnifying-glass action
-  that expands the search field, **Ping all**, and a **Show locked locations**
-  / **Hide locked locations** footer. The selected card adds the primary tint,
-  a matching outline and a check; the whole card is one focus target and the
-  focus ring is the only outline drawn inside it. Locked rows carry a text
-  **Locked** badge. There are no carets or expand/collapse controls, and a
-  search keeps the list in place without resetting the speed order. The speed
-  order applies only to the full list when the engine emits `ping_done`; there
-  is no timer.
-- Settings starts with the **Account** group (see the phone guide), then the
-  **Kumiho app** group with its **Language** row and the themed catalog. Every
-  group stays expanded for D-pad use; each header carries a primary-tinted
-  icon, its title and the same one-line summary as the phone. It includes
-  **Region**: a **Blocked region** guide action, then `allow_locked`, the
-  HTTPS `relay_url`, an optional write-only `relay_token` with Set/Clear, and a
-  **Test relay** action with its inline result. Region help text states that
-  the relay is used only after HTTP 451 and does not proxy the browser sign-in
-  page. The guide is fully D-pad reachable: the network check, the handed-off
-  pass and Connect/Prepare/Dashboard in the hero, another VPN, then the
-  collapsed relay form; the pass note is in the footer.
+The TV shows the same Compose screens as the phone inside the ten-foot shell,
+with the TV type scale and focus ring instead of the phone glass. Setup,
+Home, Locations, Settings (including Account), Split tunneling, Logs,
+Diagnostics and the Blocked-region guide all render that shared code.
+
+- Home is the phone's Ledger screen arranged for the ten-foot viewport: the
+  accent hero and traffic/rates panel on the left, the connection-facts panel
+  on the right, and the single pinned **Connect**/**Disconnect** action below.
+  A missing live value shows the em dash; the page fits without touch
+  scrolling.
+- Logs is the phone console: the level dropdown (**All**, Debug, Info, **Warn**
+  (warnings and errors), Error) and **Following**/**Paused** pill on the left,
+  Search and the overflow menu (**Share log file**, **Clear log**) on the
+  right, the compact health line, and the fixed-height rung-1 console where
+  each line copies. Dragging is touch-only; the toolbar and remote can toggle
+  Follow, search and clear, and following pauses while search is open.
+- The Locations tab has the same flat server-only list as the phone: a
+  selection summary above the list (or beside it when the window is at least
+  720 dp wide), matched **Refresh** and **Ping all** buttons, and one server
+  card per entry with real 4:3 flags, the two-line `Country · City` /
+  `hostname:port · protocols` body, latency or the selection marker, and a
+  **Show locked locations** / **Hide locked locations** footer. There is no
+  search field or search action. Locked rows carry a text **Locked** badge.
+  The speed order applies only to the full list when the engine emits
+  `ping_done`; there is no timer.
+- Settings uses the phone's seven collapsible sections, each starting
+  collapsed: **Account**, **Appearance**, **Kumiho app**, **Connection**,
+  **Region**, **Android VPN** and **Advanced**. Every group header shows its
+  icon, title and one-line live summary; selecting it expands its cards for
+  D-pad traversal. The **Appearance** block has the live theme cards, the
+  accent grid and the App/System font cards; the phone-only **Glass effects**
+  switch is hidden on TV. **Region** carries the **Blocked region** guide
+  action, `allow_locked`, the HTTPS `relay_url`, the write-only `relay_token`
+  with Replace/Clear, and **Test relay** with its inline result. The guide is
+  a full-screen, D-pad reachable page: hero actions, network hosts, the
+  collapsible Option 1/2/3 cards and relay form, and the pass note.
+- The update prompt uses the phone's version-chip dialog. When the release
+  page needs to open on a TV with no browser, TV shows it in an in-app WebView.
+- Diagnostics uses the phone verdict hero, attention cards and grouped checks,
+  and appends the TV **Android facts** card.
 - Proxy-only mode remains available but needs a local client; a TV usually
   has none, so the normal use is a full tunnel.
 - IPv6 is blackholed, non-DNS UDP is blocked, and DNS runs as DoH inside the
@@ -188,7 +201,8 @@ Then run:
 
 The TV screenshots are written by `TvScreenshotsTest` to
 `/sdcard/Android/data/dev.benyamin.kumiho.debug/files/tv-screenshots` for
-Home, setup, Locations and Settings in Light, Dark and OLED. Pull them with:
+Home, setup, Locations, Settings, Logs, Diagnostics and the guide in Light,
+Dark and OLED. Pull them with:
 
     adb pull /sdcard/Android/data/dev.benyamin.kumiho.debug/files/tv-screenshots
 
@@ -205,18 +219,19 @@ TV's own launcher or Wi-Fi behaviour.
       tunnel when an account is signed in.
 - [ ] Setup: consent, browser sign-in (WebView), VPN permission,
       notifications and Always-on guidance all complete with the remote.
-- [ ] Dashboard: connect, disconnect, reconnect and the options page.
-- [ ] Locations: the magnifying-glass action expands and focuses search, then
-      search and no-match copy, real 48×36 flags, rounded focusable server
-      cards with one outline per card, select a server,
-      then Ping all and inspect the speed order (Recommended first, failures
-      last); toggle the locked footer and confirm there are no carets or
-      expand/collapse controls.
+- [ ] Home: connect, disconnect and reconnect from the single pinned action;
+      the hero, rates and connection facts fit the ten-foot page.
+- [ ] Locations: no search field or search action; matched Refresh and Ping
+      all; real 48×36 flags; flat focusable server cards with one focus ring;
+      select a server, inspect the speed order (Recommended first, failures
+      last), and toggle the locked footer.
 - [ ] Settings → Account: add, rename, remove and sign out.
-- [ ] Settings: theme, accent, update check and the consented install flow,
-      split tunneling, bypass, every engine row/dialog, and the Region
-      URL/token/Test relay controls.
-- [ ] Logs: filter, search, follow and copy/share.
-- [ ] Diagnostics: re-run, copy, shortcuts and reset.
+- [ ] Settings: collapsed groups expand and collapse with the remote; theme,
+      accent and font apply immediately; update check and the consented
+      install flow, split tunneling, bypass, every engine row/dialog, and the
+      Region URL/token/Test relay controls.
+- [ ] Logs: level filter, search, Follow, clear and share/copy.
+- [ ] Diagnostics: verdict hero, attention cards, Android facts card, re-run,
+      copy, shortcuts and reset.
 - [ ] Sleep/wake and a Wi-Fi drop keep the service and the watchdog healthy
       (the background probe's redial step).

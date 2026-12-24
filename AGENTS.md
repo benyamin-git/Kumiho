@@ -136,6 +136,9 @@ them locally for any change under `android/`, `mobile/` or
     `assembleRelease`, and the verifier over the unsigned release APKs.
   - `android-tv` (ubuntu-24.04): the same JVM/lint/assemble build and the
     API 36 Google TV connected suite (`tv_1080p`, `scripts/android-tv-connected-test.sh`).
+  - `android-debug-apk` (ubuntu-24.04): builds the device debug APK with the
+    real arm/arm64 AAR and uploads it as the `kumiho-debug-apk` artifact for
+    installing on a real TV.
 - `.github/workflows/screenshots.yml` — manual `workflow_dispatch` capture of
   the README's desktop (Windows GUI, Linux TUI) and Android phone and TV
   screenshots; the desktop job runs `scripts/screenshots/capture.sh`, the
@@ -363,8 +366,11 @@ them locally for any change under `android/`, `mobile/` or
   is only the validated system-browser fallback when the WebView cannot be
   created, and the waiting card offers paste and password alternatives. WebView
   cookies persist across attempts and are cleared on sign-out.
-  `ui/tv/` is the additive ten-foot shell (rail, focus surfaces, TV-native
-  screens, setup and account reuse); `tv/TvEnvironment` selects it and
+  `ui/tv/` is the additive ten-foot shell (rail, TV focus surfaces, the page
+  frame and in-app release browser) over the shared phone Compose screens;
+  `TvTheme` supplies the TV type scale, Material 3 inset focus rings and
+  `LocalKumihoTvMode`, so there is no second TV screen tree.
+  `tv/TvEnvironment` selects it and
   `tv/TvChannelPublisher` publishes the best-effort Google TV channel. There
   is no Account destination on the phone or TV: account management, Add
   account and the session-wide sign-out are the first Settings group, and the
@@ -415,9 +421,13 @@ them locally for any change under `android/`, `mobile/` or
   guide is a
   state-honest glass sheet (Option 1 Selected/prepared only when a pass
   exists); Setup uses glass chrome, segmented progress and a measured action
-  bar; the phone update prompt is the version-chip dialog. TV keeps its legacy
-  screens/dialogs through the gated paths (`phoneSheet=false`,
-  `phone=false`, TV `splitContent`).
+  bar; the update prompt uses the version-chip dialog on phone and TV. TV
+  renders the shared phone screens inside the ten-foot shell: `TvTheme`
+  supplies TV type and Material 3 inset focus rings, `TvScreenFrame` adds the
+  page title, `AppearanceSettings` hides the phone-only glass switch,
+  Diagnostics keeps the TV Android facts card, the Blocked-region guide renders
+  full-screen, and TV keeps an in-app WebView release page. There are no
+  parallel TV screens or dialogs.
 - **Deliberate OS branches outside the seam** (all small and paired):
   `internal/cli/doctor.go` (`runtime.GOOS` branches) plus
   `doctor_{windows,other}.go` (doctor checks),

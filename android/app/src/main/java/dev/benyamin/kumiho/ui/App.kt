@@ -2,6 +2,7 @@ package dev.benyamin.kumiho.ui
 
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.benyamin.kumiho.AppContainer
 import dev.benyamin.kumiho.R
@@ -122,15 +125,36 @@ fun KumihoApp(
                         // Settings → Region and the dashboard notice.
                         if (guideOpen) {
                             TvKumihoTheme(colors = state.colors, language = language, font = font) {
-                                BlockedRegionGuide(
-                                    container = container,
-                                    onClose = container.guide::close,
-                                )
+                                // A Dialog gives the guide its own focus window,
+                                // so the remote cannot land on the shell behind it.
+                                Dialog(
+                                    onDismissRequest = container.guide::close,
+                                    properties = DialogProperties(
+                                        usePlatformDefaultWidth = false,
+                                        decorFitsSystemWindows = false,
+                                    ),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+                                            .padding(
+                                                horizontal = dev.benyamin.kumiho.ui.tv.theme.TvDimens.OverscanHorizontal,
+                                                vertical = dev.benyamin.kumiho.ui.tv.theme.TvDimens.OverscanVertical,
+                                            ),
+                                    ) {
+                                        BlockedRegionGuide(
+                                            container = container,
+                                            onClose = container.guide::close,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    }
+                                }
                             }
                         }
                         if (setupComplete == true) {
                             TvKumihoTheme(colors = state.colors, language = language, font = font) {
-                                UpdatePromptHost(container, phone = false)
+                                UpdatePromptHost(container)
                             }
                         }
                     }

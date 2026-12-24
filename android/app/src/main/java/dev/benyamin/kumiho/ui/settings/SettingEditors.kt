@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,6 +50,7 @@ import dev.benyamin.kumiho.ui.components.StatusTone
 import dev.benyamin.kumiho.ui.i18n.ltrTechnical
 import dev.benyamin.kumiho.ui.theme.Dimens
 import dev.benyamin.kumiho.ui.theme.LocalKumihoColors
+import dev.benyamin.kumiho.ui.theme.LocalKumihoTvMode
 
 /**
  * One settable engine row: label, hint, current value, the override chip with
@@ -72,12 +75,18 @@ fun EngineSettingRow(
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
+    val tv = LocalKumihoTvMode.current
     val interactive = enabled && !locked
     val boolean = spec.kind == SettingKind.BOOLEAN
     val checked = value == "on"
-    val open = if (boolean || !interactive) null else onEdit
-    val rowModifier = if (open != null) {
-        Modifier.clickable(role = Role.Button, onClick = open)
+    // On TV the applying row keeps its focused control in composition, so a
+    // settings write never drops the remote focus back to the shell rail.
+    val keepFocus = tv && applying
+    val rowEnabled = interactive || keepFocus
+    val rowModifier = if (!boolean && rowEnabled) {
+        Modifier.clickable(role = Role.Button) {
+            if (interactive) onEdit()
+        }
     } else {
         Modifier
     }
@@ -112,12 +121,13 @@ fun EngineSettingRow(
                     )
                 }
                 when {
-                    applying -> ApplyingValue(key = spec.key)
+                    applying && !(boolean && tv) -> ApplyingValue(key = spec.key)
                     boolean -> BooleanValue(
                         key = spec.key,
                         label = stringResource(spec.labelRes),
                         checked = checked,
-                        enabled = interactive,
+                        enabled = interactive || keepFocus,
+                        applying = keepFocus,
                         onToggle = onToggle,
                     )
                     else -> DisplayValue(
@@ -170,17 +180,22 @@ private fun BooleanValue(
     checked: Boolean,
     enabled: Boolean,
     onToggle: (Boolean) -> Unit,
+    applying: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Space2),
     ) {
-        Text(
-            text = stringResource(if (checked) R.string.settings_on else R.string.settings_off),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag(SettingsTags.value(key)),
-        )
+        if (applying) {
+            ApplyingValue(key = key)
+        } else {
+            Text(
+                text = stringResource(if (checked) R.string.settings_on else R.string.settings_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag(SettingsTags.value(key)),
+            )
+        }
         KumihoSwitch(
             checked = checked,
             onCheckedChange = onToggle,
@@ -314,6 +329,8 @@ fun SettingEditorDialog(
     var text by remember(spec.key) { mutableStateOf(initialValue) }
     var invalid by remember(spec.key) { mutableStateOf<SettingInput.Invalid?>(null) }
     val settingLabel = stringResource(spec.labelRes)
+    val tv = LocalKumihoTvMode.current
+    val cancelFocus = remember(spec.key) { FocusRequester() }
 
     val apply: () -> Unit = {
         when (val input = SettingsMapper.serialize(spec, text)) {
@@ -326,6 +343,7 @@ fun SettingEditorDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(SettingsTags.DIALOG),
         shape = MaterialTheme.shapes.large,
+        initialFocus = if (tv) cancelFocus else null,
         title = {
             Text(
                 text = stringResource(
@@ -433,6 +451,7 @@ fun SettingEditorDialog(
                 onClick = onDismiss,
                 modifier = Modifier
                     .heightIn(min = Dimens.TouchTarget)
+                    .then(if (tv) Modifier.focusRequester(cancelFocus) else Modifier)
                     .testTag(SettingsTags.DIALOG_CANCEL),
             ) {
                 Text(stringResource(R.string.settings_cancel))
