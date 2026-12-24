@@ -190,7 +190,8 @@ them locally for any change under `android/`, `mobile/` or
   `v1.8.4` phone Settings card and button release on 2026-12-21, the `v1.8.5`
   phone Settings Frosted buttons and header summaries release on 2026-12-21,
   the `v1.8.6` phone Diagnostics, Logs and account polish release on
-  2026-12-22, and the `v1.8.7` phone Logs Follow fix release on 2026-12-23;
+  2026-12-22, the `v1.8.7` phone Logs Follow fix release on 2026-12-23, and
+  the `v1.9.0` Android TV parity release on 2026-12-24;
   each release workflow uploaded the desktop and Android assets.
   See [docs/android-testing.md](docs/android-testing.md).
 
